@@ -1,0 +1,8 @@
+name = "forfaitsmobileboxfr"
+compatibility_date = "2026-12-13"
+
+[build]
+command = 'python build_site.py --output dist --baseurl ""'
+
+[assets]
+directory = "./dist"
