@@ -6,3 +6,5 @@ command = 'python build_site.py --output dist --baseurl ""'
 
 [assets]
 directory = "./dist"
+
+[previews]
