@@ -25,3 +25,12 @@ prefix.
 The contact and comparison pages are informational in this static version:
 WordPress forms are not included, and the site does not collect or transmit
 personal information.
+
+## Publish with Cloudflare Workers
+
+The Wrangler configuration runs the same Python generator and publishes `dist/`
+at the Worker root:
+
+```sh
+npx wrangler deploy
+```
