@@ -282,8 +282,17 @@ def lead_form(slug: str, baseurl: str) -> str:
     <label>Opérateur(s) à vérifier (facultatif) <input name="operator" type="text" maxlength="160"></label>
     <label>Votre message (facultatif) <textarea name="message" rows="5" maxlength="3000"></textarea></label>
     <label class="honeypot" aria-hidden="true">Ne pas remplir <input name="website" tabindex="-1" autocomplete="off"></label>
-    <label class="consent-label"><input type="checkbox" name="consent" value="yes" required> J'accepte que Forfait Mobile Box utilise ces informations uniquement pour traiter ma demande et me répondre. Je peux demander leur suppression à tout moment.</label>
-    <p class="form-privacy">Téléphone facultatif. Les données sont conservées au maximum 12 mois après l'envoi de la demande, conformément à notre politique de confidentialité. Consultez les <a href="{site_url('/mentions-legales-et-confidentialite/', baseurl)}">informations sur les données personnelles</a>.</p>
+    <fieldset class="consent-group"><legend>Traitement de votre demande</legend>
+      <label class="consent-label"><input type="checkbox" name="consent_processing" value="yes" required> J'accepte que Forfait Mobile Box traite les informations fournies pour étudier et gérer cette demande.</label>
+    </fieldset>
+    <fieldset class="consent-group"><legend>Vos choix de contact (facultatifs)</legend>
+      <label class="consent-label"><input type="checkbox" name="contact_email_reply" value="yes"> J'autorise une réponse par e-mail au sujet de cette demande.</label>
+      <label class="consent-label"><input type="checkbox" name="contact_phone_call" value="yes"> J'autorise un appel téléphonique au sujet de cette demande.</label>
+      <label class="consent-label"><input type="checkbox" name="contact_other" value="yes"> J'autorise un autre moyen de contact, à préciser dans mon message.</label>
+      <label class="consent-label"><input type="checkbox" name="marketing_opt_in" value="yes"> J'accepte de recevoir ultérieurement des informations et offres commerciales de Forfait Mobile Box.</label>
+      <label class="consent-label"><input type="checkbox" name="partner_transfer" value="yes"> Je souhaite être recontacté au sujet d'une transmission à un opérateur ou partenaire identifié ; cette transmission nécessitera une confirmation spécifique avant tout partage.</label>
+    </fieldset>
+    <p class="form-privacy">Téléphone facultatif. Les demandes envoyées et les autorisations de contact sont enregistrées séparément. Les cases facultatives sont décochées par défaut. Aucune transmission à un partenaire n'est effectuée sur la seule base de ce formulaire. Consultez les <a href="{site_url('/mentions-legales-et-confidentialite/', baseurl)}">informations sur les données personnelles</a>.</p>
     <button type="submit">Envoyer ma demande</button>
     <p class="form-status" role="status" aria-live="polite"></p>
   </form>
