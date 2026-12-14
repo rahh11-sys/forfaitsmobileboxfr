@@ -1,6 +1,22 @@
 # Forfait Mobile Box
 
-Version statique distincte du site WordPress.com d'origine. Le générateur Python utilise uniquement la bibliothèque standard et publie les pages et articles exportés, les ressources graphiques et les fichiers SEO.
+Projet français de comparaison et de conseil télécom. Le dépôt GitHub `rahh11-sys/forfaitsmobileboxfr` est le référentiel technique central : code commun, configuration globale, contenu versionné, migrations, tests et procédures de publication.
+
+## Architecture multi-plateforme
+
+La configuration partagée est définie dans [`config/project.json`](config/project.json).
+
+- **WordPress.com** — première plateforme publique et fondation éditoriale : https://forfaitsmobileboxfr.wordpress.com
+- **Netlify** — copie indépendante construite depuis ce dépôt : https://forfaitsmobileboxfr.netlify.app
+- **Cloudflare Workers** — copie indépendante et hébergement des fonctions dynamiques/API : https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev
+
+Les trois versions restent indépendantes. WordPress.com n'est pas migré, remplacé ou supprimé. L'ordre de publication prévu est WordPress d'abord, puis Netlify et Cloudflare depuis le même commit validé.
+
+## Source et publication du contenu
+
+Le contenu exporté est versionné dans `content/site-content.json`. Les changements communs doivent être préparés dans GitHub, vérifiés dans une Pull Request, puis publiés sur WordPress.com en premier au moyen d'un mécanisme de contenu compatible avec WordPress.com Simple. Les copies Netlify et Cloudflare sont ensuite construites avec leurs propres URL canoniques.
+
+WordPress.com est actuellement sur la plateforme **Simple**. Ne pas supposer la disponibilité de plugins personnalisés, de PHP ou de code serveur personnalisé. Le diagnostic dynamique et l'administration privée sont hébergés par Cloudflare et reliés depuis WordPress via une intégration compatible.
 
 ## Construire localement
 
@@ -8,37 +24,33 @@ Version statique distincte du site WordPress.com d'origine. Le générateur Pyth
 python build_site.py --output dist --baseurl "" --site-url "https://votre-site-public.example"
 ```
 
-Le paramètre `--site-url` (ou la variable d'environnement `SITE_URL`) est obligatoire : il sert à générer les URL canoniques et le sitemap. Ne réutilisez pas la même URL canonique pour les deux hébergements.
+Le paramètre `--site-url` (ou la variable d'environnement `SITE_URL`) sert à générer les URL canoniques et le sitemap. Chaque plateforme doit conserver son URL canonique propre.
 
 ## SEO généré
 
-Chaque page reçoit une URL canonique, des métadonnées Open Graph et une directive robots. Le build génère également `sitemap.xml` et `robots.txt` à la racine. Les URL de sitemap utilisent le domaine public propre à chaque déploiement.
+Chaque page reçoit une URL canonique, des métadonnées Open Graph et une directive robots. Le build génère également `sitemap.xml` et `robots.txt` à la racine.
 
-- Netlify : `https://forfaitsmobileboxfr.netlify.app`
-- Cloudflare Workers : `https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev`
+## API et base de données
 
-## Formulaires et traitement interne
+Le Worker Cloudflare existant expose actuellement `GET /api/health` et `POST /api/leads`, avec stockage D1 et proxy Netlify `/api/*`. Cette première version n'est pas encore le moteur de diagnostic final et ne constitue pas encore un espace administrateur sécurisé.
 
-Les formulaires statiques envoient les demandes à `POST /api/leads`. Le Worker valide l'origine, les champs, la taille de la requête, l'adresse e-mail et le consentement avant d'enregistrer la demande dans D1. Le téléphone est facultatif. Une même adresse e-mail est limitée à cinq demandes par heure. Les demandes restent traitées en interne : aucun opérateur ni partenaire commercial n'est destinataire du formulaire. Le honeypot filtre une partie des soumissions automatisées.
+La base D1 existante `forfaitsmobileboxfr-contact` et la table historique `messages` doivent être préservées. Toute évolution de schéma doit être additive, testée et non destructive.
 
-Les données sont conservées au maximum 12 mois à compter de leur envoi, puis supprimées par la tâche planifiée du Worker. Le formulaire ne promet pas de notification par e-mail : les demandes sont enregistrées dans D1. Une notification e-mail nécessiterait un fournisseur et des identifiants configurés séparément ; aucun achat ou service payant n'est requis pour le fonctionnement actuel.
+## Exigences de sécurité à implémenter avant collecte réelle
 
-### Préparer la base D1 existante
+- Adresse du diagnostic traitée temporairement et non enregistrée par défaut.
+- Adresse postale complète du prospect collectée uniquement après consentement explicite.
+- Consentements distincts pour traiter la demande, envoyer de la prospection régulière et transmettre éventuellement à un partenaire.
+- Données personnelles chiffrées au niveau applicatif avant stockage D1.
+- Administration réservée à l'unique identité autorisée via Cloudflare Access et MFA.
+- Toutes les API d'administration protégées côté serveur ; aucune lecture de prospects depuis une route publique.
+- Secrets uniquement dans les gestionnaires de secrets des plateformes, jamais dans GitHub.
+- Durée de conservation publiée et purge automatique uniquement après validation de cette durée.
 
-Le projet possède déjà la base `forfaitsmobileboxfr-contact` (identifiant configuré dans `wrangler.toml`) et sa table historique `messages`. La migration ajoute les tables `leads` et `submission_limits` sans supprimer ni modifier `messages`.
+Les exigences détaillées figurent dans [`docs/security/leads-and-admin.md`](docs/security/leads-and-admin.md).
 
-1. Vérifier dans Cloudflare que la base `forfaitsmobileboxfr-contact` existe toujours.
-2. Appliquer la migration : `npx wrangler d1 migrations apply forfaitsmobileboxfr-contact --remote`.
-3. Déployer le Worker : `npx wrangler deploy`.
-4. Vérifier `https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev/api/health` : le résultat attendu est `{"ok":true,"database":"connected"}`.
-5. Netlify relaie `/api/*` vers ce Worker au moyen de la règle proxy de `netlify.toml`.
+## Workflow de livraison
 
-Ne pas déployer si la base n'est pas accessible ou si la migration échoue. La migration ne supprime pas la table historique `messages`.
+Toute modification partagée passe par une branche et une Pull Request. Les tests doivent réussir avant fusion. La publication WordPress est vérifiée en premier, puis les copies Netlify et Cloudflare. Un déploiement de production ou une migration D1 ne doit pas être déclenché sans validation explicite de la version et des contrôles de sécurité.
 
-## Sécurité et confidentialité
-
-Le Worker accepte uniquement les origines publiques déclarées dans `ALLOWED_ORIGINS`, limite la taille des demandes, vérifie le consentement et n'enregistre pas l'adresse IP. Des en-têtes de sécurité sont ajoutés aux réponses statiques. Les demandes ne sont pas transmises à des partenaires.
-
-## WordPress.com
-
-Le site WordPress.com reste indépendant, en ligne et non modifié par ce dépôt. Ce dépôt n'est ni une migration ni un remplacement de WordPress.
+Voir [l'architecture source de vérité](docs/architecture/source-of-truth.md) et [le processus de publication](docs/operations/release-flow.md).
