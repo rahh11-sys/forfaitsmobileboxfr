@@ -13,8 +13,8 @@ run_worker_first = ["/api/*"]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "forfaitsmobilebox-leads"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_name = "forfaitsmobileboxfr-contact"
+database_id = "d9e988ef-cc69-4c4b-a6a2-e2079fbe6f71"
 migrations_dir = "migrations"
 
 [vars]
