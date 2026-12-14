@@ -106,6 +106,11 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn("weightedMedian", engine)
         self.assertIn("technology", engine)
         self.assertIn("network_grid", engine)
+        self.assertIn("qos_download_observations", engine)
+        self.assertIn("qos_upload_observations", engine)
+        schema = (ROOT / "migrations" / "0003_create_network_grid.sql").read_text(encoding="utf-8")
+        self.assertIn("qos_download_observations", schema)
+        self.assertIn("qos_upload_observations", schema)
         self.assertIn("op.technology", diagnostic)
         self.assertNotIn("provider:", connectivity)
         self.assertNotIn("sourceUrl", connectivity)
@@ -150,6 +155,8 @@ class StaticBuildTests(unittest.TestCase):
             self.assertIn("20.0", sql)
             self.assertNotIn("999", sql)
             self.assertIn("ARCEP-QoS-2026", sql)
+            self.assertIn("qos_download_observations", sql)
+            self.assertIn("qos_upload_observations", sql)
 
     def test_missing_site_origin_is_rejected(self):
         data = {"source_url": "https://example.test", "items": []}
