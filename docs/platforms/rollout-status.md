@@ -69,3 +69,13 @@ La branche implémente maintenant :
 **La collecte en production reste volontairement verrouillée** (`LEAD_COLLECTION_ENABLED=false`) tant que les secrets de chiffrement et d'indexation ne sont pas configurés dans Cloudflare, que l'application Access/MFA n'est pas créée et testée, et que la migration D1 0002 n'a pas été exécutée après sauvegarde. L'API d'administration reste également fermée (`ADMIN_API_ENABLED=false`). Ce verrou n'annule pas l'autorisation fonctionnelle du propriétaire : il empêche seulement d'accepter des données avant que les protections nécessaires soient actives.
 
 La migration 0002 ajoute des tables ; elle ne supprime ni ne modifie les anciennes tables `leads` et `messages`. Les anciens enregistrements en clair ne sont pas automatiquement déplacés ou effacés ; leur traitement nécessite une procédure de migration chiffrée et vérifiée avant ouverture.
+
+
+## Consolidation du projet GitHub — 14 décembre 2026
+
+Les documents de référence suivants sont maintenant ajoutés au dépôt :
+- `docs/project/master-plan.md` : périmètre produit, architecture, phases et état réel ;
+- `docs/platforms/integration-contract.md` : appels externes en arrière-plan, routes API et contrat visiteur ;
+- `docs/quality/release-checklist.md` : contrôles qualité, sécurité, SEO, données et publication.
+
+Le README pointe vers ces documents. Ils sont ajoutés à la branche de préparation de la PR #8 et ne sont pas encore intégrés à `main`. La PR #8 reste en brouillon et n'a pas été fusionnée. Les changements de documentation ne valent ni validation de production ni autorisation de déploiement.
