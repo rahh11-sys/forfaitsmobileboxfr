@@ -40,3 +40,8 @@ Le site d'origine est sur WordPress.com Free/Simple. Le bloc HTML personnalisé 
 ## Mise en production
 
 Le code est uniquement dans la branche de travail GitHub. Il n'est ni fusionné ni déployé. Le déploiement du Worker et l'activation de la collecte prospects restent soumis aux étapes de sécurité déjà documentées et à une validation de publication explicite.
+
+
+## Règle d'interface : services externes invisibles
+
+Les fournisseurs techniques travaillent exclusivement en arrière-plan, via le Worker. Le testeur ne les affiche pas comme des outils ou des services à utiliser. Le client voit une analyse claire, des résultats compréhensibles et les limites nécessaires. Les références détaillées aux producteurs, jeux de données, méthodes et licences apparaissent uniquement dans les articles et les rubriques éditoriales officielles « Sources » et « Méthodologie ».
