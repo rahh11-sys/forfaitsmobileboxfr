@@ -19,7 +19,7 @@ Chaque page reçoit une URL canonique, des métadonnées Open Graph et une direc
 
 ## Formulaires et traitement interne
 
-Les formulaires statiques envoient les demandes à `POST /api/leads`. Le Worker valide l'origine, les champs, l'adresse e-mail et le consentement avant d'enregistrer la demande dans D1. Le téléphone est facultatif. Les demandes restent traitées en interne : aucun opérateur ni partenaire commercial n'est destinataire du formulaire. Le honeypot filtre une partie des soumissions automatisées.
+Les formulaires statiques envoient les demandes à `POST /api/leads`. Le Worker valide l'origine, les champs, la taille de la requête, l'adresse e-mail et le consentement avant d'enregistrer la demande dans D1. Le téléphone est facultatif. Une même adresse e-mail est limitée à cinq demandes par heure. Les demandes restent traitées en interne : aucun opérateur ni partenaire commercial n'est destinataire du formulaire. Le honeypot filtre une partie des soumissions automatisées.
 
 Les données sont conservées au maximum 12 mois à compter de leur envoi, puis supprimées par la tâche planifiée du Worker. Le formulaire ne promet pas de notification par e-mail : les demandes sont enregistrées dans D1. Une notification e-mail nécessiterait un fournisseur et des identifiants configurés séparément ; aucun achat ou service payant n'est requis pour le fonctionnement actuel.
 
