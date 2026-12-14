@@ -20,6 +20,21 @@ function distanceMeters(a, b) {
   const h = Math.sin(dLat/2)**2 + Math.cos(a.latitude*rad)*Math.cos(b.latitude*rad)*Math.sin(dLon/2)**2;
   return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1-h));
 }
+// The input values are cell medians, not raw samples. A weighted median of cell
+// medians is therefore used; we never label an arithmetic average as a median.
+function weightedMedian(rows, field) {
+  const values = rows.map(row => ({ value: Number(row[field]), weight: Number(row.qos_observations) }))
+    .filter(item => Number.isFinite(item.value) && item.weight > 0)
+    .sort((a,b) => a.value-b.value);
+  const total = values.reduce((sum,item) => sum+item.weight, 0);
+  if (!total) return null;
+  let cumulative = 0;
+  for (const item of values) {
+    cumulative += item.weight;
+    if (cumulative >= total/2) return Number(item.value.toFixed(1));
+  }
+  return null;
+}
 export async function analyzeNetwork(request, env) {
   if (!allowed(request)) return json({error:"request_not_allowed"},403);
   let body; try { body = await request.json(); } catch { return json({error:"invalid_request"},400); }
@@ -35,22 +50,31 @@ export async function analyzeNetwork(request, env) {
     const nearby = (rows.results || []).filter(row => distanceMeters(point,row) <= 1000);
     if (!nearby.length) return json({status:"insufficient_data",addressMatched:true,message:"Les données disponibles ne permettent pas encore une comparaison fiable dans cette zone.",operators:[]});
     const groups = new Map();
-    for (const row of nearby) { if (!groups.has(row.operator_code)) groups.set(row.operator_code,[]); groups.get(row.operator_code).push(row); }
+    for (const row of nearby) {
+      const technology = String(row.technology || "").toUpperCase();
+      if (!["2G","3G","4G","5G"].includes(technology)) continue;
+      const key = row.operator_code + "|" + technology;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(row);
+    }
     const rank = {TBC:3,BC:2,CL:1};
-    const operators = [...groups.entries()].map(([code,items]) => {
-      const level = items.map(x=>x.coverage_level).filter(x=>rank[x]).sort((a,b)=>rank[b]-rank[a])[0];
+    const operators = [...groups.entries()].map(([key,items]) => {
+      const [code, technology] = key.split("|");
+      const coverageRows = technology === "4G" ? items : [];
+      const level = coverageRows.map(x=>x.coverage_level).filter(x=>rank[x]).sort((a,b)=>rank[b]-rank[a])[0];
       const qos = items.filter(x=>Number(x.qos_observations)>0);
       const count = qos.reduce((n,x)=>n+Number(x.qos_observations),0);
-      const weighted = key => count ? Number((qos.reduce((n,x)=>n+Number(x[key]||0)*Number(x.qos_observations),0)/count).toFixed(1)) : null;
       return {
         operator: OPERATOR_NAMES[code] || "Autre opérateur",
-        coverage4g: level ? COVERAGE_LABELS[level] : "Donnée non disponible",
+        technology,
+        coverage4g: technology === "4G" ? (level ? COVERAGE_LABELS[level] : "Donnée non disponible") : null,
         qosSamples: count,
-        medianDownload: weighted("median_download"),
-        medianUpload: weighted("median_upload"),
-        lastCampaign: qos.length ? Math.max(...qos.map(x=>Number(x.qos_campaign_year||0))) : null
+        medianDownload: weightedMedian(qos,"median_download"),
+        medianUpload: weightedMedian(qos,"median_upload"),
+        lastCampaign: qos.length ? Math.max(...qos.map(x=>Number(x.qos_campaign_year||0))) || null : null
       };
-    }).sort((a,b)=>b.qosSamples-a.qosSamples);
+    }).filter(item => item.qosSamples || item.coverage4g).sort((a,b)=>b.qosSamples-a.qosSamples);
+    if (!operators.length) return json({status:"insufficient_data",addressMatched:true,message:"Les données disponibles ne permettent pas encore une comparaison fiable dans cette zone.",operators:[]});
     return json({status:"available",message:"Comparaison indicative des données disponibles autour de la zone recherchée.",radiusMeters:1000,operators});
   } catch {
     return json({status:"insufficient_data",message:"La comparaison est temporairement indisponible.",operators:[]});
