@@ -295,9 +295,9 @@ def static_notice(slug: str, baseurl: str) -> str:
         return lead_form(slug, baseurl)
     if slug == "merci":
         return (
-            '<aside class="static-notice" role="note"><strong>À noter :</strong> '
-            "cette page est conservée à titre informatif. Ce site statique n'a envoyé "
-            "ni enregistré aucune demande.</aside>"
+            '<aside class="static-notice" role="note"><strong>Confirmation :</strong> '
+            "si vous arrivez ici après l'envoi du formulaire, votre demande a été enregistrée "
+            "et sera traitée en interne. Aucune transmission à un partenaire commercial n'est effectuée.</aside>"
         )
     return ""
 
