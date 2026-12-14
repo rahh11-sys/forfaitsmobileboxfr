@@ -32,7 +32,7 @@ const page = `<!doctype html>
 <div class="actions"><button type="button" class="secondary" id="back" disabled>Précédent</button><button type="button" id="next">Continuer</button><button type="button" id="reset" class="secondary hidden">Recommencer</button></div>
 </form></main>
 <script>
-(()=>{const form=document.getElementById('wizard'),steps=[...document.querySelectorAll('.step')],bar=document.getElementById('bar'),back=document.getElementById('back'),next=document.getElementById('next'),reset=document.getElementById('reset');let current=0,geoResult=null;
+(()=>{const form=document.getElementById('wizard'),steps=[...document.querySelectorAll('.step')],bar=document.getElementById('bar'),back=document.getElementById('back'),next=document.getElementById('next'),reset=document.getElementById('reset');let current=0,geoResult=null,networkResult=null;
 function values(){return Object.fromEntries(new FormData(form).entries())}
 function show(){steps.forEach((s,i)=>s.classList.toggle('active',i===current));bar.style.width=((current+1)/steps.length*100)+'%';back.disabled=current===0;next.classList.toggle('hidden',current===steps.length-1);reset.classList.toggle('hidden',current!==steps.length-1);if(current===steps.length-1)render()}
 function addLine(parent,text){const li=document.createElement('li');li.textContent=text;parent.append(li)}
@@ -47,21 +47,21 @@ if(d.priority==='quality')lines.push('Priorité qualité : donnez davantage de p
 if(d.priority==='flex')lines.push('Priorité flexibilité : vérifiez les conditions de résiliation et les éventuels frais.');
 out.replaceChildren();const h=document.createElement('strong');h.textContent='Suggestions personnalisées à partir de vos réponses';out.append(h);const ul=document.createElement('ul');lines.forEach(t=>addLine(ul,t));out.append(ul);
 const p=document.createElement('p');p.textContent='Zone indiquée : '+d.postal_code+' '+d.city+'.';out.append(p);
-if(geoResult){const g=document.createElement('section');const title=document.createElement('strong');title.textContent='Adresse reconnue';g.append(title);const list=document.createElement('ul');if(geoResult.matched){addLine(list,geoResult.label+' — correspondance '+geoResult.confidence);}else addLine(list,'Aucune correspondance proposée. Vérifiez l’adresse saisie.');g.append(list);const note=document.createElement('p');note.className='small muted';note.textContent='La reconnaissance de l’adresse ne constitue pas une preuve de couverture ou d’éligibilité.';g.append(note);out.append(g);}
+if(geoResult){const g=document.createElement('section');const title=document.createElement('strong');title.textContent='Adresse reconnue';g.append(title);const list=document.createElement('ul');if(geoResult.matched){addLine(list,'Adresse prise en compte pour l’analyse de la zone.');}else addLine(list,'Adresse non reconnue. Vérifiez les informations saisies.');g.append(list);if(networkResult){const details=document.createElement('ul');if(networkResult.status==='available'){networkResult.operators.forEach(op=>addLine(details,op.operator+' : '+op.coverage4g+(op.medianDownload!==null?' · débit médian observé '+op.medianDownload+' Mbit/s':'')+(op.qosSamples?' · '+op.qosSamples+' mesures':'')+(op.lastCampaign?' · campagne '+op.lastCampaign:'')));}else addLine(details,networkResult.message||'Données insuffisantes pour cette zone.');g.append(details);}const note=document.createElement('p');note.className='small muted';note.textContent='Résultats indicatifs à l’échelle de la zone, non garantis à l’intérieur du logement. L’éligibilité commerciale doit être confirmée auprès du fournisseur.';g.append(note);out.append(g);}
 else{const p2=document.createElement('p');p2.className='small muted';p2.textContent=form.elements.geocode_consent.checked&&d.street?'Recherche d’adresse non effectuée.':'Aucune adresse complète transmise au service externe.';out.append(p2);}
 }
 async function submitAddressStep(){const street=form.elements.street.value.trim(),postal=form.elements.postal_code.value.trim(),city=form.elements.city.value.trim(),consent=form.elements.geocode_consent.checked;geoResult=null;
 if(!street||!consent)return true;
-next.disabled=true;next.textContent='Recherche d’adresse…';
-try{const response=await fetch('/api/diagnostic/geocode',{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify({street,postal_code:postal,city,consent:true})});const data=await response.json();if(!response.ok)throw new Error(data.error||'geocoder_unavailable');geoResult=data;}
-catch{geoResult={matches:[],error:true};}
+next.disabled=true;next.textContent='Analyse en cours…';
+try{const response=await fetch('/api/diagnostic/network',{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify({street,postal_code:postal,city,consent:true})});const data=await response.json();if(!response.ok)throw new Error(data.error||'geocoder_unavailable');networkResult=data;geoResult={matched:data.addressMatched!==false};}
+catch{geoResult={matched:false};networkResult={status:'insufficient_data',message:'Analyse temporairement indisponible.'};}
 finally{next.disabled=false;next.textContent='Continuer';}
 return true;
 }
 function valid(){const active=steps[current];for(const el of active.querySelectorAll('input[required],select[required]'))if(!el.checkValidity()){el.reportValidity();return false}if(current===0&&!form.querySelector('input[name="need"]:checked')){alert('Choisissez au moins un service à comparer.');return false}return true}
 next.addEventListener('click',async()=>{if(!valid())return;if(current===3)await submitAddressStep();if(current<steps.length-1){current++;show()}});
 back.addEventListener('click',()=>{if(current>0){current--;show()}});
-reset.addEventListener('click',()=>{form.reset();geoResult=null;current=0;show()});show();
+reset.addEventListener('click',()=>{form.reset();geoResult=null;networkResult=null;current=0;show()});show();
 })();
 </script></body></html>`;
 export function diagnosticPage(){return new Response(page,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff","referrer-policy":"no-referrer","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}});}
