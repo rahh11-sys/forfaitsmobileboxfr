@@ -18,3 +18,11 @@ CREATE TABLE IF NOT EXISTS leads (
 
 CREATE INDEX IF NOT EXISTS idx_leads_created_at ON leads(created_at);
 CREATE INDEX IF NOT EXISTS idx_leads_email ON leads(email);
+
+CREATE TABLE IF NOT EXISTS submission_limits (
+  email_hash TEXT PRIMARY KEY,
+  window_start INTEGER NOT NULL,
+  submission_count INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_submission_limits_window ON submission_limits(window_start);
