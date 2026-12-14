@@ -51,6 +51,18 @@ Dernière vérification : 14 décembre 2026.
 - Cette correction est proposée dans GitHub uniquement ; elle ne modifie pas le Worker déjà déployé ni les données D1 en production.
 
 
-## Suspension préventive de la collecte — 14 décembre 2026
+## Collecte et registres privés — mise à jour du 14 décembre 2026
 
-Le Worker de cette branche refuse désormais toute soumission `POST /api/leads` tant que `LEAD_COLLECTION_ENABLED` n'est pas explicitement égal à `true`. La configuration versionnée fixe cette variable à `false`. Cette protection est un verrou de sécurité pour les prochains déploiements ; elle n'est pas encore active sur le Worker déjà déployé tant que cette branche n'a pas été publiée.
+Le propriétaire du projet autorise la collecte des informations effectivement envoyées par les visiteurs dans les formulaires, avec information et choix de traitement affichés au moment de l'envoi. Cela n'autorise pas l'enregistrement des frappes, brouillons non envoyés ni données sans rapport avec la demande.
+
+La branche implémente maintenant :
+- deux tables D1 distinctes : `submissions` pour toutes les demandes envoyées et `prospects` uniquement pour les dossiers avec au moins une autorisation explicite de contact ou de prospection ;
+- chiffrement applicatif AES-256-GCM des champs personnels avant écriture en D1 ;
+- consentements facultatifs séparés pour réponse e-mail, appel, autre canal, prospection et transfert partenaire ;
+- vérification du jeton Cloudflare Access, de l'audience et de l'adresse administrateur pour les routes privées ;
+- une page `/admin` et deux exports CSV séparés, compatibles avec Excel ;
+- un journal d'export sans coordonnées personnelles et une limitation anti-abus utilisant HMAC.
+
+**La collecte en production reste volontairement verrouillée** (`LEAD_COLLECTION_ENABLED=false`) tant que les secrets de chiffrement et d'indexation ne sont pas configurés dans Cloudflare, que l'application Access/MFA n'est pas créée et testée, et que la migration D1 0002 n'a pas été exécutée après sauvegarde. L'API d'administration reste également fermée (`ADMIN_API_ENABLED=false`). Ce verrou n'annule pas l'autorisation fonctionnelle du propriétaire : il empêche seulement d'accepter des données avant que les protections nécessaires soient actives.
+
+La migration 0002 ajoute des tables ; elle ne supprime ni ne modifie les anciennes tables `leads` et `messages`. Les anciens enregistrements en clair ne sont pas automatiquement déplacés ou effacés ; leur traitement nécessite une procédure de migration chiffrée et vérifiée avant ouverture.
