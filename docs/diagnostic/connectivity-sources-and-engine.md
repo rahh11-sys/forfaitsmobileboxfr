@@ -79,7 +79,7 @@ Le schéma de stockage public est défini dans `migrations/0003_create_network_g
 
 ### Préparation des mesures QoS
 
-Le script `tools/import_arcep_qos.py` prépare les CSV de mesures terrain en SQL agrégé par cellules d'environ 500 m. Il ne conserve que l'opérateur, la technologie, la position agrégée, le nombre de mesures, les médianes de débit et l'année de campagne. Il ignore les identifiants d'appareils, IMEI, IMSI et numéros de téléphone présents éventuellement dans les sources.
+Le script `tools/import_arcep_qos.py` prépare les CSV de mesures terrain en SQL agrégé par cellules d'environ 500 m. Pour la première comparaison résidentielle, il ne conserve que les tests `DOWNLOAD` et `UPLOAD` réalisés en situation `INDOOR`, et sépare les effectifs descendants et montants afin de pondérer chaque médiane avec son propre nombre de mesures. Il ne conserve que l'opérateur, la technologie, la position agrégée, les statistiques de débit et l'année de campagne. Il ignore les identifiants d'appareils, IMEI, IMSI et numéros de téléphone présents éventuellement dans les sources.
 
 Exemple local après téléchargement du CSV de mesures « data_habitations » :
 `python tools/import_arcep_qos.py chemin/mesures.csv --version 2025 --output arcep-qos-grid.sql`
@@ -104,3 +104,8 @@ Exemple local :
 `python tools/import_arcep_coverage.py chemin/couverture.gpkg --version 2026_T2 --output arcep-coverage-grid.sql`
 
 Le script produit un fichier SQL local ; il ne contacte pas Cloudflare et n'applique aucune migration. Vérifier la publication, le territoire, la date, le système de coordonnées, la taille du SQL et un échantillon de cellules avant tout import. Les cellules sont une approximation cartographique de 500 m, pas une mesure de réception à l'adresse. Les niveaux théoriques ne doivent jamais être fusionnés avec les mesures QoS. Les fichiers anciens ou ultramarins sans niveau de qualité explicite sont ignorés par ce premier convertisseur plutôt que de leur attribuer artificiellement un niveau.
+
+
+### Jeu QoS sélectionné pour le premier import
+
+La documentation de la publication 2026 confirme un fichier de mesures « data_habitations » en CSV séparé par point-virgule, encodé en UTF-8, avec les champs `operator`, `latitude_start`, `longitude_start`, `techno_start`, `protocole`, `situation`, `bitrate_dl`, `bitrate_ul` et `descoping`. Pour la métropole, le fichier 2026 est publié sous le nom `2026_QoS_Metropole_data_habitations.csv`. Le pipeline initial ne mélange pas les tests Web/vidéo ou les tests courts aux tests de débit descendant/ montant sur gros fichiers ; il conserve uniquement `DOWNLOAD` et `UPLOAD` indoor. Les mesures de transport et de voix ne sont pas utilisées pour le premier comparateur résidentiel.
