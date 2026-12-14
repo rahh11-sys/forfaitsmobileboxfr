@@ -22,13 +22,13 @@ CREATE INDEX IF NOT EXISTS idx_admin_outbox_ready
 CREATE INDEX IF NOT EXISTS idx_admin_outbox_submission
   ON admin_notification_outbox(submission_id);
 
--- Append-only consent/permission changes. Store purpose and channel identifiers,
--- choice, policy version and timestamp only; never store the form's personal data.
+-- Append-only optional permission journal. The legal basis for storing and
+-- processing a submitted request is documented separately; it is not a consent checkbox.
 CREATE TABLE IF NOT EXISTS consent_events (
   id TEXT PRIMARY KEY,
   submission_id TEXT NOT NULL,
   purpose TEXT NOT NULL
-    CHECK (purpose IN ('request_processing', 'request_reply', 'phone_callback', 'email_marketing', 'partner_transfer', 'geolocation')),
+    CHECK (purpose IN ('request_reply', 'phone_callback', 'email_marketing', 'partner_transfer', 'geolocation')),
   channel TEXT NOT NULL
     CHECK (channel IN ('service', 'phone', 'email', 'partner', 'device_location', 'none')),
   decision TEXT NOT NULL CHECK (decision IN ('granted', 'denied', 'withdrawn')),
