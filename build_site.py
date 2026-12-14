@@ -192,7 +192,7 @@ def format_date(value: str) -> str:
     return value[:10] if len(value) >= 10 else value
 
 
-def layout(title: str, description: str, body: str, baseurl: str, canonical_url: str) -> str:
+def layout(title: str, description: str, body: str, baseurl: str, canonical_url: str, robots_directive: str = "index,follow,max-image-preview:large") -> str:
     logo = site_url("/assets/logo.png", baseurl)
     stylesheet = site_url("/assets/site.css", baseurl)
     nav = [
@@ -212,7 +212,7 @@ def layout(title: str, description: str, body: str, baseurl: str, canonical_url:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{escape(description[:300])}">
-  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="robots" content="{escape(robots_directive)}">
   <link rel="canonical" href="{escape(canonical_url)}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{escape(title)} | Forfait Mobile Box">
@@ -332,7 +332,7 @@ def write_page(
     description = plain_text(body)
     canonical_url = absolute_url(route_for(item), baseurl, site_origin)
     output.write_text(
-        layout(item["title"], description, notice + body, baseurl, canonical_url),
+        layout(item["title"], description, notice + body, baseurl, canonical_url, "noindex,nofollow" if item["slug"] == "merci" else "index,follow,max-image-preview:large"),
         encoding="utf-8",
     )
 
@@ -377,7 +377,7 @@ def absolute_url(path: str, baseurl: str, site_origin: str) -> str:
 
 def write_seo_files(items: list[dict[str, str]], output: Path, baseurl: str, site_origin: str) -> None:
     urls = {"/articles/"}
-    urls.update(route_for(item) for item in items)
+    urls.update(route_for(item) for item in items if item["slug"] != "merci")
     entries = []
     for path in sorted(urls):
         matching = [item for item in items if route_for(item) == path]
