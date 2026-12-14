@@ -46,7 +46,8 @@ class ArcepD1PreflightTests(unittest.TestCase):
             self.assertFalse(report["d1_accessed"])
             self.assertFalse(report["cloudflare_accessed"])
             self.assertFalse(report["production_modified"])
-            self.assertTrue(db_path.exists())\n            self.assertGreater(db_path.stat().st_size, 0)
+            self.assertTrue(db_path.exists())
+            self.assertGreater(db_path.stat().st_size, 0)
             self.assertIn('"total_rows": 4', result.stdout)
 
     def test_missing_operator_file_is_rejected(self):
