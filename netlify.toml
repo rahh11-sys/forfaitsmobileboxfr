@@ -1,0 +1,9 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = 'python build_site.py --output dist --baseurl "" --site-origin "${DEPLOY_PRIME_URL:-${URL:-}}" --indexable "$SITE_INDEXABLE"'
+  publish = "dist"
+
+[build.environment]
+  PYTHON_VERSION = "3.12"
+  SITE_INDEXABLE = "false"

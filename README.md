@@ -1,35 +1,45 @@
 # Forfait Mobile Box
 
-Static French-language migration of the published pages and posts from the
-WordPress.com export. The build uses only Python's standard library and includes
-the public logo assets; unpublished records and WordPress author metadata are
-not part of the migrated content.
+French-language static copy of the 156 published pages and posts in the
+WordPress.com export. Published WordPress paths (including dated article URLs)
+are preserved. The build uses only Python's standard library.
 
 ## Build locally
 
 ```sh
-python build_site.py --output site --baseurl /forfaitsmobileboxfr
+python build_site.py --output dist --baseurl "" --site-origin https://example.netlify.app
 ```
 
-The generated site is written to `site/`. For a custom domain hosted at the
-domain root, use `--baseurl ""`.
+The generated site is written to `dist/`. Preview builds are `noindex` by
+default. To generate production SEO metadata and a sitemap, pass
+`--indexable true` with the final HTTPS site origin.
 
-## Publish with GitHub Pages
+## Netlify preview
 
-In the repository, open **Settings → Pages** and set **Build and deployment**
-to **GitHub Actions**. The workflow builds the static site and deploys it when
-changes are pushed to `main`; it can also be started manually from the Actions
-tab. Project-site links automatically use the repository name as their URL
-prefix.
+The preview site is `forfaitsmobileboxfr-preview` at
+https://forfaitsmobileboxfr-preview.netlify.app. It is intentionally configured
+not to be indexed. Connect this repository and the preview branch in the
+Netlify project’s Git settings; `netlify.toml` sets the build command and
+publish directory.
 
-The contact and comparison pages are informational in this static version:
-WordPress forms are not included, and the site does not collect or transmit
-personal information.
+Netlify form detection is enabled for this project. A deploy is still required
+for Netlify to register the forms. Contact and comparison requests are stored
+in the Netlify Forms dashboard for Forfait Mobile Box; they are not
+automatically sent to operators. Configure an appropriate submission
+notification and regularly delete submissions according to the visitor’s
+chosen retention period before opening the site to the public. Do not use real
+personal information when testing the preview. The WordPress newsletter
+subscriber list and mailing service were not included in the export; newsletter
+signup remains unavailable until a mailing provider and its opt-in list are
+configured.
 
-## Publish with Cloudflare Workers
+The WordPress production site and its DNS are not changed by this repository.
 
-The Wrangler configuration runs the same Python generator and publishes `dist/`
-at the Worker root:
+## Other deployment options
+
+The existing GitHub Pages workflow and Wrangler configuration can also build
+the same static output. For a site hosted at a path prefix instead of a domain
+root, set `--baseurl` to that prefix, for example `/forfaitsmobileboxfr`.
 
 ```sh
 npx wrangler deploy

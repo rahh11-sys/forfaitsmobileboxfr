@@ -54,6 +54,9 @@ def route_for(item: dict[str, str]) -> str:
         raise ValueError(f"Unsafe or empty WordPress slug: {slug!r}")
     if item["type"] == "page":
         return "/" if slug == "accueil" else f"/{slug}/"
+    source_path = normalize_path(urlsplit(item.get("url", "")).path)
+    if source_path != "/" and re.fullmatch(r"/(?:[a-z0-9][a-z0-9-]*/)*[a-z0-9][a-z0-9-]*", source_path):
+        return f"{source_path}/"
     return f"/articles/{slug}/"
 
 
@@ -192,13 +195,37 @@ def format_date(value: str) -> str:
     return value[:10] if len(value) >= 10 else value
 
 
-def layout(title: str, description: str, body: str, baseurl: str) -> str:
+def layout(
+    title: str,
+    description: str,
+    body: str,
+    baseurl: str,
+    route: str = "/",
+    site_origin: str = "",
+    indexable: bool = False,
+    content_type: str = "website",
+) -> str:
     logo = site_url("/assets/logo.png", baseurl)
     stylesheet = site_url("/assets/site.css", baseurl)
+    public_url = site_origin + site_url(route, baseurl) if site_origin else ""
+    canonical = (
+        f'<link rel="canonical" href="{escape(public_url)}">\n'
+        if indexable and public_url
+        else ""
+    )
+    robots = "" if indexable else '<meta name="robots" content="noindex, nofollow">\n'
+    social_url = (
+        f'<meta property="og:url" content="{escape(public_url)}">\n'
+        f'<meta property="og:image" content="{escape(site_origin + logo)}">\n'
+        f'<meta name="twitter:image" content="{escape(site_origin + logo)}">\n'
+        if site_origin
+        else ""
+    )
     nav = [
         ("Accueil", "/"),
         ("Forfaits mobiles", "/forfaits-mobiles/"),
         ("Box fibre", "/box-fibre/"),
+        ("Box 4G / 5G", "/box-4g/"),
         ("Guides", "/guides-et-conseils/"),
         ("Articles", "/articles/"),
         ("À propos", "/a-propos/"),
@@ -212,6 +239,13 @@ def layout(title: str, description: str, body: str, baseurl: str) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{escape(description[:300])}">
+  {robots}{canonical}<meta property="og:locale" content="fr_FR">
+  <meta property="og:type" content="{escape(content_type)}">
+  <meta property="og:title" content="{escape(title)}">
+  <meta property="og:description" content="{escape(description[:300])}">
+  {social_url}<meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{escape(title)}">
+  <meta name="twitter:description" content="{escape(description[:300])}">
   <title>{escape(title)} | Forfait Mobile Box</title>
   <link rel="icon" type="image/png" href="{site_url('/assets/favicon.png', baseurl)}">
   <link rel="stylesheet" href="{stylesheet}">
@@ -243,20 +277,142 @@ def layout(title: str, description: str, body: str, baseurl: str) -> str:
 """
 
 
-def static_notice(slug: str) -> str:
-    if slug in {"contact", "demander-une-comparaison"}:
-        return (
-            '<aside class="static-notice" role="note"><strong>Information :</strong> '
-            "cette version statique ne propose pas de formulaire. Aucun renseignement "
-            "personnel n'est collecté ni transmis depuis cette page.</aside>"
+def request_form(slug: str, baseurl: str) -> str:
+    if slug not in {"contact", "demander-une-comparaison"}:
+        return ""
+    is_fibre = slug == "contact"
+    title = "Demande de vérification fibre" if is_fibre else "Votre demande de comparaison"
+    kind_options = (
+        '<option value="adresse">Par adresse</option>'
+        '<option value="pto">Par référence PTO</option>'
+        '<option value="adresse-et-pto">Par adresse et référence PTO</option>'
+        if is_fibre
+        else '<option value="mobile">Forfait mobile</option>'
+        '<option value="fibre">Box fibre</option>'
+        '<option value="4g-5g">Box 4G / 5G</option>'
+        '<option value="autre">Autre besoin télécom</option>'
+    )
+    address_fields = (
+        '<label>Adresse : numéro et nom de la voie'
+        '<input name="adresse" autocomplete="street-address"></label>'
+        '<label>Complément d’adresse (facultatif)'
+        '<input name="complement-adresse" autocomplete="address-line2"></label>'
+        '<div class="form-grid">'
+        '<label>Code postal<input name="code-postal" inputmode="numeric" '
+        'autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}"></label>'
+        '<label>Commune<input name="commune" autocomplete="address-level2"></label>'
+        '</div>'
+    )
+    pto_field = (
+        '<label>Référence PTO (facultatif)'
+        '<input name="reference-pto" autocomplete="off">'
+        '<small>Recopiez-la exactement si vous l’avez. Ne la publiez pas ailleurs.</small>'
+        '</label>'
+        if is_fibre
+        else ""
+    )
+    budget_field = (
+        ""
+        if is_fibre
+        else '<label>Budget mensuel envisagé (facultatif)'
+        '<input name="budget-mensuel" inputmode="decimal" autocomplete="off"></label>'
+    )
+    operator_choices = "".join(
+        f'<label class="checkbox-label"><input type="checkbox" name="operateurs[]" '
+        f'value="{escape(operator)}"> {escape(operator)}</label>'
+        for operator in (
+            "Orange", "SFR", "Bouygues Telecom", "Free",
+            "RED by SFR", "Sosh", "Autre", "Aucun pour le moment",
         )
-    if slug == "merci":
-        return (
-            '<aside class="static-notice" role="note"><strong>À noter :</strong> '
-            "cette page est conservée à titre informatif. Ce site statique n'a envoyé "
-            "ni enregistré aucune demande.</aside>"
-        )
-    return ""
+    )
+    message_label = (
+        "Précisions utiles ou résultat déjà obtenu (facultatif)"
+        if is_fibre
+        else "Votre besoin ou votre offre actuelle (facultatif)"
+    )
+    return f"""<section class="request-panel" aria-labelledby="request-form-title">
+  <h2 id="request-form-title">{title}</h2>
+  <p>Les informations envoyées sont enregistrées par Netlify Forms pour être traitées par Forfait Mobile Box. Elles ne sont pas transmises automatiquement aux opérateurs. Toute transmission nécessitera votre accord explicite ultérieur.</p>
+  <form name="{'verification-fibre' if is_fibre else 'demande-comparaison'}"
+        method="POST" data-netlify="true" netlify-honeypot="bot-field"
+        action="{site_url('/merci/', baseurl)}">
+    <input type="hidden" name="form-name" value="{'verification-fibre' if is_fibre else 'demande-comparaison'}">
+    <p class="form-honeypot"><label>Ne pas remplir<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <div class="form-grid">
+      <label>Nom et prénom<input name="nom" autocomplete="name" required></label>
+      <label>Adresse e-mail<input name="email" type="email" autocomplete="email" required></label>
+      <label>Téléphone (facultatif)<input name="telephone" type="tel" autocomplete="tel"></label>
+      <label>Type de {'vérification souhaitée' if is_fibre else 'besoin'}<select name="type-demande" required>
+        <option value="" selected disabled>Choisissez une option</option>{kind_options}
+      </select></label>
+    </div>
+    {address_fields}{pto_field}{budget_field}
+    <fieldset>
+      <legend>Opérateur(s) à examiner (facultatif)</legend>
+      <p class="field-help">Votre choix sert à préparer la réponse et ne vaut pas autorisation de partager vos coordonnées.</p>
+      <div class="checkbox-grid">{operator_choices}</div>
+    </fieldset>
+    <fieldset>
+      <legend>Contact téléphonique (facultatif)</legend>
+      <label class="checkbox-label"><input type="checkbox" name="accord-appel" value="oui">
+        J’autorise Forfait Mobile Box à me contacter par téléphone au sujet de cette demande.</label>
+      <label>Créneau souhaité (facultatif)<select name="creneau-appel">
+        <option value="">Aucun créneau indiqué</option>
+        <option value="matin">Matin</option><option value="apres-midi">Après-midi</option>
+      </select></label>
+    </fieldset>
+    <label>{message_label}<textarea name="message" rows="5"></textarea></label>
+    <label>Durée de conservation souhaitée
+      <select name="duree-conservation" required>
+        <option value="immediate">Jusqu’à la réponse, puis suppression immédiate</option>
+        <option value="3-mois">3 mois maximum après le dernier contact</option>
+        <option value="6-mois">6 mois maximum après le dernier contact</option>
+        <option value="12-mois" selected>12 mois maximum après le dernier contact (par défaut)</option>
+      </select>
+    </label>
+    <label class="checkbox-label consent-label">
+      <input type="checkbox" name="confirmation-traitement" value="oui" required>
+      J’ai pris connaissance des <a href="{site_url('/mentions-legales-et-confidentialite/', baseurl)}">informations sur le traitement de mes données</a> et transmets ces informations pour le traitement de ma demande.
+    </label>
+    <button class="submit-button" type="submit">Envoyer ma demande</button>
+  </form>
+</section>"""
+
+
+def site_origin(value: str) -> str:
+    value = value.strip().rstrip("/")
+    if not value:
+        return ""
+    parsed = urlsplit(value)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc or parsed.path:
+        raise ValueError(f"Invalid site origin: {value!r}")
+    return value
+
+
+def parse_boolean(value: str) -> bool:
+    if value.lower() not in {"true", "false"}:
+        raise argparse.ArgumentTypeError("expected true or false")
+    return value.lower() == "true"
+
+
+def write_privacy_addendum(body: str) -> str:
+    old_hosting_notice = (
+        "<p>Le site est hébergé par Automattic Inc. (WordPress.com), "
+        "60 29th Street #343, San Francisco, CA 94110, États-Unis.</p>"
+    )
+    new_hosting_notice = (
+        "<p>La prévisualisation de cette copie est hébergée par Netlify. "
+        "Le site WordPress d’origine reste distinct et n’est pas modifié.</p>"
+    )
+    body = body.replace(old_hosting_notice, new_hosting_notice)
+    addendum = (
+        '<aside class="static-notice" role="note"><strong>Formulaires de cette copie :</strong> '
+        "les données envoyées sont enregistrées par Netlify Forms dans le compte Netlify "
+        "du site afin que Forfait Mobile Box traite la demande. Aucune transmission à un "
+        "opérateur n’est automatique. Les délais de conservation choisis doivent être "
+        "respectés par suppression des soumissions dans Netlify.</aside>"
+    )
+    return addendum + body
 
 
 def write_page(
@@ -266,11 +422,16 @@ def write_page(
     source_host: str,
     routes_by_path: dict[str, str],
     routes_by_id: dict[str, str],
+    origin: str,
+    indexable: bool,
 ) -> None:
     body = sanitize_content(
         item.get("content", ""), source_host, baseurl, routes_by_path, routes_by_id
     )
-    notice = static_notice(item["slug"])
+    if item["slug"] == "mentions-legales-et-confidentialite":
+        body = write_privacy_addendum(body)
+    if item["slug"] in {"contact", "demander-une-comparaison"}:
+        body += request_form(item["slug"], baseurl)
     has_h1 = re.search(r"<h1(?:\s|>)", body, re.I) is not None
     heading = "" if has_h1 else f"<h1>{escape(item['title'])}</h1>"
     if item["type"] == "post":
@@ -286,13 +447,19 @@ def write_page(
         body = f'<article class="page-content">{heading}{body}</article>'
     output.parent.mkdir(parents=True, exist_ok=True)
     description = plain_text(body)
+    route = route_for(item)
     output.write_text(
-        layout(item["title"], description, notice + body, baseurl),
+        layout(
+            item["title"], description, body, baseurl, route,
+            origin, indexable, "article" if item["type"] == "post" else "website",
+        ),
         encoding="utf-8",
     )
 
 
-def render_article_index(items: list[dict[str, str]], baseurl: str) -> str:
+def render_article_index(
+    items: list[dict[str, str]], baseurl: str, origin: str, indexable: bool
+) -> str:
     posts = sorted(
         (item for item in items if item["type"] == "post"),
         key=lambda item: (item["date"], item["title"]),
@@ -322,11 +489,25 @@ def render_article_index(items: list[dict[str, str]], baseurl: str) -> str:
         "Guides pratiques, comparatifs et conseils pour choisir une offre mobile ou Internet.",
         body,
         baseurl,
+        "/articles/",
+        origin,
+        indexable,
     )
 
 
-def build_site(data: dict, output: Path, baseurl: str) -> int:
+def build_site(
+    data: dict,
+    output: Path,
+    baseurl: str,
+    origin: str = "",
+    indexable: bool = False,
+) -> int:
     baseurl = normalize_baseurl(baseurl)
+    origin = site_origin(origin)
+    if indexable and not origin:
+        raise ValueError("An HTTPS site origin is required for an indexable build")
+    if indexable and urlsplit(origin).scheme != "https":
+        raise ValueError("An HTTPS site origin is required for an indexable build")
     items = data["items"]
     source_host = urlsplit(data["source_url"]).hostname or ""
     routes_by_path, routes_by_id = make_route_maps(items)
@@ -337,16 +518,53 @@ def build_site(data: dict, output: Path, baseurl: str) -> int:
     for item in items:
         route = route_for(item)
         target = output / ("index.html" if route == "/" else Path(route.strip("/")) / "index.html")
-        write_page(item, target, baseurl, source_host, routes_by_path, routes_by_id)
+        write_page(
+            item, target, baseurl, source_host, routes_by_path, routes_by_id,
+            origin, indexable,
+        )
 
     articles_index = output / "articles" / "index.html"
     articles_index.parent.mkdir(parents=True, exist_ok=True)
-    articles_index.write_text(render_article_index(items, baseurl), encoding="utf-8")
+    articles_index.write_text(
+        render_article_index(items, baseurl, origin, indexable), encoding="utf-8"
+    )
 
     (output / "assets").mkdir(parents=True, exist_ok=True)
     for asset in ("logo.png", "favicon.png"):
         shutil.copy2(ASSETS_PATH / asset, output / "assets" / asset)
     (output / "assets" / "site.css").write_text(STYLESHEET, encoding="utf-8")
+    if indexable:
+        locations = [
+            origin + site_url(route_for(item), baseurl) for item in items
+        ]
+        locations.append(origin + site_url("/articles/", baseurl))
+        sitemap = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "".join(
+                f"  <url><loc>{escape(location)}</loc></url>\n"
+                for location in locations
+            )
+            + "</urlset>\n"
+        )
+        (output / "sitemap.xml").write_text(sitemap, encoding="utf-8")
+        robots = f"User-agent: *\nAllow: /\nSitemap: {origin}/sitemap.xml\n"
+    else:
+        robots = "User-agent: *\nDisallow: /\n"
+    (output / "robots.txt").write_text(robots, encoding="utf-8")
+    (output / "_headers").write_text(
+        "/*\n"
+        "  X-Content-Type-Options: nosniff\n"
+        "  Referrer-Policy: strict-origin-when-cross-origin\n"
+        "  X-Frame-Options: DENY\n"
+        "  Permissions-Policy: camera=(), microphone=(), geolocation=()\n"
+        "  Content-Security-Policy: default-src 'self'; img-src 'self' https: data:; "
+        "style-src 'self' 'unsafe-inline'; form-action 'self'; base-uri 'self'; "
+        "object-src 'none'; frame-ancestors 'none'\n"
+        "\n/assets/*\n"
+        "  Cache-Control: public, max-age=86400\n",
+        encoding="utf-8",
+    )
     return len(items)
 
 
@@ -364,6 +582,9 @@ STYLESHEET = """\
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
 body {
   margin: 0;
   color: var(--ink);
@@ -404,6 +625,11 @@ a:hover { color: var(--navy); }
 .page-content > *, .article > * { max-width: 100%; }
 .page-content img, .article img { max-width: 100%; height: auto; }
 .page-content table, .article table { display: block; max-width: 100%; overflow-x: auto; }
+.page-content iframe, .article iframe { max-width: 100%; }
+.page-content :focus-visible, .article :focus-visible, .site-header a:focus-visible,
+.site-footer a:focus-visible, .request-panel :focus-visible {
+  outline: 3px solid #d86b1c; outline-offset: 3px;
+}
 .page-content h1, .article h1, .listing-intro h1 {
   color: var(--navy); line-height: 1.18; letter-spacing: -.025em;
 }
@@ -425,6 +651,38 @@ a:hover { color: var(--navy); }
   border-left: 4px solid var(--accent); border-radius: 8px;
   background: #fff7f0;
 }
+.request-panel {
+  margin: 2rem auto; padding: clamp(1.1rem, 3vw, 2rem);
+  max-width: 800px; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--wash);
+}
+.request-panel h2 { margin-top: 0; color: var(--navy); line-height: 1.25; }
+.request-panel form { display: grid; gap: 1rem; }
+.request-panel label { display: grid; gap: .35rem; font-weight: 650; }
+.request-panel input:not([type="checkbox"]), .request-panel select,
+.request-panel textarea {
+  width: 100%; min-height: 2.8rem; padding: .65rem .75rem;
+  color: var(--ink); font: inherit; border: 1px solid #9aabba;
+  border-radius: 8px; background: white;
+}
+.request-panel textarea { min-height: 8rem; resize: vertical; }
+.request-panel input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--blue); }
+.form-grid, .checkbox-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.checkbox-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.request-panel .checkbox-label {
+  display: flex; align-items: flex-start; gap: .6rem; font-weight: 450;
+}
+.request-panel fieldset { min-width: 0; margin: 0; padding: 1rem; border: 1px solid var(--line); border-radius: 10px; }
+.request-panel legend { padding: 0 .35rem; color: var(--navy); font-weight: 700; }
+.field-help, .request-panel small { color: #4a5b6d; font-size: .9rem; }
+.consent-label { padding: .8rem; border-radius: 8px; background: white; }
+.submit-button {
+  justify-self: start; min-height: 2.9rem; padding: .65rem 1.2rem;
+  border: 0; border-radius: 8px; color: white; background: var(--blue);
+  font: inherit; font-weight: 750; cursor: pointer;
+}
+.submit-button:hover { background: var(--navy); }
+.form-honeypot { display: none !important; }
 .site-footer { padding: 2rem 0; color: #eaf1f7; background: var(--navy); }
 .site-footer p { margin: 0 0 .8rem; }
 .site-footer nav a { color: #eaf1f7; font-size: .9rem; }
@@ -434,6 +692,12 @@ a:hover { color: var(--navy); }
   .header-inner nav { gap: .35rem .85rem; }
   .header-inner nav a { font-size: .86rem; }
   .site-main { margin-top: 1.25rem; }
+}
+@media (max-width: 560px) {
+  .header-inner, .footer-inner, .site-main { width: min(1080px, calc(100% - 1.5rem)); }
+  .form-grid { grid-template-columns: 1fr; gap: .8rem; }
+  .request-panel { border-radius: 12px; }
+  .submit-button { width: 100%; }
 }
 """
 
@@ -447,9 +711,20 @@ def main() -> None:
         default=os.environ.get("PAGES_BASEURL", "/forfaitsmobileboxfr"),
         help="URL prefix for project Pages (use an empty string for a custom domain).",
     )
+    parser.add_argument(
+        "--site-origin",
+        default=os.environ.get("DEPLOY_PRIME_URL", os.environ.get("URL", "")),
+        help="Absolute URL origin for canonical, social, and sitemap metadata.",
+    )
+    parser.add_argument(
+        "--indexable",
+        type=parse_boolean,
+        default=os.environ.get("SITE_INDEXABLE", "").lower() == "true",
+        help="Generate indexable metadata and a sitemap instead of blocking crawlers.",
+    )
     args = parser.parse_args()
     data = json.loads(args.input.read_text(encoding="utf-8"))
-    count = build_site(data, args.output, args.baseurl)
+    count = build_site(data, args.output, args.baseurl, args.site_origin, args.indexable)
     print(f"Built {count} published pages and posts in {args.output}")
 
 
