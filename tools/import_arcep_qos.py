@@ -65,9 +65,19 @@ def main():
             tech = str(row.get("techno_start", "")).strip().upper()
             if tech not in ("2G", "3G", "4G", "5G"):
                 continue
+            # Keep only the standardized large-file throughput protocols.
+            # This prevents mixing web/video/5-Mo tests with 250-Mo throughput.
+            protocol = str(row.get("protocole", "")).strip().upper()
+            if protocol not in ("DOWNLOAD", "UPLOAD"):
+                continue
+            # The first residential comparison is explicitly indoor-only.
+            situation = str(row.get("situation", "")).strip().upper()
+            if situation != "INDOOR":
+                continue
             clat, clon = cell_for(lat, lon)
             key = (operator, tech, round(clat, 6), round(clon, 6))
-            dl, ul = number(row.get("bitrate_dl")), number(row.get("bitrate_ul"))
+            dl = number(row.get("bitrate_dl")) if protocol == "DOWNLOAD" else None
+            ul = number(row.get("bitrate_ul")) if protocol == "UPLOAD" else None
             if dl is not None and dl >= 0:
                 groups[key]["dl"].append(dl)
             if ul is not None and ul >= 0:
