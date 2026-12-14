@@ -19,6 +19,3 @@ migrations_dir = "migrations"
 
 [vars]
 ALLOWED_ORIGINS = "https://forfaitsmobileboxfr.netlify.app,https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev"
-
-[triggers]
-crons = ["0 3 * * *"]
