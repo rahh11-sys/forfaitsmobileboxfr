@@ -283,7 +283,7 @@ def lead_form(slug: str, baseurl: str) -> str:
     <label>Votre message (facultatif) <textarea name="message" rows="5" maxlength="3000"></textarea></label>
     <label class="honeypot" aria-hidden="true">Ne pas remplir <input name="website" tabindex="-1" autocomplete="off"></label>
     <label class="consent-label"><input type="checkbox" name="consent" value="yes" required> J'accepte que Forfait Mobile Box utilise ces informations uniquement pour traiter ma demande et me répondre. Je peux demander leur suppression à tout moment.</label>
-    <p class="form-privacy">Téléphone facultatif. Les données sont conservées au maximum 12 mois après le dernier contact, conformément à notre politique de confidentialité. Consultez les <a href="{site_url('/mentions-legales-et-confidentialite/', baseurl)}">informations sur les données personnelles</a>.</p>
+    <p class="form-privacy">Téléphone facultatif. Les données sont conservées au maximum 12 mois après l'envoi de la demande, conformément à notre politique de confidentialité. Consultez les <a href="{site_url('/mentions-legales-et-confidentialite/', baseurl)}">informations sur les données personnelles</a>.</p>
     <button type="submit">Envoyer ma demande</button>
     <p class="form-status" role="status" aria-live="polite"></p>
   </form>
