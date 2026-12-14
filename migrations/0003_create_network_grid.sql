@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS network_grid (
   longitude REAL NOT NULL,
   coverage_level TEXT,
   qos_observations INTEGER NOT NULL DEFAULT 0,
+  qos_download_observations INTEGER NOT NULL DEFAULT 0,
+  qos_upload_observations INTEGER NOT NULL DEFAULT 0,
   median_download REAL,
   median_upload REAL,
   qos_campaign_year INTEGER,
