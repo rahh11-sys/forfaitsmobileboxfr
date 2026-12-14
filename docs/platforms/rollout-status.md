@@ -16,6 +16,9 @@ Dernière vérification : 14 décembre 2026.
 - Le support WordPress.com confirme que les balises `iframe`, `script`, `form`, `input` et autres balises interactives restreintes nécessitent un plan payant avec fonctions d'hébergement activées. Le bloc Contenu embarqué ne fonctionne qu'avec les fournisseurs pris en charge.
 - Conséquence : intégration d'une application Cloudflare personnalisée non réalisable sur le plan actuel. Aucun achat ou changement de formule n'est autorisé par défaut. Ne pas publier une redirection comme substitut au diagnostic dans la page.
 - La page brouillon explique honnêtement cette limite et reste non publiée.
+- Le snapshot GitHub des pages Contact et Demander une comparaison a été ajusté : retrait du choix de durée de conservation, distinction du traitement de la demande et des canaux de contact, adresse complète dans le parcours de comparaison, opérateurs présentés comme préférences et non comme autorisation de transmission.
+- Ces changements restent dans la branche GitHub : les pages WordPress publiées n'ont pas encore été modifiées. Les formulaires Jetpack actuellement en ligne ne sont donc pas encore synchronisés avec ces nouvelles règles.
+- Les soumissions natives Jetpack ne sont pas encore intégrées au registre D1 chiffré ; ne pas présenter les exports Cloudflare comme couvrant déjà les soumissions WordPress.
 
 ## Netlify
 - Site : https://forfaitsmobileboxfr.netlify.app
