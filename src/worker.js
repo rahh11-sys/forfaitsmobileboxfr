@@ -1,6 +1,7 @@
 import { diagnosticPage } from "./diagnostic.js";
 import { geocodeAddress } from "./connectivity.js";
 import { analyzeNetwork } from "./network-engine.js";
+import { deliverAdminNotifications } from "./notification-outbox.js";
 const MAX_BODY_BYTES = 12_000;
 const MAX_FIELD_LENGTHS = {
   name: 120, email: 254, phone: 30, request_type: 80, street: 180,
@@ -208,13 +209,31 @@ async function handleLead(request, env) {
     `).bind(emailKey, windowStart).first();
     if (!rate || rate.submission_count > 5) return htmlMessage("Limite temporaire atteinte", "Cinq demandes maximum par adresse e-mail et par heure. Réessayez plus tard.", 429);
     const encrypted = await encryptRecord(data, env);
-    await env.DB.prepare(`INSERT INTO submissions (id, encrypted_data, iv, key_version, created_at, email_reply, phone_call, other_contact, marketing_opt_in, partner_transfer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(id, encrypted.ciphertext, encrypted.iv, encrypted.keyVersion, createdAt, ...Object.values(permissions).map(Boolean)).run();
+    const statements = [
+      env.DB.prepare("INSERT INTO submissions (id, encrypted_data, iv, key_version, created_at, email_reply, phone_call, other_contact, marketing_opt_in, partner_transfer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(id, encrypted.ciphertext, encrypted.iv, encrypted.keyVersion, createdAt, ...Object.values(permissions).map(Boolean)),
+      env.DB.prepare("INSERT INTO admin_notification_outbox (id, submission_id, event_type, status, attempts, created_at, next_attempt_at, idempotency_key) VALUES (?, ?, 'new_submission', 'queued', 0, ?, ?, ?)")
+        .bind(crypto.randomUUID(), id, createdAt, createdAt, "new_submission:" + id),
+      env.DB.prepare("INSERT INTO submission_workflow (submission_id, status, updated_at, updated_by) VALUES (?, 'new', ?, 'system')")
+        .bind(id, createdAt),
+    ];
+    const consentRows = [
+      ["request_reply", "email", permissions.email_reply],
+      ["phone_callback", "phone", permissions.phone_call],
+      ["email_marketing", "email", permissions.marketing_opt_in],
+      ["partner_transfer", "partner", permissions.partner_transfer],
+    ];
+    for (const [purpose, channel, granted] of consentRows) {
+      statements.push(env.DB.prepare("INSERT INTO consent_events (id, submission_id, purpose, channel, decision, policy_version, captured_at, evidence_ref) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(crypto.randomUUID(), id, purpose, channel, granted ? "granted" : "denied", "2026-12-v1", createdAt, "legacy-contact-form"));
+    }
     if (permissions.email_reply || permissions.phone_call || permissions.other_contact || permissions.marketing_opt_in) {
       const prospect = await encryptRecord(data, env);
-      await env.DB.prepare(`INSERT INTO prospects (id, encrypted_data, iv, key_version, created_at, email_reply, phone_call, other_contact, marketing_opt_in, partner_transfer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-        .bind(id, prospect.ciphertext, prospect.iv, prospect.keyVersion, createdAt, ...Object.values(permissions).map(Boolean)).run();
+      statements.push(env.DB.prepare("INSERT INTO prospects (id, encrypted_data, iv, key_version, created_at, email_reply, phone_call, other_contact, marketing_opt_in, partner_transfer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(id, prospect.ciphertext, prospect.iv, prospect.keyVersion, createdAt, ...Object.values(permissions).map(Boolean)));
     }
+    // D1 batch is transactional: request, permissions, workflow and outbox commit together.
+    await env.DB.batch(statements);
   } catch (error) {
     return htmlMessage("Envoi impossible", "La demande n'a pas pu être enregistrée de façon sécurisée. Réessayez plus tard.", 503);
   }
@@ -251,4 +270,7 @@ async function route(request, env) {
   headers.set("Cache-Control", "no-store");
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
-export default { fetch(request, env) { return route(request, env); } };
+export default {
+  fetch(request, env) { return route(request, env); },
+  scheduled(_event, env, ctx) { ctx.waitUntil(deliverAdminNotifications(env, 10)); },
+};
