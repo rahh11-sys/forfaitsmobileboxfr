@@ -26,14 +26,14 @@ export async function analyzeNetwork(request, env) {
   let point;
   try { point = await resolveAddressCoordinates(body); }
   catch { return json({status:"insufficient_data",message:"La recherche de zone est temporairement indisponible.",operators:[]},502); }
-  if (!point) return json({status:"insufficient_data",message:"Adresse non reconnue avec suffisamment de précision.",operators:[]});
-  if (!env.DB) return json({status:"insufficient_data",message:"Les données de comparaison ne sont pas encore disponibles.",operators:[]});
+  if (!point) return json({status:"insufficient_data",addressMatched:false,message:"Adresse non reconnue avec suffisamment de précision.",operators:[]});
+  if (!env.DB) return json({status:"insufficient_data",addressMatched:true,message:"Les données de comparaison ne sont pas encore disponibles.",operators:[]});
   try {
     const rows = await env.DB.prepare(
       "SELECT operator_code, technology, coverage_level, latitude, longitude, qos_observations, median_download, median_upload, qos_campaign_year FROM network_grid WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? LIMIT 1500"
     ).bind(point.latitude-0.02,point.latitude+0.02,point.longitude-0.03,point.longitude+0.03).all();
     const nearby = (rows.results || []).filter(row => distanceMeters(point,row) <= 1000);
-    if (!nearby.length) return json({status:"insufficient_data",message:"Les données disponibles ne permettent pas encore une comparaison fiable dans cette zone.",operators:[]});
+    if (!nearby.length) return json({status:"insufficient_data",addressMatched:true,message:"Les données disponibles ne permettent pas encore une comparaison fiable dans cette zone.",operators:[]});
     const groups = new Map();
     for (const row of nearby) { if (!groups.has(row.operator_code)) groups.set(row.operator_code,[]); groups.get(row.operator_code).push(row); }
     const rank = {TBC:3,BC:2,CL:1};
