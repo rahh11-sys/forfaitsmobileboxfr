@@ -61,3 +61,12 @@ Tant que les jeux ARCEP ne sont pas importés et validés, le moteur ne calcule 
 - Aucun stockage de l'adresse, des coordonnées ou de la requête complète dans les logs, D1, KV ou analytics.
 - Aucun appel vers une source commerciale ou un opérateur sans information et autorisation adaptées.
 - Toute future collecte d'adresse dans un dossier prospect demeure un parcours séparé avec consentements et finalités distincts.
+
+
+## Présentation au public et fonctionnement interne
+
+Les fournisseurs techniques ne sont pas présentés comme des outils du testeur et leurs noms ne figurent pas dans les libellés de l'interface. Les appels sont effectués côté Worker, sans appel direct depuis le navigateur aux sites tiers. Les résultats sont formulés comme une analyse de zone et non comme une liste d'API ou de services.
+
+Les références aux producteurs et jeux de données (ARCEP, IGN/BAN, données ouvertes) sont réservées aux pages éditoriales « Sources officielles », « Méthodologie » et aux articles qui expliquent les méthodes. Les pages éditoriales peuvent citer les sources et leurs limites ; le parcours client présente uniquement les constats, dates de données utiles, niveau de précision et avertissements nécessaires.
+
+Le géocodage ponctuel ne doit jamais être déclenché à chaque frappe. Il est appelé côté serveur uniquement après consentement explicite et action de validation. L'adresse et les coordonnées ne sont pas conservées dans le registre des prospects ni dans les journaux applicatifs.
