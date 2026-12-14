@@ -97,7 +97,9 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn("body?.consent !== true", connectivity)
         self.assertIn('request.headers.get("Origin") !== requestOrigin', connectivity)
         self.assertIn('url.pathname === "/api/diagnostic/geocode"', worker)
-        self.assertNotIn("coordinatesAvailable", connectivity)
+        self.assertNotIn("provider:", connectivity)
+        self.assertNotIn("sourceUrl", connectivity)
+        self.assertNotIn("IGN Géoplateforme", diagnostic)
 
     def test_missing_site_origin_is_rejected(self):
         data = {"source_url": "https://example.test", "items": []}
