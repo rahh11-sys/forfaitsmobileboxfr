@@ -66,6 +66,9 @@ async function readLimitedFormData(request) {
 }
 
 async function handleLead(request, env) {
+  if (env.LEAD_COLLECTION_ENABLED !== "true") {
+    return htmlMessage("Formulaire temporairement indisponible", "La collecte des demandes est suspendue pendant la mise en place des protections de sécurité et de confidentialité.", 503);
+  }
   const origin = allowedOrigin(request, env);
   if (!origin) return htmlMessage("Demande non acceptée", "L'origine de la requête n'est pas autorisée.", 403);
 
