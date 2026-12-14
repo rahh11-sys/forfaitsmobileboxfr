@@ -24,3 +24,5 @@ jobs:
         run: python build_site.py --output dist --baseurl "" --site-url "https://forfaitsmobileboxfr.netlify.app"
       - name: Check generated SEO files
         run: test -s dist/sitemap.xml && test -s dist/robots.txt && grep -q 'rel="canonical"' dist/index.html
+      - name: Validate existing GitHub Pages build
+        run: python build_site.py --output pages-dist --baseurl "/forfaitsmobileboxfr" --site-url "https://rahh11-sys.github.io/forfaitsmobileboxfr"
