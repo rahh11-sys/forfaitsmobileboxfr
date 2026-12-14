@@ -59,7 +59,7 @@
       "build_config": "wrangler.toml",
       "data_store": "Cloudflare D1",
       "admin_access": "Cloudflare Access with MFA",
-      "status": "worker_and_d1_exist; github_build_connection_not_verified; diagnostic_engine_and_admin_security_not_implemented",
+      "status": "worker_code_and_d1_migration_prepared; secrets_access_and_migration_not_configured_or_deployed; diagnostic_engine_not_implemented",
       "diagnostic": "not_implemented; implementation gated on official data ingestion, privacy review and security controls",
       "lead_retention": "automatic_purge_disabled_until_retention_policy_is_approved"
     }
@@ -72,18 +72,18 @@
     "lead_processing": "internal_only_until_separate_partner_consent",
     "never_publish_secrets": true,
     "never_store_diagnostic_address_by_default": true,
-    "lead_collection": "authorized_for_submitted_form_data_but_production_gated_on_encryption_admin_access_and_separate_registers",
+    "lead_collection": "owner_authorized_for_submitted_forms; production_locked_until_cloudflare_secrets_access_mfa_and_d1_migration_are_configured_and_verified",
     "prospect_registers": {
       "general_submissions": "private_separate_register_for_all_submitted_forms_and_requests",
       "contactable_prospects": "separate_register_only_for_explicitly_authorized_channels_and_purposes",
       "exports": [
-        "csv",
-        "xlsx"
+        "csv"
       ],
       "export_access": "administrator_only_cloudflare_access_mfa",
       "automatic_deletion": false,
       "github_storage": false,
-      "public_storage": false
+      "public_storage": false,
+      "export_note": "UTF-8 with BOM and semicolon delimiter; opens in Microsoft Excel and spreadsheet software"
     }
   },
   "release": {
