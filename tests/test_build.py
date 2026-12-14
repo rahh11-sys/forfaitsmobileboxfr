@@ -68,7 +68,7 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn("/api/admin/prospects.csv", worker)
         self.assertIn("INSERT INTO submissions", worker)
         self.assertIn("INSERT INTO prospects", worker)
-        self.assertIn("async scheduled(", worker)
+        self.assertIn("scheduled(_event, env, ctx)", worker)
         self.assertNotIn("365 * 24 * 60 * 60", worker)
         self.assertIn("[triggers]", wrangler)
         self.assertIn('crons = ["* * * * *"]', wrangler)
