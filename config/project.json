@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "Forfait Mobile Box",
+    "locale": "fr-FR",
+    "market": "FR",
+    "description": "Comparateur et guide indépendant des offres mobiles et Internet en France"
+  },
+  "source_control": {
+    "provider": "github",
+    "repository": "rahh11-sys/forfaitsmobileboxfr",
+    "default_branch": "main",
+    "policy": "all shared code, global configuration, content snapshots, migrations and deployment definitions are versioned here"
+  },
+  "content": {
+    "canonical_file": "content/site-content.json",
+    "initial_editorial_foundation": "wordpress",
+    "wordpress_url": "https://forfaitsmobileboxfr.wordpress.com",
+    "sync_direction": "github_to_wordpress_after_review",
+    "wordpress_is_preserved": true
+  },
+  "platforms": {
+    "wordpress": {
+      "url": "https://forfaitsmobileboxfr.wordpress.com",
+      "role": "first_public_editorial_foundation",
+      "publish_order": 1,
+      "delivery": "WordPress.com REST/content API after compatibility checks",
+      "custom_server_code": false,
+      "dynamic_diagnostic": "link_or_supported_embed_to_cloudflare_service"
+    },
+    "netlify": {
+      "url": "https://forfaitsmobileboxfr.netlify.app",
+      "role": "independent_static_mirror",
+      "publish_order": 2,
+      "build_config": "netlify.toml",
+      "api_gateway": "cloudflare_worker"
+    },
+    "cloudflare": {
+      "url": "https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev",
+      "role": "dynamic_application_and_api",
+      "publish_order": 3,
+      "build_config": "wrangler.toml",
+      "data_store": "Cloudflare D1",
+      "admin_access": "Cloudflare Access with MFA"
+    }
+  },
+  "global": {
+    "public_language": "fr",
+    "target_country": "France",
+    "editorial_pages_are_static": true,
+    "diagnostic_is_dynamic": true,
+    "lead_processing": "internal_only_until_separate_partner_consent",
+    "never_publish_secrets": true,
+    "never_store_diagnostic_address_by_default": true
+  },
+  "release": {
+    "branch_protection_expected": true,
+    "pull_request_required": true,
+    "tests_required": true,
+    "production_deploy_requires_explicit_release_approval": true,
+    "wordpress_first": true,
+    "independent_platforms": true
+  }
+}
