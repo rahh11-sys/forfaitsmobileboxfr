@@ -128,6 +128,17 @@ class StaticBuildTests(unittest.TestCase):
         self.assertNotIn("wrangler", source.lower())
         self.assertTrue((ROOT / "tools" / "requirements-geo.txt").exists())
 
+
+    def test_coverage_importer_normalizes_numeric_operator_codes(self):
+        import importlib.util
+        importer = ROOT / "tools" / "import_arcep_coverage.py"
+        spec = importlib.util.spec_from_file_location("arcep_coverage_importer", importer)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.assertEqual(module.operator_code({"operateur": 20801.0}), "OF")
+        self.assertEqual(module.operator_code({"operateur": 20810}), "SFR0")
+        self.assertEqual(module.operator_code({"operateur_infra": "FREE"}), "FREE")
+
     def test_qos_importer_keeps_only_indoor_download_and_upload_protocols(self):
         import csv
         importer = ROOT / "tools" / "import_arcep_qos.py"
