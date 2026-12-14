@@ -87,6 +87,18 @@ class StaticBuildTests(unittest.TestCase):
             self.assertNotIn("autorise la transmission de mes coordonnées", content)
             self.assertNotIn("12 mois après le dernier contact", content)
 
+    def test_progressive_diagnostic_requires_explicit_geocoding_consent(self):
+        diagnostic = (ROOT / "src" / "diagnostic.js").read_text(encoding="utf-8")
+        connectivity = (ROOT / "src" / "connectivity.js").read_text(encoding="utf-8")
+        worker = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")
+        self.assertIn('name="geocode_consent"', diagnostic)
+        self.assertIn("if(!street||!consent)return true", diagnostic)
+        self.assertIn("fetch('/api/diagnostic/geocode'", diagnostic)
+        self.assertIn("body?.consent !== true", connectivity)
+        self.assertIn('request.headers.get("Origin") !== requestOrigin', connectivity)
+        self.assertIn('url.pathname === "/api/diagnostic/geocode"', worker)
+        self.assertNotIn("coordinatesAvailable", connectivity)
+
     def test_missing_site_origin_is_rejected(self):
         data = {"source_url": "https://example.test", "items": []}
         with tempfile.TemporaryDirectory() as temp:
