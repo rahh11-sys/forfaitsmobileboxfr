@@ -29,7 +29,7 @@ class ArcepD1PreflightTests(unittest.TestCase):
                     "'ARCEP-COVERAGE-2026_T2','grid_500m','theoretical_polygon_centres',1);"
                 )
                 (sql_dir / filename).write_text(
-                    "-- coverage test\\nBEGIN TRANSACTION;\\n" + statement + "\\nCOMMIT;\\n",
+                    "-- coverage test\nBEGIN TRANSACTION;\n" + statement + "\nCOMMIT;\n",
                     encoding="utf-8",
                 )
             report_path = root / "report.json"
@@ -47,7 +47,7 @@ class ArcepD1PreflightTests(unittest.TestCase):
             self.assertFalse(report["cloudflare_accessed"])
             self.assertFalse(report["production_modified"])
             self.assertFalse(db_path.exists())
-            self.assertIn("4 lignes", result.stdout)
+            self.assertIn('"total_rows": 4', result.stdout)
 
     def test_missing_operator_file_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
