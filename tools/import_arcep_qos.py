@@ -96,9 +96,11 @@ def main():
         statements.append(
             "INSERT OR REPLACE INTO network_grid "
             "(id,operator_code,technology,latitude,longitude,coverage_level,qos_observations,"
-            "median_download,median_upload,qos_campaign_year,source_version,granularity,method,updated_at) VALUES ("
+            "median_download,median_upload,qos_campaign_year,source_version,granularity,method,updated_at,"
+            "qos_download_observations,qos_upload_observations) VALUES ("
             + ",".join(map(sql, [digest,operator,tech,lat,lon,None,count,dl,ul,int(args.version),
-                f"ARCEP-QoS-{args.version}","grid_500m","measured_points_aggregated",0])) + ");"
+                f"ARCEP-QoS-{args.version}","grid_500m","measured_points_aggregated",0,
+                len(values["dl"]),len(values["ul"])])) + ");"
         )
     statements.append("COMMIT;")
     args.output.write_text("\n".join(statements) + "\n", encoding="utf-8")
