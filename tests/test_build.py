@@ -53,6 +53,14 @@ class StaticBuildTests(unittest.TestCase):
             self.assertIn('content="noindex,nofollow"', thank_you)
             self.assertNotIn("https://example.test/merci/", (output / "sitemap.xml").read_text(encoding="utf-8"))
 
+    def test_prospect_retention_is_not_scheduled_before_policy_approval(self):
+        worker = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")
+        wrangler = (ROOT / "wrangler.toml").read_text(encoding="utf-8")
+        self.assertNotIn("async scheduled(", worker)
+        self.assertNotIn("365 * 24 * 60 * 60", worker)
+        self.assertNotIn("[triggers]", wrangler)
+        self.assertNotIn("crons =", wrangler)
+
     def test_missing_site_origin_is_rejected(self):
         data = {"source_url": "https://example.test", "items": []}
         with tempfile.TemporaryDirectory() as temp:
