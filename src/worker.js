@@ -1,3 +1,4 @@
+import { diagnosticPage } from "./diagnostic.js";
 const MAX_BODY_BYTES = 12_000;
 const MAX_FIELD_LENGTHS = {
   name: 120, email: 254, phone: 30, request_type: 80, street: 180,
@@ -225,6 +226,7 @@ async function adminPage(request, env) {
 async function route(request, env) {
   const url = new URL(request.url);
   if (url.pathname === "/admin" && request.method === "GET") return adminPage(request, env);
+  if ((url.pathname === "/diagnostic" || url.pathname === "/diagnostic/") && request.method === "GET") return diagnosticPage();
   if (url.pathname === "/api/health" && request.method === "GET") {
     if (!env.DB) return json({ ok: false, database: "not_configured" }, 503);
     try { await env.DB.prepare("SELECT 1 AS ok").first(); return json({ ok: true, database: "connected" }); }
