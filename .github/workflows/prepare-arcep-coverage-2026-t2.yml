@@ -156,6 +156,17 @@ jobs:
           test "$(find artifacts/coverage -maxdepth 1 -name '*.sql' | wc -l)" -eq 4
           du -h artifacts/coverage/*
 
+      - name: Offline SQLite capacity and integrity preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/preflight_arcep_d1_import.py \
+            --sql-dir artifacts/coverage \
+            --output artifacts/coverage/d1-capacity-preflight.json \
+            --database /tmp/arcep-coverage-preflight.sqlite
+          rm -f /tmp/arcep-coverage-preflight.sqlite
+          test -s artifacts/coverage/d1-capacity-preflight.json
+
       - name: Upload review-only coverage artifacts
         uses: actions/upload-artifact@v4
         with:
