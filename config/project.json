@@ -33,21 +33,24 @@
       "publish_order": 1,
       "delivery": "WordPress.com REST/content API after compatibility checks",
       "custom_server_code": false,
-      "dynamic_diagnostic": "link_or_supported_embed_to_cloudflare_service",
+      "dynamic_diagnostic": "blocked_on_free_plan_embed_restrictions; no external redirect or paid upgrade without explicit approval",
       "plan_observed": "Free",
       "embedded_external_app": {
         "supported_on_current_plan": false,
         "reason": "WordPress.com support confirms the Custom HTML block strips iframe elements on the current Free plan",
         "requirement": "A plan with iframe/custom-code support or a WordPress hosting arrangement that permits the integration",
         "policy": "Do not publish an external redirect as a substitute for the requested on-page diagnostic; do not purchase or upgrade without explicit approval"
-      }
+      },
+      "status": "draft_only_integration_blocked"
     },
     "netlify": {
       "url": "https://forfaitsmobileboxfr.netlify.app",
       "role": "independent_static_mirror",
       "publish_order": 2,
       "build_config": "netlify.toml",
-      "api_gateway": "cloudflare_worker"
+      "api_gateway": "cloudflare_worker",
+      "status": "source_configured_deployment_not_verified",
+      "diagnostic": "to_be_implemented_as_same_origin_route_after_data_sources_and_security_review"
     },
     "cloudflare": {
       "url": "https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev",
@@ -55,7 +58,9 @@
       "publish_order": 3,
       "build_config": "wrangler.toml",
       "data_store": "Cloudflare D1",
-      "admin_access": "Cloudflare Access with MFA"
+      "admin_access": "Cloudflare Access with MFA",
+      "status": "worker_and_d1_exist; github_build_connection_not_verified; diagnostic_engine_and_admin_security_not_implemented",
+      "diagnostic": "api_health_and_lead_submission_only; no address-level diagnostic results yet"
     }
   },
   "global": {
@@ -73,6 +78,7 @@
     "tests_required": true,
     "production_deploy_requires_explicit_release_approval": true,
     "wordpress_first": true,
-    "independent_platforms": true
+    "independent_platforms": true,
+    "wordpress_publication_requires_explicit_release_approval": true
   }
 }
