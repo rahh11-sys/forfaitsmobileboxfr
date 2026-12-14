@@ -1,0 +1,26 @@
+name: Validate static site and Worker
+
+on:
+  pull_request:
+  push:
+    branches: [main, "fix/**"]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate Python generator
+        run: python -m unittest discover -s tests -v
+      - name: Check Worker syntax
+        run: node --check src/worker.js
+      - name: Build static site
+        run: python build_site.py --output dist --baseurl "" --site-url "https://forfaitsmobileboxfr.netlify.app"
+      - name: Check generated SEO files
+        run: test -s dist/sitemap.xml && test -s dist/robots.txt && grep -q 'rel="canonical"' dist/index.html
