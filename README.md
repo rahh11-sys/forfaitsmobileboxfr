@@ -2,6 +2,12 @@
 
 Projet français de comparaison et de conseil télécom. Le dépôt GitHub `rahh11-sys/forfaitsmobileboxfr` est le référentiel technique central : code commun, configuration globale, contenu versionné, migrations, tests et procédures de publication.
 
+## Documentation de référence
+
+- [Plan directeur du projet](docs/project/master-plan.md) — périmètre, architecture, phases et état réel.
+- [Contrat d’intégration multi-plateforme](docs/platforms/integration-contract.md) — règles API, appels externes en arrière-plan et expérience visiteur.
+- [Liste de contrôle qualité et publication](docs/quality/release-checklist.md) — critères de validation avant chaque mise en production.
+
 ## Architecture multi-plateforme
 
 La configuration partagée est définie dans [`config/project.json`](config/project.json).
