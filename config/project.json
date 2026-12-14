@@ -33,7 +33,14 @@
       "publish_order": 1,
       "delivery": "WordPress.com REST/content API after compatibility checks",
       "custom_server_code": false,
-      "dynamic_diagnostic": "link_or_supported_embed_to_cloudflare_service"
+      "dynamic_diagnostic": "link_or_supported_embed_to_cloudflare_service",
+      "plan_observed": "Free",
+      "embedded_external_app": {
+        "supported_on_current_plan": false,
+        "reason": "WordPress.com support confirms the Custom HTML block strips iframe elements on the current Free plan",
+        "requirement": "A plan with iframe/custom-code support or a WordPress hosting arrangement that permits the integration",
+        "policy": "Do not publish an external redirect as a substitute for the requested on-page diagnostic; do not purchase or upgrade without explicit approval"
+      }
     },
     "netlify": {
       "url": "https://forfaitsmobileboxfr.netlify.app",
