@@ -41,7 +41,7 @@ class StaticBuildTests(unittest.TestCase):
             self.assertIn("traitée en interne", contact)
             self.assertNotIn("name='secret'", contact)
             self.assertTrue((output / "sitemap.xml").exists())
-            self.assertIn("https://example.test/guide-test/", (output / "sitemap.xml").read_text(encoding="utf-8"))
+            self.assertIn("https://example.test/articles/guide-test/", (output / "sitemap.xml").read_text(encoding="utf-8"))
             self.assertIn("Sitemap: https://example.test/sitemap.xml", (output / "robots.txt").read_text(encoding="utf-8"))
 
     def test_missing_site_origin_is_rejected(self):
