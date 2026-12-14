@@ -73,6 +73,20 @@ class StaticBuildTests(unittest.TestCase):
         self.assertNotIn("[triggers]", wrangler)
         self.assertNotIn("crons =", wrangler)
 
+    def test_wordpress_form_snapshot_separates_contact_permissions(self):
+        snapshot = json.loads((ROOT / "content" / "site-content.json").read_text(encoding="utf-8"))
+        contact = next(item for item in snapshot["items"] if item["id"] == "52")
+        comparison = next(item for item in snapshot["items"] if item["id"] == "16")
+        self.assertIn("field-consent", contact["content"])
+        self.assertIn("field-consent", comparison["content"])
+        for content in (contact["content"], comparison["content"]):
+            self.assertIn("J'autorise une réponse par e-mail", content)
+            self.assertIn("J'autorise un appel téléphonique", content)
+            self.assertIn("informations commerciales de Forfait Mobile Box", content)
+            self.assertNotIn("Durée de conservation de ma demande", content)
+            self.assertNotIn("autorise la transmission de mes coordonnées", content)
+            self.assertNotIn("12 mois après le dernier contact", content)
+
     def test_missing_site_origin_is_rejected(self):
         data = {"source_url": "https://example.test", "items": []}
         with tempfile.TemporaryDirectory() as temp:
