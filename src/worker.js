@@ -24,6 +24,12 @@ function clean(value, maxLength) {
   return String(value ?? "").trim().replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").slice(0, maxLength);
 }
 
+async function hashEmail(email) {
+  const bytes = new TextEncoder().encode(email.toLowerCase());
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 function allowedOrigin(request, env) {
   const origin = request.headers.get("Origin");
   const configured = (env.ALLOWED_ORIGINS || "").split(",").map((value) => value.trim()).filter(Boolean);
@@ -63,6 +69,30 @@ async function handleLead(request, env) {
     return htmlMessage("Consentement requis", "Vous devez accepter l'utilisation de vos informations pour traiter cette demande.");
   }
   if (!env.DB) return htmlMessage("Service momentanément indisponible", "Le stockage des demandes n'est pas encore configuré. Réessayez ultérieurement.", 503);
+
+  // Limit each normalized email address to five submissions per rolling hour.
+  const now = Math.floor(Date.now() / 1000);
+  const windowStart = Math.floor(now / 3600) * 3600;
+  try {
+    const rate = await env.DB.prepare(`
+      INSERT INTO submission_limits (email_hash, window_start, submission_count)
+      VALUES (?, ?, 1)
+      ON CONFLICT(email_hash) DO UPDATE SET
+        submission_count = CASE
+          WHEN submission_limits.window_start = excluded.window_start
+          THEN submission_limits.submission_count + 1
+          ELSE 1
+        END,
+        window_start = excluded.window_start
+      RETURNING submission_count
+    `).bind(await hashEmail(lead.email), windowStart).first();
+    if (!rate || rate.submission_count > 5) {
+      return htmlMessage("Limite temporaire atteinte", "Cinq demandes maximum par adresse e-mail et par heure. Réessayez plus tard.", 429);
+    }
+  } catch (error) {
+    console.error("Rate limit check failed", error);
+    return htmlMessage("Service momentanément indisponible", "La vérification anti-abus n'a pas pu être effectuée. Réessayez plus tard.", 503);
+  }
 
   const sourcePath = (() => {
     try {
@@ -125,8 +155,10 @@ export default {
   async scheduled(_event, env, ctx) {
     if (!env.DB) return;
     // Matches the published privacy notice: no more than 12 months after submission.
-    ctx.waitUntil(env.DB.prepare(
-      "DELETE FROM leads WHERE created_at < ?"
-    ).bind(Math.floor(Date.now() / 1000) - 365 * 24 * 60 * 60).run());
+    const now = Math.floor(Date.now() / 1000);
+    ctx.waitUntil(Promise.all([
+      env.DB.prepare("DELETE FROM leads WHERE created_at < ?").bind(now - 365 * 24 * 60 * 60).run(),
+      env.DB.prepare("DELETE FROM submission_limits WHERE window_start < ?").bind(now - 48 * 60 * 60).run(),
+    ]));
   },
 };
