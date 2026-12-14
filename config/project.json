@@ -72,7 +72,19 @@
     "lead_processing": "internal_only_until_separate_partner_consent",
     "never_publish_secrets": true,
     "never_store_diagnostic_address_by_default": true,
-    "lead_collection": "disabled_until_encryption_admin_access_and_retention_policy_are_approved"
+    "lead_collection": "authorized_for_submitted_form_data_but_production_gated_on_encryption_admin_access_and_separate_registers",
+    "prospect_registers": {
+      "general_submissions": "private_separate_register_for_all_submitted_forms_and_requests",
+      "contactable_prospects": "separate_register_only_for_explicitly_authorized_channels_and_purposes",
+      "exports": [
+        "csv",
+        "xlsx"
+      ],
+      "export_access": "administrator_only_cloudflare_access_mfa",
+      "automatic_deletion": false,
+      "github_storage": false,
+      "public_storage": false
+    }
   },
   "release": {
     "branch_protection_expected": true,
