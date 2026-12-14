@@ -40,3 +40,12 @@ Dernière vérification : 14 décembre 2026.
 3. Implémenter chiffrement des prospects, contrôle Access/MFA, endpoints admin, journaux sans PII et stratégie de conservation validée.
 4. Vérifier les connexions Git et les previews Netlify/Cloudflare.
 5. Publier WordPress puis déployer les deux copies uniquement après approbation explicite de la version finale.
+
+
+## Correction de conservation — 14 décembre 2026
+
+- Le cron de purge des prospects a été retiré de `wrangler.toml`.
+- Le gestionnaire `scheduled()` qui supprimait les prospects après 365 jours a été retiré du Worker.
+- La mention publique « 12 mois puis suppression automatique » a été remplacée par une information indiquant que la durée est encore à valider.
+- Aucune durée de conservation n'est réputée approuvée. La purge des prospects reste désactivée jusqu'à validation explicite de la politique et de son texte public.
+- Cette correction est proposée dans GitHub uniquement ; elle ne modifie pas le Worker déjà déployé ni les données D1 en production.
