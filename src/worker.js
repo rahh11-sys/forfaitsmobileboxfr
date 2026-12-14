@@ -210,8 +210,14 @@ async function handleLead(request, env) {
   }
   return Response.redirect(new URL("/merci/?sent=1", origin), 303);
 }
+async function adminPage(request, env) {
+  if (!await adminAuthorized(request, env)) return json({ error: "unauthorized" }, 401);
+  const page = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Administration privée — Forfait Mobile Box</title><body><main><h1>Administration privée</h1><p>Exports réservés à l'administrateur connecté via Cloudflare Access.</p><ul><li><a href="/api/admin/submissions.csv?format=csv">Exporter les demandes générales (CSV compatible Excel)</a></li><li><a href="/api/admin/prospects.csv?format=csv">Exporter les prospects consentants (CSV compatible Excel)</a></li></ul><p>Les exports sont limités aux 5 000 dossiers les plus récents et chaque export est journalisé sans coordonnées personnelles.</p></main></body></html>`;
+  return new Response(page, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store, private", "x-content-type-options": "nosniff" } });
+}
 async function route(request, env) {
   const url = new URL(request.url);
+  if (url.pathname === "/admin" && request.method === "GET") return adminPage(request, env);
   if (url.pathname === "/api/health" && request.method === "GET") {
     if (!env.DB) return json({ ok: false, database: "not_configured" }, 503);
     try { await env.DB.prepare("SELECT 1 AS ok").first(); return json({ ok: true, database: "connected" }); }
