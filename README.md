@@ -1,36 +1,43 @@
 # Forfait Mobile Box
 
-Static French-language migration of the published pages and posts from the
-WordPress.com export. The build uses only Python's standard library and includes
-the public logo assets; unpublished records and WordPress author metadata are
-not part of the migrated content.
+Version statique distincte du site WordPress.com d'origine. Le générateur Python utilise uniquement la bibliothèque standard et publie les pages et articles exportés, les ressources graphiques et les fichiers SEO.
 
-## Build locally
+## Construire localement
 
 ```sh
-python build_site.py --output site --baseurl /forfaitsmobileboxfr
+python build_site.py --output dist --baseurl "" --site-url "https://votre-site-public.example"
 ```
 
-The generated site is written to `site/`. For a custom domain hosted at the
-domain root, use `--baseurl ""`.
+Le paramètre `--site-url` (ou la variable d'environnement `SITE_URL`) est obligatoire : il sert à générer les URL canoniques et le sitemap. Ne réutilisez pas la même URL canonique pour les deux hébergements.
 
-## Publish with GitHub Pages
+## SEO généré
 
-In the repository, open **Settings → Pages** and set **Build and deployment**
-to **GitHub Actions**. The workflow builds the static site and deploys it when
-changes are pushed to `main`; it can also be started manually from the Actions
-tab. Project-site links automatically use the repository name as their URL
-prefix.
+Chaque page reçoit une URL canonique, des métadonnées Open Graph et une directive robots. Le build génère également `sitemap.xml` et `robots.txt` à la racine. Les URL de sitemap utilisent le domaine public propre à chaque déploiement.
 
-The contact and comparison pages are informational in this static version:
-WordPress forms are not included, and the site does not collect or transmit
-personal information.
+- Netlify : `https://forfaitsmobileboxfr.netlify.app`
+- Cloudflare Workers : `https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev`
 
-## Publish with Cloudflare Workers
+## Formulaires et traitement interne
 
-The Wrangler configuration runs the same Python generator and publishes `dist/`
-at the Worker root:
+Les formulaires statiques envoient les demandes à `POST /api/leads`. Le Worker valide l'origine, les champs, l'adresse e-mail et le consentement avant d'enregistrer la demande dans D1. Le téléphone est facultatif. Les demandes restent traitées en interne : aucun opérateur ni partenaire commercial n'est destinataire du formulaire. Le honeypot filtre une partie des soumissions automatisées.
 
-```sh
-npx wrangler deploy
-```
+Les données sont conservées au maximum 12 mois à compter de leur envoi, puis supprimées par la tâche planifiée du Worker. Le formulaire ne promet pas de notification par e-mail : les demandes sont enregistrées dans D1. Une notification e-mail nécessiterait un fournisseur et des identifiants configurés séparément ; aucun achat ou service payant n'est requis pour le fonctionnement actuel.
+
+### Préparer la base D1
+
+1. Créer une base gratuite dans le compte Cloudflare, ou exécuter `npx wrangler d1 create forfaitsmobilebox-leads`.
+2. Copier l'identifiant D1 réel retourné dans `wrangler.toml), à la place de `REPLACE_WITH_D1_DATABASE_ID`.
+3. Appliquer la migration : `npx wrangler d1 migrations apply forfaitsmobilebox-leads --remote`.
+4. Déployer le Worker : `npx wrangler deploy`.
+5. Vérifier `https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev/api/health` : le résultat attendu est `{"ok":true,"database":"connected"}`.
+6. Netlify relaie `/api/*` vers ce Worker au moyen de la règle proxy de `netlify.toml`.
+
+Ne pas déployer tant que l'identifiant D1 réel n'a pas remplacé le texte de remplacement et que la migration n'a pas réussi.
+
+## Sécurité et confidentialité
+
+Le Worker accepte uniquement les origines publiques déclarées dans `ALLOWED_ORIGINS`, limite la taille des demandes, vérifie le consentement et n'enregistre pas l'adresse IP. Des en-têtes de sécurité sont ajoutés aux réponses statiques. Les demandes ne sont pas transmises à des partenaires.
+
+## WordPress.com
+
+Le site WordPress.com reste indépendant, en ligne et non modifié par ce dépôt. Ce dépôt n'est ni une migration ni un remplacement de WordPress.
