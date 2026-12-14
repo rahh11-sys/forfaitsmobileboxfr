@@ -190,13 +190,4 @@ export default {
   fetch(request, env, ctx) {
     return route(request, env, ctx);
   },
-  async scheduled(_event, env, ctx) {
-    if (!env.DB) return;
-    // Matches the published privacy notice: no more than 12 months after submission.
-    const now = Math.floor(Date.now() / 1000);
-    ctx.waitUntil(Promise.all([
-      env.DB.prepare("DELETE FROM leads WHERE created_at < ?").bind(now - 365 * 24 * 60 * 60).run(),
-      env.DB.prepare("DELETE FROM submission_limits WHERE window_start < ?").bind(now - 48 * 60 * 60).run(),
-    ]));
-  },
 };
