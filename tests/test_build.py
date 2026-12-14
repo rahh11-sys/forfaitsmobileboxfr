@@ -110,6 +110,19 @@ class StaticBuildTests(unittest.TestCase):
         self.assertNotIn("provider:", connectivity)
         self.assertNotIn("sourceUrl", connectivity)
 
+    def test_arcep_coverage_importer_is_local_and_restricted_to_4g_data(self):
+        importer = ROOT / "tools" / "import_arcep_coverage.py"
+        source = importer.read_text(encoding="utf-8")
+        compile(source, str(importer), "exec")
+        self.assertIn('row.get("techno"', source)
+        self.assertIn('!= "4G"', source)
+        self.assertIn('row.get("usage"', source)
+        self.assertIn('!= "data"', source)
+        self.assertIn('frame.crs.is_projected', source)
+        self.assertIn('EPSG:4326', source)
+        self.assertNotIn("wrangler", source.lower())
+        self.assertTrue((ROOT / "tools" / "requirements-geo.txt").exists())
+
     def test_missing_site_origin_is_rejected(self):
         data = {"source_url": "https://example.test", "items": []}
         with tempfile.TemporaryDirectory() as temp:
