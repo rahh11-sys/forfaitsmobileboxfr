@@ -92,3 +92,15 @@ Le résultat doit être contrôlé avant import D1. Les cellules de QoS représe
 - Les cartes de couverture théorique ARCEP décrites dans le jeu mobile couvrent notamment 2G/3G/4G ; elles ne constituent pas une carte 5G exhaustive.
 - La qualité mesurée dépend de la campagne, du lieu et du protocole ; une mesure voisine n'est pas une mesure à l'intérieur du logement.
 - L'éligibilité fibre commerciale reste à confirmer auprès du fournisseur.
+
+
+### Conversion des couvertures théoriques GeoPackage
+
+Le convertisseur local `tools/import_arcep_coverage.py` prépare les polygones de couverture en cellules de 500 m pour le schéma D1. Il lit les couches GeoPackage, refuse les projections absentes ou non métriques, transforme les centres de cellules en coordonnées WGS84 et ne retient que les entités `4G` / `data` avec un niveau explicite `CL`, `BC` ou `TBC`. Les chevauchements sont dédoublonnés en conservant le niveau le plus élevé dans la cellule.
+
+Dépendances optionnelles : `python -m pip install -r tools/requirements-geo.txt`.
+
+Exemple local :
+`python tools/import_arcep_coverage.py chemin/couverture.gpkg --version 2026_T2 --output arcep-coverage-grid.sql`
+
+Le script produit un fichier SQL local ; il ne contacte pas Cloudflare et n'applique aucune migration. Vérifier la publication, le territoire, la date, le système de coordonnées, la taille du SQL et un échantillon de cellules avant tout import. Les cellules sont une approximation cartographique de 500 m, pas une mesure de réception à l'adresse. Les niveaux théoriques ne doivent jamais être fusionnés avec les mesures QoS. Les fichiers anciens ou ultramarins sans niveau de qualité explicite sont ignorés par ce premier convertisseur plutôt que de leur attribuer artificiellement un niveau.
