@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forfaitsmobileboxfr.fr/schemas/mvno-lead-submission.schema.json",
+  "title": "Forfait Mobile Box — demande du guide national MVNO",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "region_code",
+    "needs",
+    "consents",
+    "privacy_notice_version"
+  ],
+  "properties": {
+    "region_code": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 12,
+      "description": "Code de région française sélectionnée manuellement ou résolue à partir de la géolocalisation autorisée."
+    },
+    "department_code": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 3
+    },
+    "commune_code": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 5
+    },
+    "location_method": {
+      "type": "string",
+      "enum": [
+        "manual_region",
+        "manual_department",
+        "manual_commune",
+        "browser_geolocation",
+        "none"
+      ]
+    },
+    "location_precision": {
+      "type": "string",
+      "enum": [
+        "region",
+        "department",
+        "commune",
+        "approximate_coordinates",
+        "none"
+      ]
+    },
+    "needs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "budget_eur",
+        "data_gb",
+        "technology"
+      ],
+      "properties": {
+        "budget_eur": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 300
+        },
+        "data_gb": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "technology": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "4G",
+              "5G"
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 2
+        },
+        "usage": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "streaming",
+              "work_video",
+              "gaming",
+              "travel",
+              "multi_sim"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "preferred_host_networks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "orange",
+              "sfr",
+              "bouygues",
+              "free",
+              "no_preference"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "keep_number": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "contact_request": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "first_name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "last_name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      }
+    },
+    "consents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_processing",
+        "phone_callback",
+        "email_marketing",
+        "partner_transfer",
+        "geolocation"
+      ],
+      "properties": {
+        "request_processing": {
+          "type": "boolean",
+          "description": "Base/finalité du traitement de la demande, à valider juridiquement et présenter clairement."
+        },
+        "request_reply": {
+          "type": "boolean",
+          "default": false
+        },
+        "phone_callback": {
+          "type": "boolean",
+          "default": false
+        },
+        "email_marketing": {
+          "type": "boolean",
+          "default": false
+        },
+        "partner_transfer": {
+          "type": "boolean",
+          "default": false
+        },
+        "geolocation": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "privacy_notice_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    }
+  }
+}
