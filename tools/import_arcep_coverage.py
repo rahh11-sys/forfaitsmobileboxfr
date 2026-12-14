@@ -33,6 +33,8 @@ def operator_code(row):
         value = row.get(field)
         if value is not None:
             key = str(value).strip().upper()
+            if key.endswith(".0") and key[:-2].isdigit():
+                key = key[:-2]
             if key in OPERATOR_CODES:
                 return OPERATOR_CODES[key]
     return None
