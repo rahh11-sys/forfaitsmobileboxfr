@@ -54,9 +54,10 @@ function toBase64(bytes) {
   for (const byte of bytes) raw += String.fromCharCode(byte);
   return btoa(raw);
 }
-async function encryptionKey(env) {
-  if (!env.LEAD_ENCRYPTION_KEY) throw new Error("missing_encryption_key");
-  const raw = fromBase64(env.LEAD_ENCRYPTION_KEY);
+async function encryptionKey(env, version = env.LEAD_ENCRYPTION_KEY_VERSION || "1") {
+  const configured = env[`LEAD_ENCRYPTION_KEY_V${version}`] || env.LEAD_ENCRYPTION_KEY;
+  if (!configured) throw new Error("missing_encryption_key");
+  const raw = fromBase64(configured);
   if (raw.byteLength !== 32) throw new Error("invalid_encryption_key");
   return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
 }
@@ -76,7 +77,7 @@ async function encryptRecord(value, env) {
   return { ciphertext: toBase64(new Uint8Array(ciphertext)), iv: toBase64(iv), keyVersion: clean(env.LEAD_ENCRYPTION_KEY_VERSION || "1", 20) };
 }
 async function decryptRecord(record, env) {
-  const key = await encryptionKey(env);
+  const key = await encryptionKey(env, record.key_version || env.LEAD_ENCRYPTION_KEY_VERSION || "1");
   const plaintext = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(record.iv) }, key, fromBase64(record.ciphertext));
   return JSON.parse(new TextDecoder().decode(plaintext));
 }
@@ -131,7 +132,7 @@ async function exportRows(request, env, table) {
     const result = await env.DB.prepare(`SELECT id, encrypted_data, iv, key_version, created_at, email_reply, phone_call, other_contact, marketing_opt_in, partner_transfer FROM ${table} ORDER BY created_at DESC LIMIT 5000`).all();
     const rows = [];
     for (const record of result.results || []) {
-      const data = await decryptRecord({ ciphertext: record.encrypted_data, iv: record.iv }, env);
+      const data = await decryptRecord({ ciphertext: record.encrypted_data, iv: record.iv, key_version: record.key_version }, env);
       rows.push({
         id: record.id, created_at: record.created_at, data,
         permissions: {
