@@ -309,6 +309,7 @@ def write_page(
     source_host: str,
     routes_by_path: dict[str, str],
     routes_by_id: dict[str, str],
+    site_origin: str,
 ) -> None:
     body = sanitize_content(
         item.get("content", ""), source_host, baseurl, routes_by_path, routes_by_id
@@ -413,7 +414,7 @@ def build_site(data: dict, output: Path, baseurl: str, site_origin: str) -> int:
     for item in items:
         route = route_for(item)
         target = output / ("index.html" if route == "/" else Path(route.strip("/")) / "index.html")
-        write_page(item, target, baseurl, source_host, routes_by_path, routes_by_id)
+        write_page(item, target, baseurl, source_host, routes_by_path, routes_by_id, site_origin)
 
     articles_index = output / "articles" / "index.html"
     articles_index.parent.mkdir(parents=True, exist_ok=True)
