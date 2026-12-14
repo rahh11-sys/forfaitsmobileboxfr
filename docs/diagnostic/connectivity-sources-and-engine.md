@@ -19,8 +19,8 @@ Le moteur distingue quatre catégories qui ne doivent jamais être confondues :
 - Limite publiée : 50 requêtes/seconde/IP.
 - L'ancienne API `api-adresse.data.gouv.fr` est dépréciée et annoncée comme décommissionnée fin janvier 2026 ; ne pas l'utiliser.
 - Adaptateur serveur : `src/connectivity.js`, route Worker `POST /api/diagnostic/geocode`.
-- L'adaptateur exige `consent: true`, utilise l'adresse uniquement pendant la requête, n'écrit rien en D1/KV et ne journalise pas l'adresse.
-- La réponse ne retourne que libellé, score de correspondance et indicateur de coordonnées disponibles ; les coordonnées ne sont pas renvoyées au navigateur dans cette première étape.
+- L'adaptateur exige `consent: true` et une origine strictement identique à celle du Worker ; l'interface n'appelle la route qu'après clic et case de consentement cochée. L'adresse est utilisée uniquement pendant la requête, sans écriture D1/KV ni journalisation par l'application.
+- La réponse ne retourne que le libellé et le score de correspondance ; les coordonnées ne sont pas renvoyées au navigateur.
 
 ### Couverture et QoS mobile
 - Producteur : ARCEP, jeu « Mon Réseau Mobile » sur data.gouv.fr.
