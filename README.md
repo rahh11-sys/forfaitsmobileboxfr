@@ -23,16 +23,17 @@ Les formulaires statiques envoient les demandes à `POST /api/leads`. Le Worker 
 
 Les données sont conservées au maximum 12 mois à compter de leur envoi, puis supprimées par la tâche planifiée du Worker. Le formulaire ne promet pas de notification par e-mail : les demandes sont enregistrées dans D1. Une notification e-mail nécessiterait un fournisseur et des identifiants configurés séparément ; aucun achat ou service payant n'est requis pour le fonctionnement actuel.
 
-### Préparer la base D1
+### Préparer la base D1 existante
 
-1. Créer une base gratuite dans le compte Cloudflare, ou exécuter `npx wrangler d1 create forfaitsmobilebox-leads`.
-2. Copier l'identifiant D1 réel retourné dans `wrangler.toml), à la place de `REPLACE_WITH_D1_DATABASE_ID`.
-3. Appliquer la migration : `npx wrangler d1 migrations apply forfaitsmobilebox-leads --remote`.
-4. Déployer le Worker : `npx wrangler deploy`.
-5. Vérifier `https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev/api/health` : le résultat attendu est `{"ok":true,"database":"connected"}`.
-6. Netlify relaie `/api/*` vers ce Worker au moyen de la règle proxy de `netlify.toml`.
+Le projet possède déjà la base `forfaitsmobileboxfr-contact` (identifiant configuré dans `wrangler.toml`) et sa table historique `messages`. La migration ajoute les tables `leads` et `submission_limits` sans supprimer ni modifier `messages`.
 
-Ne pas déployer tant que l'identifiant D1 réel n'a pas remplacé le texte de remplacement et que la migration n'a pas réussi.
+1. Vérifier dans Cloudflare que la base `forfaitsmobileboxfr-contact` existe toujours.
+2. Appliquer la migration : `npx wrangler d1 migrations apply forfaitsmobileboxfr-contact --remote`.
+3. Déployer le Worker : `npx wrangler deploy`.
+4. Vérifier `https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev/api/health` : le résultat attendu est `{"ok":true,"database":"connected"}`.
+5. Netlify relaie `/api/*` vers ce Worker au moyen de la règle proxy de `netlify.toml`.
+
+Ne pas déployer si la base n'est pas accessible ou si la migration échoue. La migration ne supprime pas la table historique `messages`.
 
 ## Sécurité et confidentialité
 
