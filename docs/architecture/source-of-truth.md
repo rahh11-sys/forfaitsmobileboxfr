@@ -43,3 +43,16 @@ Cloudflare héberge le moteur dynamique, les API, la base D1 et l'espace d'admin
 ## Limites WordPress.com Simple
 
 La plateforme WordPress.com Simple ne permet pas de supposer qu'un plugin personnalisé, du PHP ou une API serveur propre au site peut être installé. La première intégration doit utiliser les fonctions de contenu prises en charge et le service Cloudflare externe pour le diagnostic et l'administration. Aucun achat ou changement de formule n'est requis par la conception retenue.
+
+
+## Intégration du diagnostic dans WordPress : contrainte vérifiée
+
+Le support WordPress.com a confirmé le 14 décembre 2026 que le site est actuellement sur le plan Gratuit et que le bloc HTML personnalisé supprime les éléments `iframe` à l'enregistrement. Le bloc « Contenu embarqué » ne prend en charge que les fournisseurs compatibles avec WordPress.com ; il ne permet pas de supposer qu'une application Cloudflare personnalisée sera intégrable.
+
+En conséquence :
+
+- ne pas remplacer le diagnostic intégré demandé par un lien qui redirige vers un autre site ;
+- ne pas ajouter un iframe qui serait supprimé par WordPress.com ;
+- garder l'application et les API dans GitHub/Cloudflare, mais ne déclarer l'intégration WordPress achevée qu'après validation d'un mécanisme d'intégration réellement pris en charge ;
+- aucun achat, changement de formule ou migration sans accord explicite ;
+- tant que cette contrainte subsiste, la page WordPress reste un brouillon informatif et ne doit pas prétendre proposer un test opérationnel.
