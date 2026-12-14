@@ -24,7 +24,7 @@ function distanceMeters(a, b) {
 // medians is therefore used; we never label an arithmetic average as a median.
 function weightedMedian(rows, field) {
   const values = rows.map(row => ({ value: Number(row[field]), weight: Number(row.qos_observations) }))
-    .filter(item => Number.isFinite(item.value) && item.weight > 0)
+    .filter(item => item.value !== null && item.value !== undefined && Number.isFinite(item.value) && item.weight > 0)
     .sort((a,b) => a.value-b.value);
   const total = values.reduce((sum,item) => sum+item.weight, 0);
   if (!total) return null;
