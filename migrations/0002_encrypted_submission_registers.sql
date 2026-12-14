@@ -28,3 +28,12 @@ CREATE TABLE IF NOT EXISTS prospects (
   partner_transfer INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_prospects_created_at ON prospects(created_at);
+
+-- Minimal export audit trail: no email, address, IP or exported content.
+CREATE TABLE IF NOT EXISTS audit_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_type TEXT NOT NULL,
+  record_count INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audit_events_created_at ON audit_events(created_at);
