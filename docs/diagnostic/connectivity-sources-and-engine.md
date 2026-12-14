@@ -1,0 +1,63 @@
+# Moteur d'éligibilité et connectivité — registre des sources
+
+## Principe de confiance
+
+Le moteur distingue quatre catégories qui ne doivent jamais être confondues :
+
+1. **Géocodage** : associe une adresse à un localisant géographique. Ne prouve aucune disponibilité télécom.
+2. **Couverture mobile théorique** : modélisation des opérateurs, utile pour comparer la couverture extérieure/intérieure théorique selon la donnée source.
+3. **Qualité de service mesurée** : résultats de campagnes de mesures et données participatives, avec dates, contexte et limites.
+4. **Éligibilité fixe commerciale** : état d'un local fibre/DSL/4G fixe chez un opérateur. Une carte publique de déploiement ne vaut pas commande commerciale validée.
+
+## Sources officielles retenues
+
+### Géocodage d'adresse
+- Fournisseur : IGN / Géoplateforme, adossé à la Base Adresse Nationale.
+- Endpoint unitaire : `https://data.geopf.fr/geocodage/search`
+- Paramètres retenus : `q`, `index=address`, `limit=5`.
+- Index BAN actualisé chaque semaine selon la documentation consultée.
+- Limite publiée : 50 requêtes/seconde/IP.
+- L'ancienne API `api-adresse.data.gouv.fr` est dépréciée et annoncée comme décommissionnée fin janvier 2026 ; ne pas l'utiliser.
+- Adaptateur serveur : `src/connectivity.js`, route Worker `POST /api/diagnostic/geocode`.
+- L'adaptateur exige `consent: true`, utilise l'adresse uniquement pendant la requête, n'écrit rien en D1/KV et ne journalise pas l'adresse.
+- La réponse ne retourne que libellé, score de correspondance et indicateur de coordonnées disponibles ; les coordonnées ne sont pas renvoyées au navigateur dans cette première étape.
+
+### Couverture et QoS mobile
+- Producteur : ARCEP, jeu « Mon Réseau Mobile » sur data.gouv.fr.
+- Données disponibles : cartes théoriques, sites, campagnes de qualité de service, couverture ciblée et mesures participatives.
+- Dernier jeu repéré dans l'audit : T2 2026, publié le 24 septembre 2026.
+- Sources : `https://www.data.gouv.fr/datasets/mon-reseau-mobile` et `https://data.arcep.fr/mobile/`.
+- Les mesures de couverture sont des modélisations déclaratives vérifiées par campagnes ; les mesures QoS proviennent de tests terrain ; le crowdsourcing dépend des conditions et appareils des contributeurs.
+- **État d'intégration : non connecté**. Les formats GPKG/CSV, nomenclatures, dates et licences doivent être analysés avant de créer un import fiable. Ne pas prétendre produire un score à l'adresse avant cette étape.
+
+### Connectivité fixe / fibre
+- Référence officielle : ARCEP « Ma connexion internet » et « Carte fibre ».
+- « Ma connexion internet » expose des données à l'adresse sur les technologies et débits théoriques ; la vue consultée indique une date de données au 30 juin 2026.
+- Ressources : `https://maconnexioninternet.arcep.fr/`, `https://cartefibre.arcep.fr/`.
+- L'ARCEP explique que les données d'adresse proviennent des fichiers des opérateurs d'infrastructure et, à défaut, d'autres référentiels ; les mises à jour peuvent créer un décalage.
+- **État d'intégration : non connecté**. L'ancien accès API ARCEP présenté en phase expérimentale en 2022 n'est pas considéré comme un endpoint de production sans documentation et conditions d'accès actuelles vérifiées.
+- Une confirmation de commande chez Orange, SFR, Bouygues, Free ou un autre fournisseur reste nécessaire pour l'éligibilité commerciale finale.
+
+## Contrat de résultat à appliquer au moteur
+
+Chaque indicateur futur devra fournir :
+- `status`: `available`, `not_available`, `unknown` ou `insufficient_data`;
+- `source`, `source_url`, `dataset_version`, `published_at`, `retrieved_at`;
+- `granularity`: adresse, point, carreau, commune ou département;
+- `method`: modélisation, mesure terrain, crowdsourcing ou test commercial;
+- `confidence`: high, medium, low, not_assessed;
+- `limitations`: liste de limites lisibles.
+
+Ne jamais transformer une donnée à l'échelle de la commune en résultat certain à l'adresse. Ne jamais convertir l'absence de données en absence de couverture. Ne jamais appeler un résultat de carte « éligibilité commerciale ».
+
+## Recommandation
+
+Tant que les jeux ARCEP ne sont pas importés et validés, le moteur ne calcule aucun classement de qualité réseau par adresse. Les recommandations actuelles du testeur restent des suggestions de préférences fondées sur les réponses du visiteur, clairement séparées des résultats d'éligibilité.
+
+## Protection des données
+
+- Géocodage externe uniquement après accord explicite présenté avant l'envoi.
+- Appel serveur unique, déclenché par action du visiteur, jamais à chaque caractère.
+- Aucun stockage de l'adresse, des coordonnées ou de la requête complète dans les logs, D1, KV ou analytics.
+- Aucun appel vers une source commerciale ou un opérateur sans information et autorisation adaptées.
+- Toute future collecte d'adresse dans un dossier prospect demeure un parcours séparé avec consentements et finalités distincts.
