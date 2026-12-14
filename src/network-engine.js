@@ -22,8 +22,8 @@ function distanceMeters(a, b) {
 }
 // The input values are cell medians, not raw samples. A weighted median of cell
 // medians is therefore used; we never label an arithmetic average as a median.
-function weightedMedian(rows, field) {
-  const values = rows.map(row => ({ value: Number(row[field]), weight: Number(row.qos_observations) }))
+function weightedMedian(rows, field, countField) {
+  const values = rows.map(row => ({ value: row[field] === null || row[field] === undefined ? null : Number(row[field]), weight: Number(row[countField]) }))
     .filter(item => item.value !== null && item.value !== undefined && Number.isFinite(item.value) && item.weight > 0)
     .sort((a,b) => a.value-b.value);
   const total = values.reduce((sum,item) => sum+item.weight, 0);
@@ -45,7 +45,7 @@ export async function analyzeNetwork(request, env) {
   if (!env.DB) return json({status:"insufficient_data",addressMatched:true,message:"Les données de comparaison ne sont pas encore disponibles.",operators:[]});
   try {
     const rows = await env.DB.prepare(
-      "SELECT operator_code, technology, coverage_level, latitude, longitude, qos_observations, median_download, median_upload, qos_campaign_year FROM network_grid WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? LIMIT 1500"
+      "SELECT operator_code, technology, coverage_level, latitude, longitude, qos_observations, median_download, median_upload, qos_campaign_year, qos_download_observations, qos_upload_observations FROM network_grid WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? LIMIT 1500"
     ).bind(point.latitude-0.02,point.latitude+0.02,point.longitude-0.03,point.longitude+0.03).all();
     const nearby = (rows.results || []).filter(row => distanceMeters(point,row) <= 1000);
     if (!nearby.length) return json({status:"insufficient_data",addressMatched:true,message:"Les données disponibles ne permettent pas encore une comparaison fiable dans cette zone.",operators:[]});
@@ -63,14 +63,18 @@ export async function analyzeNetwork(request, env) {
       const coverageRows = technology === "4G" ? items : [];
       const level = coverageRows.map(x=>x.coverage_level).filter(x=>rank[x]).sort((a,b)=>rank[b]-rank[a])[0];
       const qos = items.filter(x=>Number(x.qos_observations)>0);
-      const count = qos.reduce((n,x)=>n+Number(x.qos_observations),0);
+      const downloadCount = qos.reduce((n,x)=>n+Number(x.qos_download_observations||0),0);
+      const uploadCount = qos.reduce((n,x)=>n+Number(x.qos_upload_observations||0),0);
+      const count = Math.max(downloadCount, uploadCount);
       return {
         operator: OPERATOR_NAMES[code] || "Autre opérateur",
         technology,
         coverage4g: technology === "4G" ? (level ? COVERAGE_LABELS[level] : "Donnée non disponible") : null,
         qosSamples: count,
-        medianDownload: weightedMedian(qos,"median_download"),
-        medianUpload: weightedMedian(qos,"median_upload"),
+        downloadSamples: downloadCount,
+        uploadSamples: uploadCount,
+        medianDownload: weightedMedian(qos,"median_download","qos_download_observations"),
+        medianUpload: weightedMedian(qos,"median_upload","qos_upload_observations"),
         lastCampaign: qos.length ? Math.max(...qos.map(x=>Number(x.qos_campaign_year||0))) || null : null
       };
     }).filter(item => item.qosSamples || item.coverage4g).sort((a,b)=>b.qosSamples-a.qosSamples);
