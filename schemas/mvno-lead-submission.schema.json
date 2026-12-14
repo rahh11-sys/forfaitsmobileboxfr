@@ -89,7 +89,7 @@
         },
         "partner_transfer": {
           "type": "boolean",
-          "description": "Autorisation distincte de transmettre les données à des partenaires identifiés, après information spécifique."
+          "description": "Autorisation distincte. Le transfert reste indisponible tant que les partenaires et la notice dédiée ne sont pas présentés."
         },
         "geolocation": {
           "type": "boolean",
