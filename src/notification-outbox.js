@@ -17,7 +17,6 @@ export async function deliverAdminNotifications(env, limit = 10) {
   let processed = 0;
   for (let index = 0; index < Math.min(Math.max(limit, 1), 25); index += 1) {
     const now = Math.floor(Date.now() / 1000);
-    const id = crypto.randomUUID();
     const claimed = await env.DB.prepare(`
       UPDATE admin_notification_outbox
       SET status = 'sending', attempts = attempts + 1, last_error_code = NULL
@@ -34,6 +33,7 @@ export async function deliverAdminNotifications(env, limit = 10) {
 
     if (!claimed) break;
     processed += 1;
+    const claimedSubmissionKey = claimed.submission_id;
 
     try {
       const response = await fetch("https://api.resend.com/emails", {
@@ -41,6 +41,7 @@ export async function deliverAdminNotifications(env, limit = 10) {
         headers: {
           "authorization": `Bearer ${env.RESEND_API_KEY}`,
           "content-type": "application/json",
+          "idempotency-key": `admin-notification-${claimedSubmissionKey}`,
         },
         body: JSON.stringify({
           from: env.NOTIFICATION_FROM_EMAIL,
