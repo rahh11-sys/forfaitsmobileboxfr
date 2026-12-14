@@ -4,193 +4,210 @@ const MAX_FIELD_LENGTHS = {
   address_extra: 180, postal_code: 5, city: 100, pto: 80, operator: 160, message: 3000,
 };
 
-function json(data, status = 200) {
+function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extraHeaders },
   });
 }
 
 function htmlMessage(title, message, status = 400) {
-  const safeTitle = String(title).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const safeMessage = String(message).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-  return new Response(`<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${safeTitle}</title><main><h1>${safeTitle}</h1><p>${safeMessage}</p><p><a href="/contact/">Retour au formulaire</a></p></main></html>`, {
-    status,
-    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+  const esc = (value) => String(value).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  return new Response(`<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><main><h1>${esc(title)}</h1><p>${esc(message)}</p><p><a href="/contact/">Retour au formulaire</a></p></main></html>`, {
+    status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
   });
 }
 
 function clean(value, maxLength) {
   return String(value ?? "").trim().replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").slice(0, maxLength);
 }
-
-async function hashEmail(email) {
-  const bytes = new TextEncoder().encode(email.toLowerCase());
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
+function checked(form, name) { return form.get(name) === "yes"; }
 function allowedOrigin(request, env) {
   const origin = request.headers.get("Origin");
-  const configured = (env.ALLOWED_ORIGINS || "").split(",").map((value) => value.trim()).filter(Boolean);
-  if (!origin || !configured.includes(origin)) return null;
-  return origin;
+  const configured = (env.ALLOWED_ORIGINS || "").split(",").map((v) => v.trim()).filter(Boolean);
+  return origin && configured.includes(origin) ? origin : null;
 }
-
 async function readLimitedFormData(request) {
   const contentType = request.headers.get("Content-Type") || "";
-  if (!contentType.startsWith("multipart/form-data") && !contentType.startsWith("application/x-www-form-urlencoded")) {
-    throw new Error("unsupported_content_type");
-  }
+  if (!contentType.startsWith("multipart/form-data") && !contentType.startsWith("application/x-www-form-urlencoded")) throw new Error("unsupported_content_type");
   if (!request.body) throw new Error("empty_body");
-  const reader = request.body.getReader();
-  const chunks = [];
+  const reader = request.body.getReader(), chunks = [];
   let total = 0;
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
     total += value.byteLength;
-    if (total > MAX_BODY_BYTES) {
-      await reader.cancel();
-      throw new Error("body_too_large");
-    }
+    if (total > MAX_BODY_BYTES) { await reader.cancel(); throw new Error("body_too_large"); }
     chunks.push(value);
   }
   const body = new Uint8Array(total);
   let offset = 0;
-  for (const chunk of chunks) {
-    body.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
+  for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.byteLength; }
   return new Response(body, { headers: { "Content-Type": contentType } }).formData();
 }
-
-async function handleLead(request, env) {
-  if (env.LEAD_COLLECTION_ENABLED !== "true") {
-    return htmlMessage("Formulaire temporairement indisponible", "La collecte des demandes est suspendue pendant la mise en place des protections de sécurité et de confidentialité.", 503);
+function fromBase64(value) {
+  const raw = atob(value);
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+}
+function toBase64(bytes) {
+  let raw = "";
+  for (const byte of bytes) raw += String.fromCharCode(byte);
+  return btoa(raw);
+}
+async function encryptionKey(env) {
+  if (!env.LEAD_ENCRYPTION_KEY) throw new Error("missing_encryption_key");
+  const raw = fromBase64(env.LEAD_ENCRYPTION_KEY);
+  if (raw.byteLength !== 32) throw new Error("invalid_encryption_key");
+  return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+async function encryptRecord(value, env) {
+  const key = await encryptionKey(env);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const plaintext = new TextEncoder().encode(JSON.stringify(value));
+  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plaintext);
+  return { ciphertext: toBase64(new Uint8Array(ciphertext)), iv: toBase64(iv), keyVersion: clean(env.LEAD_ENCRYPTION_KEY_VERSION || "1", 20) };
+}
+async function decryptRecord(record, env) {
+  const key = await encryptionKey(env);
+  const plaintext = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(record.iv) }, key, fromBase64(record.ciphertext));
+  return JSON.parse(new TextDecoder().decode(plaintext));
+}
+function b64urlJson(part) {
+  const normalized = part.replace(/-/g, "+").replace(/_/g, "/");
+  return JSON.parse(new TextDecoder().decode(fromBase64(normalized + "=".repeat((4 - normalized.length % 4) % 4))));
+}
+async function verifyAccess(request, env) {
+  const token = request.headers.get("Cf-Access-Jwt-Assertion");
+  if (!token || !env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD || !env.ADMIN_EMAIL) return false;
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+  try {
+    const header = b64urlJson(parts[0]), claims = b64urlJson(parts[1]);
+    const domain = String(env.ACCESS_TEAM_DOMAIN).replace(/^https?:\/\//, "").replace(/\/$/, "");
+    const issuer = `https://${domain}`;
+    if (claims.iss !== issuer || !Array.isArray(claims.aud) || !claims.aud.includes(env.ACCESS_AUD)) return false;
+    const now = Math.floor(Date.now() / 1000);
+    if (!Number.isFinite(claims.exp) || claims.exp <= now || (claims.nbf && claims.nbf > now)) return false;
+    if (String(claims.email || "").toLowerCase() !== String(env.ADMIN_EMAIL).toLowerCase()) return false;
+    if (header.alg !== "RS256" || !header.kid) return false;
+    const response = await fetch(`${issuer}/cdn-cgi/access/certs`, { headers: { "accept": "application/json" } });
+    if (!response.ok) return false;
+    const jwks = await response.json();
+    const jwk = (jwks.keys || []).find((item) => item.kid === header.kid && item.kty === "RSA");
+    if (!jwk) return false;
+    const publicKey = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    const data = new TextEncoder().encode(`${parts[0]}.${parts[1]}`);
+    return crypto.subtle.verify("RSASSA-PKCS1-v1_5", publicKey, fromBase64(parts[2].replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - parts[2].length % 4) % 4)), data);
+  } catch { return false; }
+}
+async function adminAuthorized(request, env) {
+  if (env.ADMIN_API_ENABLED !== "true") return false;
+  return verifyAccess(request, env);
+}
+function csvCell(value) {
+  const text = String(value ?? "").replace(/\r?\n/g, " ");
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+function makeCsv(rows) {
+  const columns = ["id", "created_at", "name", "email", "phone", "request_type", "street", "address_extra", "postal_code", "city", "pto", "operator", "message", "email_reply", "phone_call", "other_contact", "marketing_opt_in", "partner_transfer"];
+  const lines = [columns.map(csvCell).join(";")];
+  for (const row of rows) lines.push(columns.map((key) => csvCell(key === "id" ? row.id : key === "created_at" ? new Date(row.created_at * 1000).toISOString() : row.data[key] ?? row.permissions?.[key] ?? "")).join(";"));
+  return "\uFEFF" + lines.join("\r\n") + "\r\n";
+}
+async function exportRows(request, env, table) {
+  if (!await adminAuthorized(request, env)) return json({ error: "unauthorized" }, 401);
+  if (!env.DB) return json({ error: "database_unavailable" }, 503);
+  const url = new URL(request.url);
+  if ((url.searchParams.get("format") || "csv").toLowerCase() !== "csv") return json({ error: "format_not_supported_yet", supported: ["csv"], message: "Le CSV UTF-8 est compatible avec Excel." }, 400);
+  try {
+    const result = await env.DB.prepare(`SELECT id, encrypted_data, iv, key_version, created_at, email_reply, phone_call, other_contact, marketing_opt_in, partner_transfer FROM ${table} ORDER BY created_at DESC LIMIT 5000`).all();
+    const rows = [];
+    for (const record of result.results || []) {
+      const data = await decryptRecord({ ciphertext: record.encrypted_data, iv: record.iv }, env);
+      rows.push({
+        id: record.id, created_at: record.created_at, data,
+        permissions: {
+          email_reply: record.email_reply ? "oui" : "non",
+          phone_call: record.phone_call ? "oui" : "non",
+          other_contact: record.other_contact ? "oui" : "non",
+          marketing_opt_in: record.marketing_opt_in ? "oui" : "non",
+          partner_transfer: record.partner_transfer ? "oui" : "non",
+        },
+      });
+    }
+    const csv = makeCsv(rows);
+    const filename = table === "prospects" ? "prospects-consentants.csv" : "demandes-site.csv";
+    return new Response(csv, { headers: {
+      "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="${filename}"`,
+      "cache-control": "no-store, private", "x-content-type-options": "nosniff",
+    }});
+  } catch (error) {
+    return json({ error: "export_failed" }, 503);
   }
+}
+async function handleLead(request, env) {
+  if (env.LEAD_COLLECTION_ENABLED !== "true") return htmlMessage("Formulaire temporairement indisponible", "La réception des demandes est en cours de sécurisation. Réessayez ultérieurement.", 503);
   const origin = allowedOrigin(request, env);
   if (!origin) return htmlMessage("Demande non acceptée", "L'origine de la requête n'est pas autorisée.", 403);
-
   let form;
-  try {
-    form = await readLimitedFormData(request);
-  } catch (error) {
-    if (error.message === "body_too_large") {
-      return htmlMessage("Formulaire trop volumineux", "Réduisez le contenu du formulaire et réessayez.", 413);
-    }
-    return htmlMessage("Formulaire invalide", "Impossible de lire les champs envoyés.");
-  }
-
-  // Honeypot: silently discard automated submissions.
+  try { form = await readLimitedFormData(request); }
+  catch (error) { return htmlMessage("Formulaire invalide", error.message === "body_too_large" ? "Réduisez le contenu du formulaire." : "Impossible de lire les champs envoyés.", error.message === "body_too_large" ? 413 : 400); }
   if (clean(form.get("website"), 200)) return Response.redirect(new URL("/merci/?sent=1", origin), 303);
 
   const lead = {};
-  for (const [key, maxLength] of Object.entries(MAX_FIELD_LENGTHS)) {
-    lead[key] = clean(form.get(key), maxLength);
-  }
+  for (const [key, maxLength] of Object.entries(MAX_FIELD_LENGTHS)) lead[key] = clean(form.get(key), maxLength);
+  if (!lead.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) return htmlMessage("Informations manquantes", "Indiquez votre nom et une adresse e-mail valide.");
+  if (!/^\d{5}$/.test(lead.postal_code) || !lead.city || !lead.request_type) return htmlMessage("Informations manquantes", "Le type de demande, le code postal et la commune sont obligatoires.");
+  const allowedTypes = new Set(["Adresse", "Référence PTO", "Adresse et PTO", "Forfait mobile", "Box fibre", "Box 4G", "Box 5G", "Fibre + mobile"]);
+  if (!allowedTypes.has(lead.request_type)) return htmlMessage("Type de demande invalide", "Choisissez un type de demande proposé.");
+  if (lead.phone && !/^[+0-9().\s-]{6,30}$/.test(lead.phone)) return htmlMessage("Numéro invalide", "Vérifiez le numéro ou laissez le champ vide.");
+  if (!checked(form, "consent_processing")) return htmlMessage("Consentement requis", "Vous devez accepter le traitement nécessaire à votre demande.");
+  if (!env.DB) return htmlMessage("Service indisponible", "Le stockage n'est pas configuré.", 503);
 
-  if (!lead.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) {
-    return htmlMessage("Informations manquantes", "Indiquez votre nom et une adresse e-mail valide.");
-  }
-  if (!/^\d{5}$/.test(lead.postal_code) || !lead.city || !lead.request_type) {
-    return htmlMessage("Informations manquantes", "Le type de demande, le code postal et la commune sont obligatoires.");
-  }
-  const allowedRequestTypes = new Set([
-    "Adresse", "Référence PTO", "Adresse et PTO",
-    "Forfait mobile", "Box fibre", "Box 4G", "Box 5G", "Fibre + mobile",
-  ]);
-  if (!allowedRequestTypes.has(lead.request_type)) {
-    return htmlMessage("Type de demande invalide", "Choisissez un type de demande proposé dans le formulaire.");
-  }
-  if (lead.phone && !/^[+0-9().\s-]{6,30}$/.test(lead.phone)) {
-    return htmlMessage("Numéro de téléphone invalide", "Vérifiez le numéro ou laissez le champ facultatif vide.");
-  }
-  if (form.get("consent") !== "yes") {
-    return htmlMessage("Consentement requis", "Vous devez accepter l'utilisation de vos informations pour traiter cette demande.");
-  }
-  if (!env.DB) return htmlMessage("Service momentanément indisponible", "Le stockage des demandes n'est pas encore configuré. Réessayez ultérieurement.", 503);
-
-  // Limit each normalized email address to five submissions per rolling hour.
-  const now = Math.floor(Date.now() / 1000);
-  const windowStart = Math.floor(now / 3600) * 3600;
+  const permissions = {
+    email_reply: checked(form, "contact_email_reply"),
+    phone_call: checked(form, "contact_phone_call"),
+    other_contact: checked(form, "contact_other"),
+    marketing_opt_in: checked(form, "marketing_opt_in"),
+    partner_transfer: checked(form, "partner_transfer"),
+  };
+  const id = crypto.randomUUID();
+  const createdAt = Math.floor(Date.now() / 1000);
+  const data = { ...lead, permissions, consent_version: "2026-12-v1", consented_at: new Date().toISOString() };
   try {
-    const rate = await env.DB.prepare(`
-      INSERT INTO submission_limits (email_hash, window_start, submission_count)
-      VALUES (?, ?, 1)
-      ON CONFLICT(email_hash) DO UPDATE SET
-        submission_count = CASE
-          WHEN submission_limits.window_start = excluded.window_start
-          THEN submission_limits.submission_count + 1
-          ELSE 1
-        END,
-        window_start = excluded.window_start
-      RETURNING submission_count
-    `).bind(await hashEmail(lead.email), windowStart).first();
-    if (!rate || rate.submission_count > 5) {
-      return htmlMessage("Limite temporaire atteinte", "Cinq demandes maximum par adresse e-mail et par heure. Réessayez plus tard.", 429);
+    const encrypted = await encryptRecord(data, env);
+    await env.DB.prepare(`INSERT INTO submissions (id, encrypted_data, iv, key_version, created_at, email_reply, phone_call, other_contact, marketing_opt_in, partner_transfer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(id, encrypted.ciphertext, encrypted.iv, encrypted.keyVersion, createdAt, ...Object.values(permissions).map(Boolean)).run();
+    if (permissions.email_reply || permissions.phone_call || permissions.other_contact || permissions.marketing_opt_in) {
+      const prospect = await encryptRecord(data, env);
+      await env.DB.prepare(`INSERT INTO prospects (id, encrypted_data, iv, key_version, created_at, email_reply, phone_call, other_contact, marketing_opt_in, partner_transfer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .bind(id, prospect.ciphertext, prospect.iv, prospect.keyVersion, createdAt, ...Object.values(permissions).map(Boolean)).run();
     }
   } catch (error) {
-    console.error("Rate limit check failed", error);
-    return htmlMessage("Service momentanément indisponible", "La vérification anti-abus n'a pas pu être effectuée. Réessayez plus tard.", 503);
+    return htmlMessage("Envoi impossible", "La demande n'a pas pu être enregistrée de façon sécurisée. Réessayez plus tard.", 503);
   }
-
-  const sourcePath = (() => {
-    try {
-      const ref = new URL(request.headers.get("Referer") || origin);
-      return ref.origin === origin ? ref.pathname.slice(0, 240) : "/";
-    } catch { return "/"; }
-  })();
-
-  try {
-    await env.DB.prepare(`
-      INSERT INTO leads (
-        name, email, phone, request_type, street, address_extra,
-        postal_code, city, pto, operator, message, consent_at, source_path, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).bind(
-      lead.name, lead.email, lead.phone || null, lead.request_type,
-      lead.street || null, lead.address_extra || null, lead.postal_code,
-      lead.city, lead.pto || null, lead.operator || null, lead.message || null,
-      new Date().toISOString(), sourcePath, Math.floor(Date.now() / 1000),
-    ).run();
-  } catch (error) {
-    console.error("Lead storage failed", error);
-    return htmlMessage("Envoi impossible", "Votre demande n'a pas pu être enregistrée. Réessayez plus tard.", 503);
-  }
-
   return Response.redirect(new URL("/merci/?sent=1", origin), 303);
 }
-
-async function route(request, env, ctx) {
+async function route(request, env) {
   const url = new URL(request.url);
-
   if (url.pathname === "/api/health" && request.method === "GET") {
     if (!env.DB) return json({ ok: false, database: "not_configured" }, 503);
-    try {
-      await env.DB.prepare("SELECT 1 AS ok").first();
-      return json({ ok: true, database: "connected" });
-    } catch {
-      return json({ ok: false, database: "unavailable" }, 503);
-    }
+    try { await env.DB.prepare("SELECT 1 AS ok").first(); return json({ ok: true, database: "connected" }); }
+    catch { return json({ ok: false, database: "unavailable" }, 503); }
   }
-
   if (url.pathname === "/api/leads") {
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     return handleLead(request, env);
   }
-
+  if (url.pathname === "/api/admin/submissions.csv" && request.method === "GET") return exportRows(request, env, "submissions");
+  if (url.pathname === "/api/admin/prospects.csv" && request.method === "GET") return exportRows(request, env, "prospects");
   const response = await env.ASSETS.fetch(request);
   const headers = new Headers(response.headers);
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   headers.set("X-Frame-Options", "SAMEORIGIN");
   headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  headers.set("Cache-Control", "no-store");
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
-
-export default {
-  fetch(request, env, ctx) {
-    return route(request, env, ctx);
-  },
-};
+export default { fetch(request, env) { return route(request, env); } };
