@@ -11,15 +11,15 @@ Cette étape est une **prévisualisation fonctionnelle de recueil progressif et 
 1. Choix des services : mobile, fibre, box 4G/5G (choix multiples).
 2. Usages : essentiels, streaming, télétravail/jeux/visio, foyer multi-équipements.
 3. Budget et priorité : prix, qualité, équilibre ou flexibilité.
-4. Zone : code postal, commune et adresse facultative pour le premier aperçu.
+4. Zone : code postal, commune et adresse complète facultative.
 5. Suggestions explicables, construites uniquement à partir des réponses données.
 
-Les questions suivantes s'affichent étape par étape. Les réponses sont lues depuis le formulaire en mémoire dans le navigateur. Elles ne sont pas envoyées à l'API, stockées dans D1, ajoutées au registre prospects, ni placées dans les journaux. Aucun suivi des frappes ou brouillon n'est effectué.
+Les questions suivantes s'affichent étape par étape. Les réponses restent dans le formulaire en mémoire du navigateur et ne sont pas envoyées à l'API ni stockées. Exception facultative et séparée : si le visiteur saisit une adresse complète, coche la case dédiée puis clique sur Continuer, le navigateur déclenche un seul appel serveur vers IGN Géoplateforme/BAN. Sans cette case cochée, aucune adresse complète n'est transmise. L'adresse n'est pas enregistrée dans D1/KV ni dans les journaux de l'application. Aucun suivi des frappes ou brouillon n'est effectué.
 
 ## Limites explicitement affichées
 
 - Aucune recherche de couverture mobile à l'adresse n'est encore branchée.
-- Aucune API de géocodage ou d'éligibilité fibre n'est encore appelée.
+- Le géocodage IGN/BAN est maintenant relié à l'interface, uniquement après consentement explicite ; il ne vérifie pas l'éligibilité fibre.
 - Aucune offre commerciale, disponibilité, débit ou classement d'opérateur n'est simulé.
 - Le testeur affiche donc « vérification non effectuée » et rappelle de confirmer l'éligibilité auprès de l'opérateur.
 
@@ -27,7 +27,7 @@ Les questions suivantes s'affichent étape par étape. Les réponses sont lues d
 
 1. Inventorier et versionner les jeux officiels ARCEP/data.gouv et les API d'éligibilité fibre réutilisables, avec licences et dates.
 2. Définir un adaptateur serveur par source et une normalisation des réponses, avec délais, quotas, cache public non personnel et gestion des erreurs.
-3. Géocoder côté serveur seulement après information appropriée ; ne pas persister l'adresse et ne pas la placer dans les logs. Vérifier la base légale et les conditions du fournisseur avant chaque transmission.
+3. Le géocodage IGN/BAN est branché côté serveur après consentement explicite, avec appel unique et contrôle d'origine ; surveiller les quotas et vérifier les conditions du fournisseur avant toute évolution.
 4. Ajouter les routes API de diagnostic, validation de schéma, limitation de débit et tests de non-rétention.
 5. Séparer les faits (couverture théorique, mesures terrain, éligibilité commerciale) des suggestions de préférence. Afficher source, date, granularité, méthode et niveau de confiance.
 6. Ne recueillir les coordonnées qu'à la fin, dans un formulaire de demande distinct, après information et consentements explicites. Les permissions par e-mail, téléphone, autre canal, prospection et éventuelle transmission partenaire restent indépendantes.
