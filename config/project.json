@@ -60,7 +60,8 @@
       "data_store": "Cloudflare D1",
       "admin_access": "Cloudflare Access with MFA",
       "status": "worker_and_d1_exist; github_build_connection_not_verified; diagnostic_engine_and_admin_security_not_implemented",
-      "diagnostic": "api_health_and_lead_submission_only; no address-level diagnostic results yet"
+      "diagnostic": "not_implemented; implementation gated on official data ingestion, privacy review and security controls",
+      "lead_retention": "automatic_purge_disabled_until_retention_policy_is_approved"
     }
   },
   "global": {
@@ -70,7 +71,8 @@
     "diagnostic_is_dynamic": true,
     "lead_processing": "internal_only_until_separate_partner_consent",
     "never_publish_secrets": true,
-    "never_store_diagnostic_address_by_default": true
+    "never_store_diagnostic_address_by_default": true,
+    "lead_collection": "disabled_until_encryption_admin_access_and_retention_policy_are_approved"
   },
   "release": {
     "branch_protection_expected": true,
