@@ -37,17 +37,45 @@ function allowedOrigin(request, env) {
   return origin;
 }
 
+async function readLimitedFormData(request) {
+  const contentType = request.headers.get("Content-Type") || "";
+  if (!contentType.startsWith("multipart/form-data") && !contentType.startsWith("application/x-www-form-urlencoded")) {
+    throw new Error("unsupported_content_type");
+  }
+  if (!request.body) throw new Error("empty_body");
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_BODY_BYTES) {
+      await reader.cancel();
+      throw new Error("body_too_large");
+    }
+    chunks.push(value);
+  }
+  const body = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new Response(body, { headers: { "Content-Type": contentType } }).formData();
+}
+
 async function handleLead(request, env) {
   const origin = allowedOrigin(request, env);
   if (!origin) return htmlMessage("Demande non acceptée", "L'origine de la requête n'est pas autorisée.", 403);
 
-  const length = Number(request.headers.get("Content-Length") || 0);
-  if (length > MAX_BODY_BYTES) return htmlMessage("Formulaire trop volumineux", "Réduisez le contenu du formulaire et réessayez.", 413);
-
   let form;
   try {
-    form = await request.formData();
-  } catch {
+    form = await readLimitedFormData(request);
+  } catch (error) {
+    if (error.message === "body_too_large") {
+      return htmlMessage("Formulaire trop volumineux", "Réduisez le contenu du formulaire et réessayez.", 413);
+    }
     return htmlMessage("Formulaire invalide", "Impossible de lire les champs envoyés.");
   }
 
@@ -64,6 +92,16 @@ async function handleLead(request, env) {
   }
   if (!/^\d{5}$/.test(lead.postal_code) || !lead.city || !lead.request_type) {
     return htmlMessage("Informations manquantes", "Le type de demande, le code postal et la commune sont obligatoires.");
+  }
+  const allowedRequestTypes = new Set([
+    "Adresse", "Référence PTO", "Adresse et PTO",
+    "Forfait mobile", "Box fibre", "Box 4G", "Box 5G", "Fibre + mobile",
+  ]);
+  if (!allowedRequestTypes.has(lead.request_type)) {
+    return htmlMessage("Type de demande invalide", "Choisissez un type de demande proposé dans le formulaire.");
+  }
+  if (lead.phone && !/^[+0-9().\s-]{6,30}$/.test(lead.phone)) {
+    return htmlMessage("Numéro de téléphone invalide", "Vérifiez le numéro ou laissez le champ facultatif vide.");
   }
   if (form.get("consent") !== "yes") {
     return htmlMessage("Consentement requis", "Vous devez accepter l'utilisation de vos informations pour traiter cette demande.");
