@@ -401,8 +401,9 @@ def write_privacy_addendum(body: str) -> str:
         "60 29th Street #343, San Francisco, CA 94110, États-Unis.</p>"
     )
     new_hosting_notice = (
-        "<p>La prévisualisation de cette copie est hébergée par Netlify. "
-        "Le site WordPress d’origine reste distinct et n’est pas modifié.</p>"
+        "<p>Cette copie du site est hébergée par Netlify. Le site WordPress "
+        "d’origine est distinct et reste hébergé séparément par Automattic "
+        "(WordPress.com).</p>"
     )
     body = body.replace(old_hosting_notice, new_hosting_notice)
     addendum = (

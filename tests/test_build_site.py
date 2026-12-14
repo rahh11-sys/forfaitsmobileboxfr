@@ -1,8 +1,15 @@
 from pathlib import Path
 import tempfile
+import tomllib
 import unittest
 
-from build_site import build_site, make_route_maps, rewrite_url, sanitize_content
+from build_site import (
+    build_site,
+    make_route_maps,
+    rewrite_url,
+    sanitize_content,
+    write_privacy_addendum,
+)
 
 
 class BuildSiteTests(unittest.TestCase):
@@ -140,6 +147,52 @@ class BuildSiteTests(unittest.TestCase):
                     "http://example.fr",
                     indexable=True,
                 )
+
+    def test_netlify_contexts_only_enable_indexing_for_production(self):
+        config = tomllib.loads(Path("netlify.toml").read_text(encoding="utf-8"))
+        self.assertEqual(config["build"]["environment"]["SITE_INDEXABLE"], "false")
+        self.assertEqual(config["context"]["production"]["environment"]["SITE_INDEXABLE"], "true")
+        self.assertEqual(config["context"]["deploy-preview"]["environment"]["SITE_INDEXABLE"], "false")
+        command = config["build"]["command"]
+        self.assertIn('if [ "$CONTEXT" = "production" ]', command)
+        self.assertIn('SITE_ORIGIN="$URL"', command)
+        self.assertIn("${DEPLOY_PRIME_URL:-${URL:-}}", command)
+        with tempfile.TemporaryDirectory() as directory:
+            production_origin = "https://forfaitsmobileboxfr.netlify.app"
+            preview_origin = "https://deploy-preview-42--forfaitsmobileboxfr.netlify.app"
+            production_output = Path(directory) / "production"
+            preview_output = Path(directory) / "deploy-preview"
+            build_site(
+                {"source_url": "https://example.wordpress.com", "items": self.items},
+                production_output,
+                "",
+                production_origin,
+                config["context"]["production"]["environment"]["SITE_INDEXABLE"] == "true",
+            )
+            build_site(
+                {"source_url": "https://example.wordpress.com", "items": self.items},
+                preview_output,
+                "",
+                preview_origin,
+                config["context"]["deploy-preview"]["environment"]["SITE_INDEXABLE"] == "true",
+            )
+            production_home = (production_output / "index.html").read_text(encoding="utf-8")
+            preview_home = (preview_output / "index.html").read_text(encoding="utf-8")
+            self.assertIn(f'rel="canonical" href="{production_origin}/"', production_home)
+            self.assertNotIn("noindex, nofollow", production_home)
+            self.assertTrue((production_output / "sitemap.xml").exists())
+            self.assertIn(f'property="og:url" content="{preview_origin}/"', preview_home)
+            self.assertIn("noindex, nofollow", preview_home)
+            self.assertFalse((preview_output / "sitemap.xml").exists())
+
+    def test_legal_notice_names_netlify_copy_and_separate_wordpress_source(self):
+        result = write_privacy_addendum(
+            "<p>Le site est hébergé par Automattic Inc. (WordPress.com), "
+            "60 29th Street #343, San Francisco, CA 94110, États-Unis.</p>"
+        )
+        self.assertIn("Cette copie du site est hébergée par Netlify.", result)
+        self.assertIn("reste hébergé séparément par Automattic (WordPress.com)", result)
+        self.assertNotIn("60 29th Street", result)
 
 
 if __name__ == "__main__":

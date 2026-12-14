@@ -11,8 +11,9 @@ python build_site.py --output dist --baseurl "" --site-origin https://example.ne
 ```
 
 The generated site is written to `dist/`. Preview builds are `noindex` by
-default. To generate production SEO metadata and a sitemap, pass
-`--indexable true` with the final HTTPS site origin.
+default. Netlify Deploy Previews use their unique `DEPLOY_PRIME_URL` and stay
+`noindex`; the Netlify production context uses the stable HTTPS `URL`, enables
+indexing, and generates canonical links and a sitemap.
 
 ## Netlify preview
 
@@ -33,7 +34,9 @@ subscriber list and mailing service were not included in the export; newsletter
 signup remains unavailable until a mailing provider and its opt-in list are
 configured.
 
-The WordPress production site and its DNS are not changed by this repository.
+The legal notice identifies this as a separate copy hosted by Netlify; the
+original WordPress site remains separately hosted. This repository does not
+change the WordPress production site or its DNS.
 
 ## Other deployment options
 
