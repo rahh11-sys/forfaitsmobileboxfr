@@ -22,3 +22,6 @@ LEAD_COLLECTION_ENABLED = "false"
 ADMIN_API_ENABLED = "false"
 LEAD_ENCRYPTION_KEY_VERSION = "1"
 ALLOWED_ORIGINS = "https://forfaitsmobileboxfr.netlify.app,https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev"
+
+[triggers]
+crons = ["* * * * *"]
