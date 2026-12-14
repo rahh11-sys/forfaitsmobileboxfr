@@ -192,7 +192,7 @@ def format_date(value: str) -> str:
     return value[:10] if len(value) >= 10 else value
 
 
-def layout(title: str, description: str, body: str, baseurl: str) -> str:
+def layout(title: str, description: str, body: str, baseurl: str, canonical_url: str) -> str:
     logo = site_url("/assets/logo.png", baseurl)
     stylesheet = site_url("/assets/site.css", baseurl)
     nav = [
@@ -212,6 +212,12 @@ def layout(title: str, description: str, body: str, baseurl: str) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{escape(description[:300])}">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="{escape(canonical_url)}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{escape(title)} | Forfait Mobile Box">
+  <meta property="og:description" content="{escape(description[:300])}">
+  <meta property="og:url" content="{escape(canonical_url)}">
   <title>{escape(title)} | Forfait Mobile Box</title>
   <link rel="icon" type="image/png" href="{site_url('/assets/favicon.png', baseurl)}">
   <link rel="stylesheet" href="{stylesheet}">
@@ -243,13 +249,50 @@ def layout(title: str, description: str, body: str, baseurl: str) -> str:
 """
 
 
-def static_notice(slug: str) -> str:
+def lead_form(slug: str, baseurl: str) -> str:
+    comparison = slug == "demander-une-comparaison"
+    heading = "Demande de comparaison" if comparison else "Demande de vérification fibre"
+    type_label = "Offre recherchée" if comparison else "Type de vérification souhaitée"
+    type_options = (
+        '<option value="Forfait mobile">Forfait mobile</option>'
+        '<option value="Box fibre">Box fibre</option>'
+        '<option value="Box 4G">Box 4G</option>'
+        '<option value="Box 5G">Box 5G</option>'
+        '<option value="Fibre + mobile">Fibre + mobile</option>'
+    ) if comparison else (
+        '<option value="Adresse">Par adresse</option>'
+        '<option value="Référence PTO">Par référence PTO</option>'
+        '<option value="Adresse et PTO">Par adresse et PTO</option>'
+    )
+    return f"""<section class="lead-form-wrap" aria-labelledby="lead-form-title">
+  <h2 id="lead-form-title">{heading}</h2>
+  <p>Votre demande est traitée en interne par Forfait Mobile Box. Aucune transmission à un opérateur ou partenaire commercial n'est effectuée par ce formulaire.</p>
+  <form class="lead-form" method="post" action="{site_url('/api/leads', baseurl)}">
+    <label>Nom et prénom <input name="name" type="text" maxlength="120" autocomplete="name" required></label>
+    <label>Adresse e-mail <input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+    <label>Téléphone (facultatif) <input name="phone" type="tel" maxlength="30" autocomplete="tel"></label>
+    <label>{type_label} <select name="request_type" required><option value="">Choisir</option>{type_options}</select></label>
+    <label>Adresse ou voie (facultatif) <input name="street" type="text" maxlength="180" autocomplete="street-address"></label>
+    <label>Complément d'adresse (facultatif) <input name="address_extra" type="text" maxlength="180"></label>
+    <div class="form-row">
+      <label>Code postal <input name="postal_code" inputmode="numeric" pattern="[0-9]{{5}}" maxlength="5" autocomplete="postal-code" required></label>
+      <label>Commune <input name="city" type="text" maxlength="100" autocomplete="address-level2" required></label>
+    </div>
+    <label>Référence PTO (facultatif) <input name="pto" type="text" maxlength="80"></label>
+    <label>Opérateur(s) à vérifier (facultatif) <input name="operator" type="text" maxlength="160"></label>
+    <label>Votre message (facultatif) <textarea name="message" rows="5" maxlength="3000"></textarea></label>
+    <label class="honeypot" aria-hidden="true">Ne pas remplir <input name="website" tabindex="-1" autocomplete="off"></label>
+    <label class="consent-label"><input type="checkbox" name="consent" value="yes" required> J'accepte que Forfait Mobile Box utilise ces informations uniquement pour traiter ma demande et me répondre. Je peux demander leur suppression à tout moment.</label>
+    <p class="form-privacy">Téléphone facultatif. Les données sont conservées au maximum 12 mois après le dernier contact, conformément à notre politique de confidentialité. Consultez les <a href="{site_url('/mentions-legales-et-confidentialite/', baseurl)}">informations sur les données personnelles</a>.</p>
+    <button type="submit">Envoyer ma demande</button>
+    <p class="form-status" role="status" aria-live="polite"></p>
+  </form>
+</section>"""
+
+
+def static_notice(slug: str, baseurl: str) -> str:
     if slug in {"contact", "demander-une-comparaison"}:
-        return (
-            '<aside class="static-notice" role="note"><strong>Information :</strong> '
-            "cette version statique ne propose pas de formulaire. Aucun renseignement "
-            "personnel n'est collecté ni transmis depuis cette page.</aside>"
-        )
+        return lead_form(slug, baseurl)
     if slug == "merci":
         return (
             '<aside class="static-notice" role="note"><strong>À noter :</strong> '
@@ -270,7 +313,7 @@ def write_page(
     body = sanitize_content(
         item.get("content", ""), source_host, baseurl, routes_by_path, routes_by_id
     )
-    notice = static_notice(item["slug"])
+    notice = static_notice(item["slug"], baseurl)
     has_h1 = re.search(r"<h1(?:\s|>)", body, re.I) is not None
     heading = "" if has_h1 else f"<h1>{escape(item['title'])}</h1>"
     if item["type"] == "post":
@@ -286,13 +329,14 @@ def write_page(
         body = f'<article class="page-content">{heading}{body}</article>'
     output.parent.mkdir(parents=True, exist_ok=True)
     description = plain_text(body)
+    canonical_url = absolute_url(route_for(item), baseurl, site_origin)
     output.write_text(
-        layout(item["title"], description, notice + body, baseurl),
+        layout(item["title"], description, notice + body, baseurl, canonical_url),
         encoding="utf-8",
     )
 
 
-def render_article_index(items: list[dict[str, str]], baseurl: str) -> str:
+def render_article_index(items: list[dict[str, str]], baseurl: str, site_origin: str) -> str:
     posts = sorted(
         (item for item in items if item["type"] == "post"),
         key=lambda item: (item["date"], item["title"]),
@@ -322,11 +366,43 @@ def render_article_index(items: list[dict[str, str]], baseurl: str) -> str:
         "Guides pratiques, comparatifs et conseils pour choisir une offre mobile ou Internet.",
         body,
         baseurl,
+        absolute_url("/articles/", baseurl, site_origin),
     )
 
 
-def build_site(data: dict, output: Path, baseurl: str) -> int:
+def absolute_url(path: str, baseurl: str, site_origin: str) -> str:
+    return site_origin.rstrip("/") + site_url(path, baseurl)
+
+
+def write_seo_files(items: list[dict[str, str]], output: Path, baseurl: str, site_origin: str) -> None:
+    urls = {"/articles/"}
+    urls.update(route_for(item) for item in items)
+    entries = []
+    for path in sorted(urls):
+        matching = [item for item in items if route_for(item) == path]
+        lastmod = max((format_date(item.get("date", "")) for item in matching), default="")
+        lastmod_tag = f"<lastmod>{escape(lastmod)}</lastmod>" if lastmod else ""
+        entries.append(
+            f"<url><loc>{escape(absolute_url(path, baseurl, site_origin))}</loc>{lastmod_tag}</url>"
+        )
+    sitemap = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(entries)
+        + "\n</urlset>\n"
+    )
+    (output / "sitemap.xml").write_text(sitemap, encoding="utf-8")
+    (output / "robots.txt").write_text(
+        "User-agent: *\nAllow: /\n"
+        f"Sitemap: {site_origin.rstrip('/')}{site_url('/sitemap.xml', baseurl)}\n",
+        encoding="utf-8",
+    )
+
+
+def build_site(data: dict, output: Path, baseurl: str, site_origin: str) -> int:
     baseurl = normalize_baseurl(baseurl)
+    if not site_origin.startswith(("https://", "http://")):
+        raise ValueError("Set --site-url or SITE_URL to the public HTTPS site origin.")
     items = data["items"]
     source_host = urlsplit(data["source_url"]).hostname or ""
     routes_by_path, routes_by_id = make_route_maps(items)
@@ -341,7 +417,8 @@ def build_site(data: dict, output: Path, baseurl: str) -> int:
 
     articles_index = output / "articles" / "index.html"
     articles_index.parent.mkdir(parents=True, exist_ok=True)
-    articles_index.write_text(render_article_index(items, baseurl), encoding="utf-8")
+    articles_index.write_text(render_article_index(items, baseurl, site_origin), encoding="utf-8")
+    write_seo_files(items, output, baseurl, site_origin)
 
     (output / "assets").mkdir(parents=True, exist_ok=True)
     for asset in ("logo.png", "favicon.png"):
@@ -425,6 +502,32 @@ a:hover { color: var(--navy); }
   border-left: 4px solid var(--accent); border-radius: 8px;
   background: #fff7f0;
 }
+.lead-form-wrap {
+  margin: 1.5rem 0 2rem; padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--line); border-radius: 16px; background: var(--wash);
+}
+.lead-form { display: grid; gap: 1rem; }
+.lead-form label { display: grid; gap: .35rem; font-weight: 650; }
+.lead-form input:not([type="checkbox"]), .lead-form select, .lead-form textarea {
+  width: 100%; min-height: 46px; padding: .7rem .8rem;
+  border: 1px solid #aebdca; border-radius: 8px; background: white;
+  color: var(--ink); font: inherit;
+}
+.lead-form input:focus, .lead-form select:focus, .lead-form textarea:focus {
+  outline: 3px solid #11618d33; border-color: var(--blue);
+}
+.form-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; }
+.lead-form .consent-label { display: flex; align-items: flex-start; gap: .65rem; font-weight: 500; }
+.consent-label input { margin-top: .4rem; }
+.form-privacy { margin: 0; color: var(--muted); font-size: .9rem; }
+.lead-form button {
+  justify-self: start; min-height: 48px; padding: .7rem 1.3rem;
+  border: 0; border-radius: 8px; color: white; background: var(--blue);
+  font: inherit; font-weight: 750; cursor: pointer;
+}
+.lead-form button:hover { background: var(--navy); }
+.honeypot { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; overflow: hidden; }
+@media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
 .site-footer { padding: 2rem 0; color: #eaf1f7; background: var(--navy); }
 .site-footer p { margin: 0 0 .8rem; }
 .site-footer nav a { color: #eaf1f7; font-size: .9rem; }
@@ -447,9 +550,14 @@ def main() -> None:
         default=os.environ.get("PAGES_BASEURL", "/forfaitsmobileboxfr"),
         help="URL prefix for project Pages (use an empty string for a custom domain).",
     )
+    parser.add_argument(
+        "--site-url",
+        default=os.environ.get("SITE_URL", ""),
+        help="Public HTTPS origin used for canonical URLs and the sitemap.",
+    )
     args = parser.parse_args()
     data = json.loads(args.input.read_text(encoding="utf-8"))
-    count = build_site(data, args.output, args.baseurl)
+    count = build_site(data, args.output, args.baseurl, args.site_url)
     print(f"Built {count} published pages and posts in {args.output}")
 
 
