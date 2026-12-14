@@ -123,6 +123,34 @@ class StaticBuildTests(unittest.TestCase):
         self.assertNotIn("wrangler", source.lower())
         self.assertTrue((ROOT / "tools" / "requirements-geo.txt").exists())
 
+    def test_qos_importer_keeps_only_indoor_download_and_upload_protocols(self):
+        import csv
+        importer = ROOT / "tools" / "import_arcep_qos.py"
+        source = importer.read_text(encoding="utf-8")
+        compile(source, str(importer), "exec")
+        fields = ["operator", "latitude_start", "longitude_start", "techno_start",
+                  "descoping", "territory", "bitrate_dl", "bitrate_ul",
+                  "protocole", "situation"]
+        rows = [
+            ["Orange", "48.8566", "2.3522", "4G", "0", "METROPOLE", "100", "", "DOWNLOAD", "INDOOR"],
+            ["Orange", "48.8566", "2.3522", "4G", "0", "METROPOLE", "", "20", "UPLOAD", "INDOOR"],
+            ["Orange", "48.8566", "2.3522", "4G", "0", "METROPOLE", "999", "", "WEB", "INDOOR"],
+            ["Orange", "48.8566", "2.3522", "4G", "0", "METROPOLE", "999", "", "DOWNLOAD", "OUTDOOR"],
+        ]
+        with tempfile.TemporaryDirectory() as temp:
+            csv_path, sql_path = Path(temp) / "sample.csv", Path(temp) / "result.sql"
+            with csv_path.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.writer(handle, delimiter=";")
+                writer.writerow(fields)
+                writer.writerows(rows)
+            subprocess.run([sys.executable, str(importer), str(csv_path),
+                            "--version", "2026", "--output", str(sql_path)], check=True)
+            sql = sql_path.read_text(encoding="utf-8")
+            self.assertIn("100.0", sql)
+            self.assertIn("20.0", sql)
+            self.assertNotIn("999", sql)
+            self.assertIn("ARCEP-QoS-2026", sql)
+
     def test_missing_site_origin_is_rejected(self):
         data = {"source_url": "https://example.test", "items": []}
         with tempfile.TemporaryDirectory() as temp:
