@@ -101,7 +101,14 @@ class StaticBuildTests(unittest.TestCase):
         self.assertNotIn("sourceUrl", connectivity)
         self.assertNotIn("IGN Géoplateforme", diagnostic)
         self.assertIn("resolveAddressCoordinates", connectivity)
-        self.assertIn("network_grid", (ROOT / "src" / "network-engine.js").read_text(encoding="utf-8"))
+        self.assertIn(r"/^\\d{5}$/", connectivity)
+        engine = (ROOT / "src" / "network-engine.js").read_text(encoding="utf-8")
+        self.assertIn("weightedMedian", engine)
+        self.assertIn("technology", engine)
+        self.assertIn("network_grid", engine)
+        self.assertIn("op.technology", diagnostic)
+        self.assertNotIn("provider:", connectivity)
+        self.assertNotIn("sourceUrl", connectivity)
 
     def test_missing_site_origin_is_rejected(self):
         data = {"source_url": "https://example.test", "items": []}
