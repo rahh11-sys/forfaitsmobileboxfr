@@ -93,13 +93,15 @@ class StaticBuildTests(unittest.TestCase):
         worker = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")
         self.assertIn('name="geocode_consent"', diagnostic)
         self.assertIn("if(!street||!consent)return true", diagnostic)
-        self.assertIn("fetch('/api/diagnostic/geocode'", diagnostic)
+        self.assertIn("fetch('/api/diagnostic/network'", diagnostic)
         self.assertIn("body?.consent !== true", connectivity)
         self.assertIn('request.headers.get("Origin") !== requestOrigin', connectivity)
-        self.assertIn('url.pathname === "/api/diagnostic/geocode"', worker)
+        self.assertIn('url.pathname === "/api/diagnostic/network"', worker)
         self.assertNotIn("provider:", connectivity)
         self.assertNotIn("sourceUrl", connectivity)
         self.assertNotIn("IGN Géoplateforme", diagnostic)
+        self.assertIn("resolveAddressCoordinates", connectivity)
+        self.assertIn("network_grid", (ROOT / "src" / "network-engine.js").read_text(encoding="utf-8"))
 
     def test_missing_site_origin_is_rejected(self):
         data = {"source_url": "https://example.test", "items": []}
