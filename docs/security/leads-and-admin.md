@@ -37,7 +37,7 @@ L'administration privée doit permettre d'exporter séparément :
 - le registre général des demandes ;
 - le registre des prospects contactables.
 
-Formats requis : CSV et Excel (.xlsx). L'export des prospects contactables doit pouvoir filtrer par canal et finalité autorisés. Les refus et absences d'autorisation ne doivent jamais apparaître comme des autorisations. Chaque export est réservé à l'administrateur, authentifié par Cloudflare Access avec MFA, journalisé sans contenu personnel en clair et transmis en HTTPS. Aucun fichier exporté contenant des données personnelles ne doit être commité dans GitHub, hébergé dans le dossier public du site ou rendu accessible sans authentification. Les exports doivent être générés à la demande et ne pas être publiés automatiquement.
+Format initial livré : CSV UTF-8 avec BOM et séparateur point-virgule, ouvrable directement dans Microsoft Excel et les tableurs courants. Un export .xlsx natif pourra être ajouté ensuite si nécessaire. L'export des prospects contactables doit pouvoir filtrer par canal et finalité autorisés. Les refus et absences d'autorisation ne doivent jamais apparaître comme des autorisations. Chaque export est réservé à l'administrateur, authentifié par Cloudflare Access avec MFA, journalisé sans contenu personnel en clair et transmis en HTTPS. Aucun fichier exporté contenant des données personnelles ne doit être commité dans GitHub, hébergé dans le dossier public du site ou rendu accessible sans authentification. Les exports doivent être générés à la demande et ne pas être publiés automatiquement.
 
 ## Administration
 
@@ -64,4 +64,4 @@ Aucune suppression automatique ne doit être programmée ou exécutée. La duré
 
 ## État de mise en œuvre
 
-La décision de collecte des formulaires soumis et de séparation des registres est validée par le propriétaire du projet. Cela n'active pas à lui seul la collecte en production : le Worker reste fermé tant que le chiffrement applicatif, le contrôle d'accès administrateur, la séparation des registres et les informations de confidentialité indispensables ne sont pas opérationnels et testés. Aucune donnée personnelle réelle ne doit être utilisée dans les tests GitHub.
+La décision de collecte des formulaires soumis et de séparation des registres est validée par le propriétaire du projet. Le code de cette branche met en œuvre le chiffrement, les tables séparées, les vérifications Access et les exports, mais la collecte en production reste fermée jusqu'à configuration et vérification des secrets Cloudflare, de l'application Access/MFA, de la migration D1 et des informations de confidentialité indispensables. Aucune donnée personnelle réelle ne doit être utilisée dans les tests GitHub.
