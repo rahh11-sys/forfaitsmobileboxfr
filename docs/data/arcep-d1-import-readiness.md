@@ -16,7 +16,7 @@ Cloudflare's current D1 limits distinguish account plans:
 - Maximum bulk SQL import file: 5 GiB.
 - Bulk imports block the D1 database for the duration of the import.
 
-The generated coverage dataset contains about 8.4 million rows. A Free-plan load cannot be treated as a one-shot operation: its daily write allowance alone would require many days, and the final database must fit under 500 MB including indexes and any existing data. The Paid-plan 10 GB ceiling is also a hard per-database limit. These constraints must be checked against the actual account and existing database before an import design is approved.
+The generated coverage dataset contains about 8.4 million rows. A Free-plan load cannot be treated as a one-shot operation: its daily write allowance alone would require many days, and the final database must fit under 500 MB including indexes and any existing data. D1 write accounting can include index writes in addition to table-row writes, so the raw 8.4 million-row count is not a reliable estimate of quota consumption. The Paid-plan 10 GB ceiling is also a hard per-database limit. These constraints must be checked against the actual account and existing database before an import design is approved.
 
 Reference: [Cloudflare D1 limits](https://developers.cloudflare.com/d1/platform/limits/), [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), and [D1 import/export guide](https://developers.cloudflare.com/d1/best-practices/import-export-data/).
 
