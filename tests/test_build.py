@@ -27,12 +27,18 @@ class StaticBuildTests(unittest.TestCase):
                     "url": "https://forfaitsmobileboxfr.wordpress.com/2026/12/13/guide-test/",
                     "content": "<p>Un guide de test.</p>",
                 },
+                {
+                    "type": "page", "id": "3", "title": "Merci",
+                    "slug": "merci", "date": "2026-12-14",
+                    "url": "https://forfaitsmobileboxfr.wordpress.com/merci/",
+                    "content": "<h1>Merci</h1>",
+                },
             ],
         }
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "dist"
             count = build_site.build_site(data, output, "", "https://example.test")
-            self.assertEqual(count, 2)
+            self.assertEqual(count, 3)
             contact = (output / "contact" / "index.html").read_text(encoding="utf-8")
             self.assertIn('<link rel="canonical" href="https://example.test/contact/">', contact)
             self.assertIn('action="/api/leads"', contact)
@@ -43,6 +49,9 @@ class StaticBuildTests(unittest.TestCase):
             self.assertTrue((output / "sitemap.xml").exists())
             self.assertIn("https://example.test/articles/guide-test/", (output / "sitemap.xml").read_text(encoding="utf-8"))
             self.assertIn("Sitemap: https://example.test/sitemap.xml", (output / "robots.txt").read_text(encoding="utf-8"))
+            thank_you = (output / "merci" / "index.html").read_text(encoding="utf-8")
+            self.assertIn('content="noindex,nofollow"', thank_you)
+            self.assertNotIn("https://example.test/merci/", (output / "sitemap.xml").read_text(encoding="utf-8"))
 
     def test_missing_site_origin_is_rejected(self):
         data = {"source_url": "https://example.test", "items": []}
