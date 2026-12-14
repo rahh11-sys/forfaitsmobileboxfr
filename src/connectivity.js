@@ -40,6 +40,6 @@ export async function geocodeAddress(request) {
       return {label:cleanAddressPart(props.label||props.name||"Adresse correspondante",220),score,
         scoreLabel:score===null?"non communiquée":score>=0.8?"élevée":score>=0.5?"moyenne":"faible"};
     });
-    return json({provider:"IGN Géoplateforme / Base Adresse Nationale",sourceUrl:"https://data.geopf.fr/geocodage/search",matches});
+    return json({matched:matches.length>0,label:matches[0]?.label||null,confidence:matches[0]?.scoreLabel||null});
   } catch { return json({error:"geocoder_unavailable"},502); }
 }
