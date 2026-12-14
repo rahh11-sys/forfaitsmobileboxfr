@@ -49,3 +49,8 @@ Dernière vérification : 14 décembre 2026.
 - La mention publique « 12 mois puis suppression automatique » a été remplacée par une information indiquant que la durée est encore à valider.
 - Aucune durée de conservation n'est réputée approuvée. La purge des prospects reste désactivée jusqu'à validation explicite de la politique et de son texte public.
 - Cette correction est proposée dans GitHub uniquement ; elle ne modifie pas le Worker déjà déployé ni les données D1 en production.
+
+
+## Suspension préventive de la collecte — 14 décembre 2026
+
+Le Worker de cette branche refuse désormais toute soumission `POST /api/leads` tant que `LEAD_COLLECTION_ENABLED` n'est pas explicitement égal à `true`. La configuration versionnée fixe cette variable à `false`. Cette protection est un verrou de sécurité pour les prochains déploiements ; elle n'est pas encore active sur le Worker déjà déployé tant que cette branche n'a pas été publiée.
