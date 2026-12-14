@@ -161,7 +161,6 @@ async function exportRows(request, env, table) {
   }
 }
 
-const MVNO_REGIONS = new Set(["11","24","27","28","32","44","52","53","75","76","84","93","94","01","02","03","04","06"]);
 const MVNO_TECHNOLOGIES = new Set(["4G", "5G"]);
 const MVNO_USAGES = new Set(["basic", "streaming", "work_video", "gaming", "travel", "multi_sim"]);
 const MVNO_NETWORKS = new Set(["orange", "sfr", "bouygues", "free", "no_preference"]);
@@ -203,7 +202,9 @@ function validateMvnoPayload(body) {
   for (const key of ["request_reply","phone_callback","email_marketing","partner_transfer","geolocation"]) if (typeof consents[key] !== "boolean") return "invalid_consent_" + key;
   const contact = body.contact_request || {};
   if (consents.request_reply && !contact.email) return "email_required_for_reply";
+  if (consents.email_marketing && !contact.email) return "email_required_for_marketing";
   if (consents.phone_callback && !contact.phone) return "phone_required_for_callback";
+  if (consents.partner_transfer) return "partner_transfer_requires_specific_notice";
   if (consents.geolocation && body.location_method !== "browser_geolocation") return "geolocation_method_mismatch";
   if (!consents.geolocation && body.location_method === "browser_geolocation") return "geolocation_permission_missing";
   if (typeof body.privacy_notice_version !== "string" || !body.privacy_notice_version.trim() || body.privacy_notice_version.length > 40) return "invalid_privacy_notice_version";
