@@ -1,71 +1,67 @@
 # Prospects, consentement et administration privée
 
-## Parcours public
+## Décision fonctionnelle validée
 
-Le diagnostic doit rester utilisable sans création de compte et sans dépôt de coordonnées. Une adresse saisie pour le diagnostic est traitée temporairement et n'est pas enregistrée dans D1.
+Les informations que le visiteur choisit de saisir et d'envoyer dans les formulaires du site peuvent être collectées pour les finalités clairement présentées au moment de l'envoi. Cela ne signifie pas enregistrer les frappes, les brouillons non envoyés, les données de navigation cachées ou des informations sans rapport avec le formulaire. Chaque formulaire doit annoncer les champs, la finalité, le responsable, les destinataires et les droits applicables.
 
-Après le diagnostic, le visiteur peut volontairement demander à devenir prospect. L'adresse postale complète devient obligatoire uniquement dans ce parcours, après présentation de l'information et consentement explicite à la collecte et au traitement de la demande.
+La collecte des demandes et la constitution d'une liste de prospects contactables sont deux traitements distincts. Les demandes reçues ne sont jamais automatiquement considérées comme des prospects autorisant tous les canaux de contact.
 
-## Données prospect
+## Deux espaces de données séparés
 
-Champs prévus :
-- identifiant technique aléatoire ;
-- nom et prénom ;
-- e-mail ;
-- téléphone facultatif ;
-- numéro et voie ;
-- complément d'adresse facultatif ;
-- code postal et commune ;
-- opérateur favori ;
-- autres opérateurs acceptés ;
-- type d'offre recherchée (mobile, fibre, box 4G/5G, combinaison) ;
-- préférences et besoin exprimé ;
-- résumé de diagnostic non ré-identifiant ;
-- date de création et statut commercial ;
-- version exacte du texte de consentement, finalité, horodatage et preuve de l'action.
+1. **Registre général des demandes et données soumises** : conserve les formulaires, messages et demandes effectivement envoyés, avec les informations nécessaires à leur traitement et les choix de contact/refus associés. L'accès est privé et limité à l'administration.
+2. **Registre des prospects consentants / contactables** : registre séparé, alimenté uniquement lorsque la personne a explicitement autorisé le ou les canaux/finalités correspondants. Un prospect peut être contactable par e-mail mais pas par téléphone, ou inversement. Le registre doit conserver la preuve de chaque choix et sa date.
 
-Ne jamais stocker l'adresse exacte du diagnostic dans les journaux ou la joindre automatiquement à la fiche prospect. Si une adresse de traitement est demandée, elle doit être recueillie séparément avec une finalité et un consentement dédiés.
+Le registre des prospects contactables n'est pas une copie complète de toutes les demandes : il contient uniquement les champs nécessaires au suivi autorisé et un lien technique vers le dossier source. Un refus d'appel ou d'e-mail n'efface pas la demande source, mais interdit le canal refusé. L'absence d'autorisation vaut refus pour le canal concerné. Une demande de traitement à laquelle la personne ne donne pas les informations/permissions nécessaires ne doit pas être transformée en prospect.
 
-## Consentements distincts
+## Champs et choix de contact
 
-Les cases sont décochées par défaut. Séparer au minimum :
-1. consentement/accord nécessaire au traitement de la demande de contact ;
-2. consentement facultatif à la prospection commerciale récurrente ;
-3. autorisation distincte, facultative et spécifique, si un jour le prospect demande une transmission à un opérateur ou partenaire identifié.
+Champs possibles selon le formulaire et sa finalité : nom, prénom, e-mail, téléphone facultatif, adresse, complément, code postal, commune, opérateur souhaité, autres opérateurs acceptés, type d'offre, préférences, message, résumé non identifiant du diagnostic, date, source et statut.
 
-Aucune transmission à un opérateur/partenaire n'est permise par défaut. L'acceptation du traitement d'une demande interne ne vaut pas consentement à la prospection récurrente ni à la transmission à un tiers.
+Les choix sont enregistrés séparément :
+- traitement et réponse à la demande reçue ;
+- réponse par e-mail ;
+- appel téléphonique ;
+- autre canal, avec canal et finalité explicitement précisés ;
+- prospection commerciale ultérieure ;
+- transmission à un opérateur ou partenaire précisément identifié, pour une finalité déterminée.
+
+Les cases facultatives sont décochées par défaut. Aucun accord général ne doit être déduit du simple envoi d'un formulaire. L'autorisation de traiter une demande ne vaut ni autorisation de prospection récurrente ni autorisation de transmission à un tiers. Aucune transmission partenaire par défaut.
+
+## Adresse du diagnostic
+
+Le diagnostic doit rester utilisable sans création de compte et sans dépôt de coordonnées. Une adresse saisie uniquement pour le diagnostic est traitée temporairement et n'est pas enregistrée dans le registre des prospects. Si le visiteur souhaite une étude ou un suivi nécessitant une adresse postale, celle-ci est demandée séparément, avec une information et une finalité explicites.
+
+## Export Excel / CSV
+
+L'administration privée doit permettre d'exporter séparément :
+- le registre général des demandes ;
+- le registre des prospects contactables.
+
+Formats requis : CSV et Excel (.xlsx). L'export des prospects contactables doit pouvoir filtrer par canal et finalité autorisés. Les refus et absences d'autorisation ne doivent jamais apparaître comme des autorisations. Chaque export est réservé à l'administrateur, authentifié par Cloudflare Access avec MFA, journalisé sans contenu personnel en clair et transmis en HTTPS. Aucun fichier exporté contenant des données personnelles ne doit être commité dans GitHub, hébergé dans le dossier public du site ou rendu accessible sans authentification. Les exports doivent être générés à la demande et ne pas être publiés automatiquement.
 
 ## Administration
 
-L'interface d'administration doit être sur un chemin et une application dédiés, protégés par Cloudflare Access. Politique d'accès : une seule identité administrateur autorisée, MFA obligatoire, refus par défaut, sessions limitées, révocation possible et contrôles d'autorisation répétés côté Worker pour chaque endpoint.
+L'interface d'administration et toutes les API de lecture, recherche, export, modification et suppression doivent être protégées par Cloudflare Access. Politique : une seule identité administrateur autorisée, MFA obligatoire, refus par défaut, sessions limitées, révocation possible et contrôle d'autorisation côté Worker pour chaque endpoint. Masquer une URL ou protéger uniquement le HTML n'est pas une sécurité suffisante. Aucun endpoint public ne doit permettre de lire les demandes ou prospects.
 
-Masquer une URL ou protéger uniquement le HTML n'est pas une sécurité suffisante. Toutes les API de lecture, recherche, export, modification et suppression des prospects doivent être protégées. Aucun endpoint public ne doit permettre de lire des prospects.
-
-## Chiffrement
+## Chiffrement et sécurité
 
 - HTTPS/TLS pour tous les échanges.
 - Chiffrement applicatif des champs personnels avant écriture en D1 avec un algorithme AEAD standard (AES-256-GCM ou équivalent maintenu).
 - Nonce/IV unique par chiffrement, version de clé et authentification des données associées.
-- Clé principale stockée uniquement dans un secret Cloudflare, jamais dans GitHub, le navigateur, les journaux ou la configuration publique.
+- Clés stockées uniquement dans des secrets Cloudflare, jamais dans GitHub, le navigateur, les journaux ou la configuration publique.
 - Déchiffrement uniquement dans le Worker après authentification Access et contrôle d'autorisation.
-- Les index de recherche doivent utiliser des HMAC à clé dédiée pour les valeurs normalisées, jamais des hashes simples d'adresses ou d'e-mails.
-- Prévoir rotation de clés et procédure de restauration testée.
+- Index de recherche via HMAC avec clé dédiée, jamais des hashes simples d'adresses ou d'e-mails.
+- Rotation des clés et procédure de restauration testée.
 - Ne jamais annoncer un chiffrement de bout en bout au sens strict si le Worker peut déchiffrer les données pour l'administration.
-
-## Sécurité opérationnelle
-
-- Validation stricte des schémas et taille de requête.
-- Protection anti-CSRF et vérification d'origine pour les actions sensibles.
-- Limitation de débit et protection anti-automatisation.
-- En-têtes de sécurité et politique CSP adaptée.
-- Pas de données personnelles dans les logs, traces, analytics ou messages d'erreur.
-- Journal d'audit sans contenu personnel en clair : acteur, action, identifiant technique du dossier, date et résultat.
-- Export administrateur contrôlé, journalisé et chiffré pendant le transport.
-- Suppression des dossiers sur demande et purge automatique selon une durée publiée.
+- Validation stricte des schémas, tailles de requête, protection CSRF/origine, limitation de débit, en-têtes de sécurité et CSP.
+- Aucune donnée personnelle dans les logs, traces, analytics ou erreurs.
+- Journal d'audit sans contenu personnel en clair : acteur, action, identifiant technique, date et résultat.
 - Sauvegardes protégées, accès restreint et tests de restauration.
 
 ## Durées et conformité
 
-La durée de conservation n'est pas encore fixée. Aucune purge automatique des prospects ne doit être planifiée ou exécutée tant que cette durée, les critères de départ du délai, les exceptions légales, la procédure d'effacement et le texte de confidentialité ne sont pas validés. La collecte réelle doit rester désactivée tant que ces éléments et les protections techniques (notamment le chiffrement applicatif et l'administration protégée) ne sont pas opérationnels.
+Aucune suppression automatique ne doit être programmée ou exécutée. La durée de conservation, ses points de départ, les exceptions, la procédure d'effacement et les textes d'information restent à valider avant collecte réelle. Les demandes peuvent être conservées selon une politique documentée et les obligations applicables ; elles ne doivent pas être conservées indéfiniment par défaut. Une revue de conformité RGPD et des règles françaises de prospection est nécessaire avant l'ouverture effective de la collecte. Ce document est une spécification technique, pas un avis juridique.
 
-Le projet doit faire l'objet d'une revue de conformité RGPD et des règles françaises de prospection avant collecte réelle. Le présent document est une spécification technique, pas un avis juridique.
+## État de mise en œuvre
+
+La décision de collecte des formulaires soumis et de séparation des registres est validée par le propriétaire du projet. Cela n'active pas à lui seul la collecte en production : le Worker reste fermé tant que le chiffrement applicatif, le contrôle d'accès administrateur, la séparation des registres et les informations de confidentialité indispensables ne sont pas opérationnels et testés. Aucune donnée personnelle réelle ne doit être utilisée dans les tests GitHub.
