@@ -12,6 +12,24 @@ function json(data, status = 200) {
  * One-shot address lookup. Only the address is sent to IGN after explicit consent.
  * No address/coordinates are persisted or logged by this application.
  */
+
+export async function resolveAddressCoordinates(body) {
+  if (body?.consent !== true) throw new Error("consent_required");
+  const street=cleanAddressPart(body.street,180), postalCode=cleanAddressPart(body.postal_code,5), city=cleanAddressPart(body.city,100);
+  if (!street || !/^\\d{5}$/.test(postalCode) || !city) throw new Error("address_incomplete");
+  const endpoint=new URL("https://data.geopf.fr/geocodage/search");
+  endpoint.searchParams.set("q",[street,postalCode,city].join(" "));
+  endpoint.searchParams.set("index","address");
+  endpoint.searchParams.set("limit","1");
+  const response=await fetch(endpoint.toString(),{headers:{accept:"application/json"},signal:AbortSignal.timeout(7000)});
+  if(!response.ok) throw new Error("lookup_unavailable");
+  const feature=(await response.json()).features?.[0];
+  if(!feature) return null;
+  const coordinates=feature.geometry?.coordinates||[];
+  const longitude=Number(coordinates[0]), latitude=Number(coordinates[1]);
+  if(!Number.isFinite(latitude)||!Number.isFinite(longitude)) return null;
+  return {latitude,longitude};
+}
 export async function geocodeAddress(request) {
   if (request.method !== "POST") return json({error:"method_not_allowed"},405);
   const requestOrigin = new URL(request.url).origin;
