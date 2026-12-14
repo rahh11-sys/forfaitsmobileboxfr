@@ -66,6 +66,6 @@ Masquer une URL ou protéger uniquement le HTML n'est pas une sécurité suffisa
 
 ## Durées et conformité
 
-La durée de conservation n'est pas encore fixée. Elle doit être décidée selon les finalités, les obligations applicables et le délai nécessaire au traitement. La purge automatique ne doit être codée qu'après validation de cette durée et de la politique de confidentialité.
+La durée de conservation n'est pas encore fixée. Aucune purge automatique des prospects ne doit être planifiée ou exécutée tant que cette durée, les critères de départ du délai, les exceptions légales, la procédure d'effacement et le texte de confidentialité ne sont pas validés. La collecte réelle doit rester désactivée tant que ces éléments et les protections techniques (notamment le chiffrement applicatif et l'administration protégée) ne sont pas opérationnels.
 
 Le projet doit faire l'objet d'une revue de conformité RGPD et des règles françaises de prospection avant collecte réelle. Le présent document est une spécification technique, pas un avis juridique.
