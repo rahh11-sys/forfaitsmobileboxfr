@@ -70,3 +70,25 @@ Les fournisseurs techniques ne sont pas présentés comme des outils du testeur 
 Les références aux producteurs et jeux de données (ARCEP, IGN/BAN, données ouvertes) sont réservées aux pages éditoriales « Sources officielles », « Méthodologie » et aux articles qui expliquent les méthodes. Les pages éditoriales peuvent citer les sources et leurs limites ; le parcours client présente uniquement les constats, dates de données utiles, niveau de précision et avertissements nécessaires.
 
 Le géocodage ponctuel ne doit jamais être déclenché à chaque frappe. Il est appelé côté serveur uniquement après consentement explicite et action de validation. L'adresse et les coordonnées ne sont pas conservées dans le registre des prospects ni dans les journaux applicatifs.
+
+## Moteur de comparaison et préparation des données
+
+Le Worker expose désormais une route interne de comparaison `POST /api/diagnostic/network`. Elle traite l'adresse après consentement, recherche les cellules publiques normalisées dans un rayon indicatif de 1 km et renvoie une synthèse par opérateur sans afficher le nom des fournisseurs de données techniques.
+
+Le schéma de stockage public est défini dans `migrations/0003_create_network_grid.sql`. Cette migration n'a pas été appliquée à la base distante et la table n'est donc pas encore alimentée.
+
+### Préparation des mesures QoS
+
+Le script `tools/import_arcep_qos.py` prépare les CSV de mesures terrain en SQL agrégé par cellules d'environ 500 m. Il ne conserve que l'opérateur, la technologie, la position agrégée, le nombre de mesures, les médianes de débit et l'année de campagne. Il ignore les identifiants d'appareils, IMEI, IMSI et numéros de téléphone présents éventuellement dans les sources.
+
+Exemple local après téléchargement du CSV de mesures « data_habitations » :
+`python tools/import_arcep_qos.py chemin/mesures.csv --version 2025 --output arcep-qos-grid.sql`
+
+Le résultat doit être contrôlé avant import D1. Les cellules de QoS représentent des points mesurés agrégés, pas une garantie de service à l'adresse. L'intégration des polygones de couverture théorique nécessite un traitement géospatial dédié des GeoPackages (projection et géométrie par territoire) ; elle n'est pas encore réalisée.
+
+### Limites de la première version du moteur
+
+- Tant que la migration et l'import ne sont pas effectués, l'API renvoie « données insuffisantes » et ne fabrique aucun classement.
+- Les cartes de couverture théorique ARCEP décrites dans le jeu mobile couvrent notamment 2G/3G/4G ; elles ne constituent pas une carte 5G exhaustive.
+- La qualité mesurée dépend de la campagne, du lieu et du protocole ; une mesure voisine n'est pas une mesure à l'intérieur du logement.
+- L'éligibilité fibre commerciale reste à confirmer auprès du fournisseur.
