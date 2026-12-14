@@ -15,11 +15,20 @@ export async function deliverAdminNotifications(env, limit = 10) {
   }
 
   let processed = 0;
+  const startTime = Math.floor(Date.now() / 1000);
+  await env.DB.prepare(`
+    UPDATE admin_notification_outbox
+    SET status = CASE WHEN attempts >= ? THEN 'failed' ELSE 'retry' END,
+        next_attempt_at = CASE WHEN attempts >= ? THEN NULL ELSE ? END,
+        last_error_code = 'delivery_lease_expired'
+    WHERE status = 'sending' AND next_attempt_at IS NOT NULL AND next_attempt_at <= ?
+  `).bind(MAX_ATTEMPTS, MAX_ATTEMPTS, startTime, startTime).run();
+
   for (let index = 0; index < Math.min(Math.max(limit, 1), 25); index += 1) {
     const now = Math.floor(Date.now() / 1000);
     const claimed = await env.DB.prepare(`
       UPDATE admin_notification_outbox
-      SET status = 'sending', attempts = attempts + 1, last_error_code = NULL
+      SET status = 'sending', attempts = attempts + 1, next_attempt_at = ?, last_error_code = NULL
       WHERE id = (
         SELECT id FROM admin_notification_outbox
         WHERE status IN ('queued', 'retry')
@@ -29,7 +38,7 @@ export async function deliverAdminNotifications(env, limit = 10) {
         LIMIT 1
       )
       RETURNING id, submission_id, attempts, created_at
-    `).bind(now, MAX_ATTEMPTS).first();
+    `).bind(now + 300, now, MAX_ATTEMPTS).first();
 
     if (!claimed) break;
     processed += 1;
