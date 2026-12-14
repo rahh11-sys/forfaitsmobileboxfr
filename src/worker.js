@@ -184,7 +184,13 @@ async function handleLead(request, env) {
   };
   const id = crypto.randomUUID();
   const createdAt = Math.floor(Date.now() / 1000);
-  const data = { ...lead, permissions, consent_version: "2026-12-v1", consented_at: new Date().toISOString() };
+  const sourcePath = (() => {
+    try {
+      const ref = new URL(request.headers.get("Referer") || origin);
+      return ref.origin === origin ? ref.pathname.slice(0, 240) : "/";
+    } catch { return "/"; }
+  })();
+  const data = { ...lead, source_path: sourcePath, permissions, consent_version: "2026-12-v1", consented_at: new Date().toISOString() };
   try {
     const windowStart = Math.floor(createdAt / 3600) * 3600;
     const emailKey = await rateLimitKey(lead.email, env);
