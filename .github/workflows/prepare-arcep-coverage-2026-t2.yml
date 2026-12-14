@@ -144,7 +144,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for gpkg in data/arcep-coverage/extracted/*.gpkg; do
+          while IFS= read -r -d '' gpkg; do
             name="$(basename "$gpkg" .gpkg)"
             python tools/import_arcep_coverage.py "$gpkg" \
               --version 2026_T2 --cell-size 500 \
@@ -152,7 +152,7 @@ jobs:
             test -s "artifacts/coverage/${name}.sql"
             grep -q "BEGIN TRANSACTION" "artifacts/coverage/${name}.sql"
             grep -q "COMMIT;" "artifacts/coverage/${name}.sql"
-          done
+          done < <(find data/arcep-coverage/extracted -type f -name '*.gpkg' -print0)
           test "$(find artifacts/coverage -maxdepth 1 -name '*.sql' | wc -l)" -eq 4
           du -h artifacts/coverage/*
 
