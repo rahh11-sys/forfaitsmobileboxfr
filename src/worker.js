@@ -60,6 +60,14 @@ async function encryptionKey(env) {
   if (raw.byteLength !== 32) throw new Error("invalid_encryption_key");
   return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
 }
+async function rateLimitKey(email, env) {
+  if (!env.LEAD_INDEX_KEY) throw new Error("missing_index_key");
+  const raw = fromBase64(env.LEAD_INDEX_KEY);
+  if (raw.byteLength < 32) throw new Error("invalid_index_key");
+  const key = await crypto.subtle.importKey("raw", raw, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(email.trim().toLowerCase()));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
 async function encryptRecord(value, env) {
   const key = await encryptionKey(env);
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -135,6 +143,8 @@ async function exportRows(request, env, table) {
         },
       });
     }
+    await env.DB.prepare("INSERT INTO audit_events (event_type, record_count, created_at) VALUES (?, ?, ?)")
+      .bind(table === "prospects" ? "export_prospects_csv" : "export_submissions_csv", rows.length, Math.floor(Date.now() / 1000)).run();
     const csv = makeCsv(rows);
     const filename = table === "prospects" ? "prospects-consentants.csv" : "demandes-site.csv";
     return new Response(csv, { headers: {
@@ -175,6 +185,18 @@ async function handleLead(request, env) {
   const createdAt = Math.floor(Date.now() / 1000);
   const data = { ...lead, permissions, consent_version: "2026-12-v1", consented_at: new Date().toISOString() };
   try {
+    const windowStart = Math.floor(createdAt / 3600) * 3600;
+    const emailKey = await rateLimitKey(lead.email, env);
+    const rate = await env.DB.prepare(`
+      INSERT INTO submission_limits (email_hash, window_start, submission_count)
+      VALUES (?, ?, 1)
+      ON CONFLICT(email_hash) DO UPDATE SET
+        submission_count = CASE WHEN submission_limits.window_start = excluded.window_start
+          THEN submission_limits.submission_count + 1 ELSE 1 END,
+        window_start = excluded.window_start
+      RETURNING submission_count
+    `).bind(emailKey, windowStart).first();
+    if (!rate || rate.submission_count > 5) return htmlMessage("Limite temporaire atteinte", "Cinq demandes maximum par adresse e-mail et par heure. Réessayez plus tard.", 429);
     const encrypted = await encryptRecord(data, env);
     await env.DB.prepare(`INSERT INTO submissions (id, encrypted_data, iv, key_version, created_at, email_reply, phone_call, other_contact, marketing_opt_in, partner_transfer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .bind(id, encrypted.ciphertext, encrypted.iv, encrypted.keyVersion, createdAt, ...Object.values(permissions).map(Boolean)).run();
