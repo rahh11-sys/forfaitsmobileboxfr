@@ -14,10 +14,17 @@
   },
   "content": {
     "canonical_file": "content/site-content.json",
+    "wordpress_pages_directory": "content/wordpress/",
     "initial_editorial_foundation": "wordpress",
     "wordpress_url": "https://forfaitsmobileboxfr.wordpress.com",
     "sync_direction": "github_to_wordpress_after_review",
-    "wordpress_is_preserved": true
+    "wordpress_is_preserved": true,
+    "initial_wordpress_draft": {
+      "source_file": "content/wordpress/diagnostic-reseau-mobile-internet.html",
+      "wordpress_page_id": 774,
+      "slug": "diagnostic-reseau-mobile-internet",
+      "status": "draft"
+    }
   },
   "platforms": {
     "wordpress": {
