@@ -1,0 +1,58 @@
+import { resolveAddressCoordinates } from "./connectivity.js";
+
+const OPERATOR_NAMES = { OF: "Orange", SFR0: "SFR", FREE: "Free", BOUY: "Bouygues Telecom" };
+const COVERAGE_LABELS = { TBC: "Très bonne couverture théorique", BC: "Bonne couverture théorique", CL: "Couverture théorique limitée" };
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store", "x-content-type-options": "nosniff"
+  }});
+}
+function allowed(request) {
+  return request.method === "POST" &&
+    request.headers.get("Origin") === new URL(request.url).origin &&
+    (!request.headers.get("Sec-Fetch-Site") || request.headers.get("Sec-Fetch-Site") === "same-origin") &&
+    (request.headers.get("Content-Type") || "").toLowerCase().startsWith("application/json");
+}
+function distanceMeters(a, b) {
+  const rad = Math.PI / 180, dLat = (b.latitude-a.latitude)*rad, dLon = (b.longitude-a.longitude)*rad;
+  const h = Math.sin(dLat/2)**2 + Math.cos(a.latitude*rad)*Math.cos(b.latitude*rad)*Math.sin(dLon/2)**2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1-h));
+}
+export async function analyzeNetwork(request, env) {
+  if (!allowed(request)) return json({error:"request_not_allowed"},403);
+  let body; try { body = await request.json(); } catch { return json({error:"invalid_request"},400); }
+  let point;
+  try { point = await resolveAddressCoordinates(body); }
+  catch { return json({status:"insufficient_data",message:"La recherche de zone est temporairement indisponible.",operators:[]},502); }
+  if (!point) return json({status:"insufficient_data",message:"Adresse non reconnue avec suffisamment de précision.",operators:[]});
+  if (!env.DB) return json({status:"insufficient_data",message:"Les données de comparaison ne sont pas encore disponibles.",operators:[]});
+  try {
+    const rows = await env.DB.prepare(
+      "SELECT operator_code, technology, coverage_level, latitude, longitude, qos_observations, median_download, median_upload, qos_campaign_year FROM network_grid WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? LIMIT 1500"
+    ).bind(point.latitude-0.02,point.latitude+0.02,point.longitude-0.03,point.longitude+0.03).all();
+    const nearby = (rows.results || []).filter(row => distanceMeters(point,row) <= 1000);
+    if (!nearby.length) return json({status:"insufficient_data",message:"Les données disponibles ne permettent pas encore une comparaison fiable dans cette zone.",operators:[]});
+    const groups = new Map();
+    for (const row of nearby) { if (!groups.has(row.operator_code)) groups.set(row.operator_code,[]); groups.get(row.operator_code).push(row); }
+    const rank = {TBC:3,BC:2,CL:1};
+    const operators = [...groups.entries()].map(([code,items]) => {
+      const level = items.map(x=>x.coverage_level).filter(x=>rank[x]).sort((a,b)=>rank[b]-rank[a])[0];
+      const qos = items.filter(x=>Number(x.qos_observations)>0);
+      const count = qos.reduce((n,x)=>n+Number(x.qos_observations),0);
+      const weighted = key => count ? Number((qos.reduce((n,x)=>n+Number(x[key]||0)*Number(x.qos_observations),0)/count).toFixed(1)) : null;
+      return {
+        operator: OPERATOR_NAMES[code] || "Autre opérateur",
+        coverage4g: level ? COVERAGE_LABELS[level] : "Donnée non disponible",
+        qosSamples: count,
+        medianDownload: weighted("median_download"),
+        medianUpload: weighted("median_upload"),
+        lastCampaign: qos.length ? Math.max(...qos.map(x=>Number(x.qos_campaign_year||0))) : null
+      };
+    }).sort((a,b)=>b.qosSamples-a.qosSamples);
+    return json({status:"available",message:"Comparaison indicative des données disponibles autour de la zone recherchée.",radiusMeters:1000,operators});
+  } catch {
+    return json({status:"insufficient_data",message:"La comparaison est temporairement indisponible.",operators:[]});
+  }
+}
