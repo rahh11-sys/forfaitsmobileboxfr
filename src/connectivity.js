@@ -16,7 +16,7 @@ function json(data, status = 200) {
 export async function resolveAddressCoordinates(body) {
   if (body?.consent !== true) throw new Error("consent_required");
   const street=cleanAddressPart(body.street,180), postalCode=cleanAddressPart(body.postal_code,5), city=cleanAddressPart(body.city,100);
-  if (!street || !/^\\d{5}$/.test(postalCode) || !city) throw new Error("address_incomplete");
+  if (!street || !/^\d{5}$/.test(postalCode) || !city) throw new Error("address_incomplete");
   const endpoint=new URL("https://data.geopf.fr/geocodage/search");
   endpoint.searchParams.set("q",[street,postalCode,city].join(" "));
   endpoint.searchParams.set("index","address");
