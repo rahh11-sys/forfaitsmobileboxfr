@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "Forfait Mobile Box",
+    "locale": "fr-FR",
+    "market": "FR",
+    "description": "Comparateur et guide indépendant des offres mobiles et Internet en France"
+  },
+  "source_control": {
+    "provider": "github",
+    "repository": "rahh11-sys/forfaitsmobileboxfr",
+    "default_branch": "main",
+    "policy": "all shared code, global configuration, content snapshots, migrations and deployment definitions are versioned here"
+  },
+  "content": {
+    "canonical_file": "content/site-content.json",
+    "wordpress_pages_directory": "content/wordpress/",
+    "initial_editorial_foundation": "wordpress",
+    "wordpress_url": "https://forfaitsmobileboxfr.wordpress.com",
+    "sync_direction": "github_to_wordpress_after_review",
+    "wordpress_is_preserved": true,
+    "initial_wordpress_draft": {
+      "source_file": "content/wordpress/diagnostic-reseau-mobile-internet.html",
+      "wordpress_page_id": 774,
+      "slug": "diagnostic-reseau-mobile-internet",
+      "status": "draft"
+    }
+  },
+  "platforms": {
+    "wordpress": {
+      "url": "https://forfaitsmobileboxfr.wordpress.com",
+      "role": "first_public_editorial_foundation",
+      "publish_order": 1,
+      "delivery": "WordPress.com REST/content API after compatibility checks",
+      "custom_server_code": false,
+      "dynamic_diagnostic": "blocked_on_free_plan_embed_restrictions; no external redirect or paid upgrade without explicit approval",
+      "plan_observed": "Free",
+      "embedded_external_app": {
+        "supported_on_current_plan": false,
+        "reason": "WordPress.com support confirms the Custom HTML block strips iframe elements on the current Free plan",
+        "requirement": "A plan with iframe/custom-code support or a WordPress hosting arrangement that permits the integration",
+        "policy": "Do not publish an external redirect as a substitute for the requested on-page diagnostic; do not purchase or upgrade without explicit approval"
+      },
+      "status": "draft_only_integration_blocked"
+    },
+    "netlify": {
+      "url": "https://forfaitsmobileboxfr.netlify.app",
+      "role": "independent_static_mirror",
+      "publish_order": 2,
+      "build_config": "netlify.toml",
+      "api_gateway": "cloudflare_worker",
+      "status": "source_configured_deployment_not_verified",
+      "diagnostic": "to_be_implemented_as_same_origin_route_after_data_sources_and_security_review"
+    },
+    "cloudflare": {
+      "url": "https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev",
+      "role": "dynamic_application_and_api",
+      "publish_order": 3,
+      "build_config": "wrangler.toml",
+      "data_store": "Cloudflare D1",
+      "admin_access": "Cloudflare Access with MFA",
+      "status": "worker_code_and_d1_migration_prepared; secrets_access_and_migration_not_configured_or_deployed; diagnostic_engine_not_implemented",
+      "diagnostic": "not_implemented; implementation gated on official data ingestion, privacy review and security controls",
+      "lead_retention": "automatic_purge_disabled_until_retention_policy_is_approved"
+    }
+  },
+  "global": {
+    "public_language": "fr",
+    "target_country": "France",
+    "editorial_pages_are_static": true,
+    "diagnostic_is_dynamic": true,
+    "lead_processing": "internal_only_until_separate_partner_consent",
+    "never_publish_secrets": true,
+    "never_store_diagnostic_address_by_default": true,
+    "lead_collection": "owner_authorized_for_submitted_forms; production_locked_until_cloudflare_secrets_access_mfa_and_d1_migration_are_configured_and_verified",
+    "prospect_registers": {
+      "general_submissions": "private_separate_register_for_all_submitted_forms_and_requests",
+      "contactable_prospects": "separate_register_only_for_explicitly_authorized_channels_and_purposes",
+      "exports": [
+        "csv"
+      ],
+      "export_access": "administrator_only_cloudflare_access_mfa",
+      "automatic_deletion": false,
+      "github_storage": false,
+      "public_storage": false,
+      "export_note": "UTF-8 with BOM and semicolon delimiter; opens in Microsoft Excel and spreadsheet software"
+    }
+  },
+  "release": {
+    "branch_protection_expected": true,
+    "pull_request_required": true,
+    "tests_required": true,
+    "production_deploy_requires_explicit_release_approval": true,
+    "wordpress_first": true,
+    "independent_platforms": true,
+    "wordpress_publication_requires_explicit_release_approval": true
+  }
+}

@@ -1,10 +1,24 @@
 name = "forfaitsmobileboxfr"
+main = "src/worker.js"
 compatibility_date = "2026-12-13"
+workers_dev = true
 
 [build]
-command = 'python build_site.py --output dist --baseurl ""'
+command = 'python build_site.py --output dist --baseurl "" --site-url "https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev"'
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
 
-[previews]
+[[d1_databases]]
+binding = "DB"
+database_name = "forfaitsmobileboxfr-contact"
+database_id = "d9e988ef-cc69-4c4b-a6a2-e2079fbe6f71"
+migrations_dir = "migrations"
+
+[vars]
+LEAD_COLLECTION_ENABLED = "false"
+ADMIN_API_ENABLED = "false"
+LEAD_ENCRYPTION_KEY_VERSION = "1"
+ALLOWED_ORIGINS = "https://forfaitsmobileboxfr.netlify.app,https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev"

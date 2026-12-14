@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: "3.x"
       - name: Build static site
-        run: python build_site.py --output site --baseurl "/${GITHUB_REPOSITORY#*/}"
+        run: python build_site.py --output site --baseurl "/${GITHUB_REPOSITORY#*/}" --site-url "https://rahh11-sys.github.io/forfaitsmobileboxfr"
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:

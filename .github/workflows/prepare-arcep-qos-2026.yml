@@ -1,0 +1,82 @@
+name: Prepare ARCEP 2026 residential QoS import
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_download:
+        description: "Confirm download of the public ARCEP 2026 metropolitan residential QoS CSV"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arcep-qos-import-manual
+  cancel-in-progress: false
+
+jobs:
+  prepare-qos-sql:
+    if: inputs.confirm_download == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run repository tests before downloading
+        run: python -m unittest discover -s tests -v
+
+      - name: Download official ARCEP dataset
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p data artifacts
+          curl --fail --location --retry 3 --retry-delay 5 \
+            --output data/2026_QoS_Metropole_data_habitations.csv \
+            "https://data.arcep.fr/mobile/mesures_qualite_arcep/2026/Metropole/2026_QoS_Metropole_data_habitations.csv"
+          test -s data/2026_QoS_Metropole_data_habitations.csv
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          path = Path("data/2026_QoS_Metropole_data_habitations.csv")
+          with path.open("r", encoding="utf-8-sig", newline="") as f:
+              reader = csv.reader(f, delimiter=";")
+              header = next(reader)
+          required = {"operator", "latitude_start", "longitude_start", "techno_start",
+                      "protocole", "situation", "bitrate_dl", "bitrate_ul",
+                      "descoping", "territory"}
+          missing = required.difference(header)
+          if missing:
+              raise SystemExit("ARCEP CSV schema mismatch; missing: " + ", ".join(sorted(missing)))
+          print(f"Validated {len(header)} columns in the official ARCEP CSV.")
+          PY
+
+      - name: Build anonymized 500 m QoS SQL
+        run: |
+          python tools/import_arcep_qos.py \
+            data/2026_QoS_Metropole_data_habitations.csv \
+            --version 2026 \
+            --output artifacts/arcep-qos-2026-grid.sql
+          test -s artifacts/arcep-qos-2026-grid.sql
+          grep -q "BEGIN TRANSACTION" artifacts/arcep-qos-2026-grid.sql
+          grep -q "COMMIT;" artifacts/arcep-qos-2026-grid.sql
+
+      - name: Upload review-only SQL artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcep-qos-2026-review-only
+          path: artifacts/arcep-qos-2026-grid.sql
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Report safety boundary
+        run: |
+          echo "Prepared a local SQL artifact for human review only."
+          echo "No D1 database, Cloudflare resource, production site, or prospect data was accessed."
