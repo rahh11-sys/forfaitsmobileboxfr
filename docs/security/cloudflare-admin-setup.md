@@ -6,10 +6,11 @@ Ce guide concerne uniquement le Worker Cloudflare de production. Ne jamais place
 
 Générer deux clés indépendantes de 32 octets (base64) dans un terminal local fiable :
 
-```bash
-openssl rand -base64 32
-openssl rand -base64 32
+```cmd
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
+
+Exécuter cette commande deux fois pour obtenir deux valeurs différentes. Node.js est déjà utilisé dans l'environnement de développement du projet.
 
 La première valeur devient le secret `LEAD_ENCRYPTION_KEY_V1`; la seconde devient `LEAD_INDEX_KEY`. Ne pas les réutiliser l'une pour l'autre. Conserver une copie de sauvegarde hors ligne dans un gestionnaire de secrets. La perte de la clé de chiffrement rend les données chiffrées irrécupérables.
 
