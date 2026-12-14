@@ -34,3 +34,22 @@ Le workflow est manuel (`workflow_dispatch`) et exige une confirmation explicite
 ## Source de données
 
 ARCEP, fichier public `2026_QoS_Metropole_data_habitations.csv`, campagne métropolitaine 2026. La documentation de structure et de fréquence de publication est disponible dans la documentation Open Data ARCEP.
+
+
+## Préparer la couverture théorique 4G T2 2026
+
+Un second workflow manuel est disponible : `.github/workflows/prepare-arcep-coverage-2026-t2.yml`.
+
+Il repère dans le répertoire officiel ARCEP les quatre archives métropolitaines attendues (OF, SFR0, FREE, BOUY), les télécharge, extrait les GeoPackages, inspecte les couches et les CRS métriques, puis prépare un SQL distinct par opérateur. Il ne charge aucune donnée dans D1.
+
+### Déclenchement
+
+1. Après fusion autorisée de la PR dans la branche par défaut, ouvrir **Actions**.
+2. Sélectionner **Prepare ARCEP 2026 T2 4G coverage import**.
+3. Cliquer **Run workflow**, cocher la confirmation et lancer.
+4. Télécharger l'artefact **arcep-coverage-2026-t2-review-only** (7 jours).
+5. Examiner `geopackage-inspection.json` puis les quatre fichiers SQL.
+
+Le workflow s'arrête si les quatre archives exactes ne sont pas trouvées, si les champs attendus manquent ou si une couche n'utilise pas une projection métrique. Il n'effectue aucun déploiement et n'utilise aucun secret Cloudflare.
+
+La couverture est théorique, calculée par simulation. Elle ne garantit ni la réception intérieure ni l'éligibilité commerciale à une adresse précise.
