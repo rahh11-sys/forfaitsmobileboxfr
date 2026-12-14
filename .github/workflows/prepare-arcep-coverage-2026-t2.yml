@@ -1,0 +1,170 @@
+name: Prepare ARCEP 2026 T2 4G coverage import
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_download:
+        description: "Confirm download and local processing of the four official ARCEP metropolitan 4G/data archives"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arcep-coverage-2026-t2
+  cancel-in-progress: false
+
+jobs:
+  prepare-coverage-sql:
+    if: inputs.confirm_download == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout source branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run repository tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Install archive and GIS tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full
+          python -m pip install -r tools/requirements-geo.txt
+
+      - name: Discover and download official ARCEP archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p data/arcep-coverage artifacts/coverage
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urljoin, urlparse
+          from urllib.request import Request, urlopen
+          import re
+
+          base = "https://data.arcep.fr/mobile/couvertures_theoriques/2026_T2/Metropole/00_Metropole/"
+          class Links(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.hrefs = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "a":
+                      href = dict(attrs).get("href")
+                      if href:
+                          self.hrefs.append(href)
+
+          request = Request(base, headers={"User-Agent": "ForfaitMobileBox-data-preparation/1.0"})
+          with urlopen(request, timeout=60) as response:
+              html = response.read().decode("utf-8", "replace")
+          parser = Links()
+          parser.feed(html)
+
+          expected = {"OF", "SFR0", "FREE", "BOUY"}
+          found = {}
+          for href in parser.hrefs:
+              name = Path(urlparse(href).path).name
+              match = re.fullmatch(r"2026_T2_couv_Metropole_(OF|SFR0|FREE|BOUY)_4G_data\.gpkg\.7z", name)
+              if match:
+                  found[match.group(1)] = urljoin(base, href)
+
+          missing = expected - set(found)
+          if missing:
+              raise SystemExit("Archives ARCEP attendues introuvables dans le répertoire officiel : " + ", ".join(sorted(missing)))
+          if set(found) != expected:
+              raise SystemExit("La sélection des archives ARCEP ne correspond pas aux quatre opérateurs attendus.")
+
+          for code, url in sorted(found.items()):
+              destination = Path("data/arcep-coverage") / f"2026_T2_couv_Metropole_{code}_4G_data.gpkg.7z"
+              request = Request(url, headers={"User-Agent": "ForfaitMobileBox-data-preparation/1.0"})
+              with urlopen(request, timeout=180) as response, destination.open("wb") as output:
+                  while True:
+                      chunk = response.read(1024 * 1024)
+                      if not chunk:
+                          break
+                      output.write(chunk)
+              if destination.stat().st_size < 1024:
+                  raise SystemExit(f"Archive trop petite ou invalide : {destination}")
+              print(f"{code}: {destination.stat().st_size:,} octets")
+          PY
+
+      - name: Extract and inspect GeoPackages
+        shell: bash
+        run: |
+          set -euo pipefail
+          for archive in data/arcep-coverage/*.gpkg.7z; do
+            7z x -y "-o$(pwd)/data/arcep-coverage/extracted" "$archive"
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import fiona
+          import geopandas as gpd
+
+          root = Path("data/arcep-coverage/extracted")
+          files = sorted(root.rglob("*.gpkg"))
+          if len(files) != 4:
+              raise SystemExit(f"Quatre GeoPackages étaient attendus ; {len(files)} trouvé(s).")
+          report = []
+          for path in files:
+              layers = fiona.listlayers(path)
+              if not layers:
+                  raise SystemExit(f"Aucune couche dans {path}")
+              for layer in layers:
+                  frame = gpd.read_file(path, layer=layer, rows=5)
+                  crs = frame.crs
+                  columns = list(frame.columns)
+                  required = {"techno", "usage", "niveau"}
+                  if not required.issubset(columns):
+                      raise SystemExit(f"{path.name}/{layer}: champs requis absents {sorted(required-set(columns))}")
+                  if crs is None or not crs.is_projected:
+                      raise SystemExit(f"{path.name}/{layer}: CRS absent ou non projeté")
+                  units = [axis.unit_name.lower() for axis in crs.axis_info if axis.unit_name]
+                  if not units or any("metre" not in unit and "meter" not in unit for unit in units):
+                      raise SystemExit(f"{path.name}/{layer}: projection non métrique")
+                  report.append({
+                      "file": path.name, "layer": layer, "crs": crs.to_string(),
+                      "geometry": str(frame.geometry.geom_type.iloc[0]) if not frame.empty else "empty",
+                      "columns": columns, "sample_rows": len(frame)
+                  })
+          Path("artifacts/coverage/geopackage-inspection.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Build one review-only SQL artifact per operator
+        shell: bash
+        run: |
+          set -euo pipefail
+          for gpkg in data/arcep-coverage/extracted/*.gpkg; do
+            name="$(basename "$gpkg" .gpkg)"
+            python tools/import_arcep_coverage.py "$gpkg" \
+              --version 2026_T2 --cell-size 500 \
+              --output "artifacts/coverage/${name}.sql"
+            test -s "artifacts/coverage/${name}.sql"
+            grep -q "BEGIN TRANSACTION" "artifacts/coverage/${name}.sql"
+            grep -q "COMMIT;" "artifacts/coverage/${name}.sql"
+          done
+          test "$(find artifacts/coverage -maxdepth 1 -name '*.sql' | wc -l)" -eq 4
+          du -h artifacts/coverage/*
+
+      - name: Upload review-only coverage artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcep-coverage-2026-t2-review-only
+          path: artifacts/coverage/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Confirm no production access
+        run: |
+          echo "Only public ARCEP files were downloaded and processed."
+          echo "No Cloudflare API, D1 database, production site, or prospect data was accessed."
