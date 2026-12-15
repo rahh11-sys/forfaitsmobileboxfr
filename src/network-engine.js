@@ -86,11 +86,16 @@ export async function analyzeNetwork(request, env) {
     const datasetQuality = (rows, prefix) => {
       const versions = [...new Set(rows.map(row => row.source_version).filter(Boolean))].sort();
       const freshness = ageFor(rows);
+      const granularities = [...new Set(rows.map(row => row.granularity).filter(Boolean))].sort();
+      const methods = [...new Set(rows.map(row => row.method).filter(Boolean))].sort();
       return {
         status: !rows.length ? "missing" : versions.some(version => !version.startsWith(prefix)) ? "incompatible" :
           versions.length > 1 ? "mixed_versions" : freshness.freshness === "old" ? "old" : "available",
+        datasetType: prefix === "ARCEP-COVERAGE-" ? "theoretical" : "observed_measurements",
         cells: rows.length,
         sourceVersions: versions,
+        granularities,
+        methods,
         ...freshness
       };
     };
@@ -125,6 +130,8 @@ export async function analyzeNetwork(request, env) {
           medianUpload: !mixed ? weightedMedian(items,"median_upload","qos_upload_observations") : null,
           campaignYears: [...new Set(items.map(row => Number(row.qos_campaign_year)).filter(year => year > 0))].sort(),
           sourceVersions: versions,
+          granularities: [...new Set(items.map(row => row.granularity).filter(Boolean))].sort(),
+          methods: [...new Set(items.map(row => row.method).filter(Boolean))].sort(),
           ...ageFor(items)
         };
       });
@@ -135,8 +142,11 @@ export async function analyzeNetwork(request, env) {
           status: coverageQuality.status,
           level: level ? COVERAGE_LABELS[level] : null,
           sourceVersions: coverageVersions,
+          granularities: [...new Set(operatorCoverage.map(row => row.granularity).filter(Boolean))].sort(),
+          methods: [...new Set(operatorCoverage.map(row => row.method).filter(Boolean))].sort(),
           ...ageFor(operatorCoverage)
         },
+        qosStatus: qosQuality.status,
         qos
       };
     }).filter(Boolean);
