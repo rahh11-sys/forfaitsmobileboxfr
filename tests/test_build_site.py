@@ -111,6 +111,18 @@ class BuildSiteTests(unittest.TestCase):
         self.assertIn('invalid_address_or_consent', source)
         self.assertIn('Object.keys(body).some', source)
 
+    def test_network_diagnostic_exposes_data_provenance_and_freshness(self):
+        from pathlib import Path
+
+        source = (Path(__file__).resolve().parents[1] / "src" / "network-engine.js").read_text(encoding="utf-8")
+        self.assertIn("source_version, granularity, method, updated_at", source)
+        self.assertIn("sourceVersions", source)
+        self.assertIn("granularities", source)
+        self.assertIn("methods", source)
+        self.assertIn('freshness,ageDays,latestUpdatedAt', source)
+        self.assertIn('"theoretical"', source)
+        self.assertIn('"observed_measurements"', source)
+
 
 if __name__ == "__main__":
     unittest.main()
