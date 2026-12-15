@@ -37,7 +37,22 @@ function weightedMedian(rows, field, countField) {
 }
 export async function analyzeNetwork(request, env) {
   if (!allowed(request)) return json({error:"request_not_allowed"},403);
-  let body; try { body = await request.json(); } catch { return json({error:"invalid_request"},400); }
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (declaredLength > 8192) return json({error:"payload_too_large"},413);
+  let body;
+  try {
+    const raw = await request.text();
+    if (new TextEncoder().encode(raw).byteLength > 8192) return json({error:"payload_too_large"},413);
+    body = JSON.parse(raw);
+  } catch { return json({error:"invalid_request"},400); }
+  if (!body || typeof body !== "object" || Array.isArray(body) ||
+      Object.keys(body).some(key => !["street","postal_code","city","consent"].includes(key)) ||
+      body.consent !== true ||
+      typeof body.street !== "string" || body.street.trim().length < 2 || body.street.length > 180 ||
+      typeof body.postal_code !== "string" || !/^\\d{5}$/.test(body.postal_code) ||
+      typeof body.city !== "string" || body.city.trim().length < 2 || body.city.length > 100) {
+    return json({error:"invalid_address_or_consent"},400);
+  }
   let point;
   try { point = await resolveAddressCoordinates(body); }
   catch { return json({status:"insufficient_data",message:"La recherche de zone est temporairement indisponible.",operators:[]},502); }
