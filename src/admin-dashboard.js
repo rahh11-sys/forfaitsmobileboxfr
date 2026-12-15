@@ -45,9 +45,15 @@ async function getRequest(db, id, decryptRecord, env) {
 }
 
 export async function handleAdminApi(request, env, deps) {
+  // Defense in depth: the private API remains unavailable unless explicitly enabled.
+  if (env.ADMIN_API_ENABLED !== "true") return json({ error: "not_found" }, 404);
   if (!await deps.adminAuthorized(request, env)) return json({ error: "unauthorized" }, 401);
   if (!env.DB) return json({ error: "database_unavailable" }, 503);
   const url = new URL(request.url);
+  // Mutations must originate from this exact Worker origin (browser CSRF protection).
+  if (request.method === "PATCH" && request.headers.get("Origin") !== url.origin) {
+    return json({ error: "origin_not_allowed" }, 403);
+  }
   const parts = url.pathname.split("/").filter(Boolean);
   try {
     if (parts.length === 3 && parts[2] === "requests" && request.method === "GET") {
@@ -77,8 +83,13 @@ export async function handleAdminApi(request, env, deps) {
     }
     if (parts.length === 5 && parts[2] === "requests" && parts[4] === "status" && request.method === "PATCH") {
       let body;
-      try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
-      if (!body || typeof body.status !== "string" || !STATUSES.has(body.status)) return json({ error: "invalid_status" }, 400);
+      try {
+        const raw = await request.text();
+        if (new TextEncoder().encode(raw).byteLength > 4096) return json({ error: "payload_too_large" }, 413);
+        body = JSON.parse(raw);
+      } catch { return json({ error: "invalid_json" }, 400); }
+      if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some((key) => key !== "status") ||
+          typeof body.status !== "string" || !STATUSES.has(body.status)) return json({ error: "invalid_status" }, 400);
       const id = parts[3];
       const exists = await env.DB.prepare("SELECT id FROM submissions WHERE id = ?").bind(id).first();
       if (!exists) return json({ error: "not_found" }, 404);
