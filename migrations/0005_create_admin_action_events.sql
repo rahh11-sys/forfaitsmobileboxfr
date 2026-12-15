@@ -19,8 +19,3 @@ BEGIN
   SELECT RAISE(ABORT, 'admin_action_events is append-only');
 END;
 
-CREATE TRIGGER IF NOT EXISTS trg_admin_action_events_no_delete
-BEFORE DELETE ON admin_action_events
-BEGIN
-  SELECT RAISE(ABORT, 'admin_action_events is append-only');
-END;
