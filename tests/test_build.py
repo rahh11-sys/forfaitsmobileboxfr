@@ -193,8 +193,6 @@ class StaticBuildTests(unittest.TestCase):
                 build_site.build_site(data, Path(temp) / "dist", "", "")
 
 
-if __name__ == "__main__":
-
     def test_private_admin_dashboard_is_access_controlled_and_audited(self):
         worker = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")
         dashboard = (ROOT / "src" / "admin-dashboard.js").read_text(encoding="utf-8")
@@ -202,6 +200,7 @@ if __name__ == "__main__":
         self.assertIn('import { adminDashboardPage, handleAdminApi }', worker)
         self.assertIn('return handleAdminApi(request, env, { adminAuthorized, decryptRecord });', worker)
         self.assertIn('if (!await adminAuthorized(request, env))', worker)
+        self.assertIn('if (env.ADMIN_API_ENABLED !== "true") return false;', worker)
         self.assertIn('Cf-Access-Jwt-Assertion', worker)
         self.assertIn('request.method === "PATCH"', dashboard)
         self.assertIn('STATUSES.has(body.status)', dashboard)
@@ -211,4 +210,6 @@ if __name__ == "__main__":
         self.assertIn('content-security-policy', dashboard)
         self.assertIn('aria-live', dashboard)
 
+
+if __name__ == "__main__":
     unittest.main()
