@@ -93,19 +93,28 @@ export async function handleAdminApi(request, env, deps) {
       const id = parts[3];
       const exists = await env.DB.prepare("SELECT id FROM submissions WHERE id = ?").bind(id).first();
       if (!exists) return json({ error: "not_found" }, 404);
-      const previous = await env.DB.prepare("SELECT status FROM submission_workflow WHERE submission_id = ?").bind(id).first();
       const now = Math.floor(Date.now() / 1000);
-      await env.DB.batch([
+      const eventId = crypto.randomUUID();
+      // Capture the previous state and append its event in the same D1 batch as the update.
+      // This avoids duplicate history entries and stale "from" values during concurrent edits.
+      const results = await env.DB.batch([
+        env.DB.prepare(`INSERT INTO admin_action_events
+          (id, submission_id, action, from_status, to_status, actor, created_at)
+          SELECT ?, s.id, 'status_changed', COALESCE(w.status, 'new'), ?, 'cloudflare-access-admin', ?
+          FROM submissions s LEFT JOIN submission_workflow w ON w.submission_id = s.id
+          WHERE s.id = ? AND COALESCE(w.status, 'new') <> ?`)
+          .bind(eventId, body.status, now, id, body.status),
         env.DB.prepare(`INSERT INTO submission_workflow (submission_id, status, updated_at, updated_by)
           VALUES (?, ?, ?, ?) ON CONFLICT(submission_id) DO UPDATE SET
-          status = excluded.status, updated_at = excluded.updated_at, updated_by = excluded.updated_by`)
+          status = excluded.status, updated_at = excluded.updated_at, updated_by = excluded.updated_by
+          WHERE submission_workflow.status <> excluded.status`)
           .bind(id, body.status, now, "cloudflare-access-admin"),
-        env.DB.prepare("INSERT INTO admin_action_events (id, submission_id, action, from_status, to_status, actor, created_at) VALUES (?, ?, 'status_changed', ?, ?, ?, ?)")
-          .bind(crypto.randomUUID(), id, previous?.status || "new", body.status, "cloudflare-access-admin", now),
-        env.DB.prepare("INSERT INTO audit_events (event_type, record_count, created_at) VALUES (?, 1, ?)")
-          .bind("request_status_" + body.status, now),
+        env.DB.prepare(`INSERT INTO audit_events (event_type, record_count, created_at)
+          SELECT ?, 1, ? WHERE EXISTS (SELECT 1 FROM admin_action_events WHERE id = ?)`)
+          .bind("request_status_" + body.status, now, eventId),
       ]);
-      return json({ ok: true, status: body.status, label: STATUS_LABELS[body.status] });
+      const changed = Number(results?.[0]?.meta?.changes || 0) > 0;
+      return json({ ok: true, changed, status: body.status, label: STATUS_LABELS[body.status] });
     }
     return json({ error: "not_found" }, 404);
   } catch {
