@@ -224,5 +224,15 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn("x.history.map", dashboard)
 
 
+    def test_admin_notifications_require_explicit_environment_flag(self):
+        worker = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")
+        sender = (ROOT / "src" / "notification-outbox.js").read_text(encoding="utf-8")
+        config = (ROOT / "wrangler.toml").read_text(encoding="utf-8")
+        self.assertIn('ADMIN_NOTIFICATIONS_ENABLED = "false"', config)
+        self.assertIn('if (env.ADMIN_NOTIFICATIONS_ENABLED !== "true")', sender)
+        self.assertIn('reason: "notifications_disabled"', sender)
+        self.assertIn('scheduled(_event, env, ctx)', worker)
+
+
 if __name__ == "__main__":
     unittest.main()
