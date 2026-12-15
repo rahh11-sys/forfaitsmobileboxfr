@@ -66,6 +66,8 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn("Cf-Access-Jwt-Assertion", worker)
         self.assertIn("/api/admin/submissions.csv", worker)
         self.assertIn("/api/admin/prospects.csv", worker)
+        self.assertIn("Prevent spreadsheet formula execution", worker)
+        self.assertIn(r"/^[\u0000-\u0020]*[=+@-]/", worker)
         self.assertIn("INSERT INTO submissions", worker)
         self.assertIn("INSERT INTO prospects", worker)
         self.assertIn("scheduled(_event, env, ctx)", worker)
