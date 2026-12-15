@@ -49,7 +49,7 @@ export async function analyzeNetwork(request, env) {
       Object.keys(body).some(key => !["street","postal_code","city","consent"].includes(key)) ||
       body.consent !== true ||
       typeof body.street !== "string" || body.street.trim().length < 2 || body.street.length > 180 ||
-      typeof body.postal_code !== "string" || !/^\\d{5}$/.test(body.postal_code) ||
+      typeof body.postal_code !== "string" || !/^\d{5}$/.test(body.postal_code) ||
       typeof body.city !== "string" || body.city.trim().length < 2 || body.city.length > 100) {
     return json({error:"invalid_address_or_consent"},400);
   }
