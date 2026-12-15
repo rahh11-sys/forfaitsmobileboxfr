@@ -194,4 +194,21 @@ class StaticBuildTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
+
+    def test_private_admin_dashboard_is_access_controlled_and_audited(self):
+        worker = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")
+        dashboard = (ROOT / "src" / "admin-dashboard.js").read_text(encoding="utf-8")
+        migration = (ROOT / "migrations" / "0005_create_admin_action_events.sql").read_text(encoding="utf-8")
+        self.assertIn('import { adminDashboardPage, handleAdminApi }', worker)
+        self.assertIn('return handleAdminApi(request, env, { adminAuthorized, decryptRecord });', worker)
+        self.assertIn('if (!await adminAuthorized(request, env))', worker)
+        self.assertIn('Cf-Access-Jwt-Assertion', worker)
+        self.assertIn('request.method === "PATCH"', dashboard)
+        self.assertIn('STATUSES.has(body.status)', dashboard)
+        self.assertIn('decryptRecord', dashboard)
+        self.assertIn('admin_action_events', dashboard)
+        self.assertIn('FOREIGN KEY (submission_id) REFERENCES submissions(id)', migration)
+        self.assertIn('content-security-policy', dashboard)
+        self.assertIn('aria-live', dashboard)
+
     unittest.main()
