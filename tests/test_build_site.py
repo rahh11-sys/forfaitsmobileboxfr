@@ -119,7 +119,8 @@ class BuildSiteTests(unittest.TestCase):
         self.assertIn("sourceVersions", source)
         self.assertIn("granularities", source)
         self.assertIn("methods", source)
-        self.assertIn('freshness,ageDays,latestUpdatedAt', source)
+        self.assertIn('freshness: "unknown"', source)
+        self.assertIn('ageDays > 400 ? "old" : "recent"', source)
         self.assertIn('"theoretical"', source)
         self.assertIn('"observed_measurements"', source)
 
