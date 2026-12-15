@@ -215,9 +215,18 @@ function validateMvnoPayload(body) {
 }
 
 async function handleMvnoSubmission(request, env) {
-  if (env.LEAD_COLLECTION_ENABLED !== "true") return json({ error: "collection_disabled" }, 503);
   const origin = allowedOrigin(request, env);
   if (!origin) return json({ error: "origin_not_allowed" }, 403);
+  if (request.method === "OPTIONS") {
+    const requestedMethod = request.headers.get("Access-Control-Request-Method");
+    const requestedHeaders = (request.headers.get("Access-Control-Request-Headers") || "")
+      .split(",").map((value) => value.trim().toLowerCase()).filter(Boolean);
+    if (requestedMethod !== "POST" || requestedHeaders.some((header) => header !== "content-type")) {
+      return json({ error: "preflight_not_allowed" }, 403);
+    }
+    return new Response(null, { status: 204 });
+  }
+  if (env.LEAD_COLLECTION_ENABLED !== "true") return json({ error: "collection_disabled" }, 503);
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   if (!(request.headers.get("Content-Type") || "").toLowerCase().startsWith("application/json")) return json({ error: "unsupported_content_type" }, 415);
   if (!env.DB) return json({ error: "database_unavailable" }, 503);
@@ -391,7 +400,18 @@ async function route(request, env) {
     try { await env.DB.prepare("SELECT 1 AS ok").first(); return json({ ok: true, database: "connected" }); }
     catch { return json({ ok: false, database: "unavailable" }, 503); }
   }
-  if (url.pathname === "/api/mvno/requests") return handleMvnoSubmission(request, env);
+  if (url.pathname === "/api/mvno/requests") {
+    const response = await handleMvnoSubmission(request, env);
+    const origin = allowedOrigin(request, env);
+    if (!origin) return response;
+    const headers = new Headers(response.headers);
+    headers.set("Access-Control-Allow-Origin", origin);
+    headers.set("Access-Control-Allow-Methods", "POST, OPTIONS");
+    headers.set("Access-Control-Allow-Headers", "Content-Type");
+    headers.set("Access-Control-Max-Age", "600");
+    headers.append("Vary", "Origin");
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  }
   if (url.pathname === "/api/leads") {
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     return handleLead(request, env);
