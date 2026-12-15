@@ -39,8 +39,9 @@ async function getRequest(db, id, decryptRecord, env) {
   if (!row) return null;
   const workflow = await db.prepare("SELECT status, updated_at, updated_by FROM submission_workflow WHERE submission_id = ?").bind(id).first();
   const notification = await db.prepare("SELECT status, attempts, sent_at, last_error_code FROM admin_notification_outbox WHERE submission_id = ? ORDER BY created_at DESC LIMIT 1").bind(id).first();
+  const history = await db.prepare("SELECT action, from_status, to_status, actor, created_at FROM admin_action_events WHERE submission_id = ? ORDER BY created_at DESC LIMIT 20").bind(id).all();
   const data = await decryptRecord({ ciphertext: row.encrypted_data, iv: row.iv, key_version: row.key_version }, env);
-  return { ...summary({ ...row, data }, workflow, notification), data, workflow, notification };
+  return { ...summary({ ...row, data }, workflow, notification), data, workflow, notification, history: history.results || [] };
 }
 
 export async function handleAdminApi(request, env, deps) {
@@ -81,12 +82,15 @@ export async function handleAdminApi(request, env, deps) {
       const id = parts[3];
       const exists = await env.DB.prepare("SELECT id FROM submissions WHERE id = ?").bind(id).first();
       if (!exists) return json({ error: "not_found" }, 404);
+      const previous = await env.DB.prepare("SELECT status FROM submission_workflow WHERE submission_id = ?").bind(id).first();
       const now = Math.floor(Date.now() / 1000);
       await env.DB.batch([
         env.DB.prepare(`INSERT INTO submission_workflow (submission_id, status, updated_at, updated_by)
           VALUES (?, ?, ?, ?) ON CONFLICT(submission_id) DO UPDATE SET
           status = excluded.status, updated_at = excluded.updated_at, updated_by = excluded.updated_by`)
           .bind(id, body.status, now, "cloudflare-access-admin"),
+        env.DB.prepare("INSERT INTO admin_action_events (id, submission_id, action, from_status, to_status, actor, created_at) VALUES (?, ?, 'status_changed', ?, ?, ?, ?)")
+          .bind(crypto.randomUUID(), id, previous?.status || "new", body.status, "cloudflare-access-admin", now),
         env.DB.prepare("INSERT INTO audit_events (event_type, record_count, created_at) VALUES (?, 1, ?)")
           .bind("request_status_" + body.status, now),
       ]);
