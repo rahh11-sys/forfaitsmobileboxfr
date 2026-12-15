@@ -192,6 +192,23 @@ class StaticBuildTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build_site.build_site(data, Path(temp) / "dist", "", "")
 
+    def test_mvno_api_cors_preflight_is_restricted_to_allowed_headers(self):
+        worker = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")
+        handler = worker[worker.index("async function handleMvnoSubmission"):worker.index("async function handleLead")]
+        self.assertIn('request.method === "OPTIONS"', handler)
+        self.assertIn('requestedMethod !== "POST"', handler)
+        self.assertIn('header !== "content-type"', handler)
+        self.assertIn('Access-Control-Allow-Origin', worker)
+        self.assertIn('Access-Control-Allow-Methods', worker)
+        self.assertIn('Access-Control-Allow-Headers', worker)
+        self.assertNotIn('Access-Control-Allow-Credentials', worker)
+
+    def test_admin_notification_delivery_is_disabled_without_explicit_flag(self):
+        sender = (ROOT / "src" / "notification-outbox.js").read_text(encoding="utf-8")
+        config = (ROOT / "wrangler.toml").read_text(encoding="utf-8")
+        self.assertIn('ADMIN_NOTIFICATIONS_ENABLED = "false"', config)
+        self.assertIn('if (env.ADMIN_NOTIFICATIONS_ENABLED !== "true")', sender)
+        self.assertIn('reason: "notifications_disabled"', sender)
 
 if __name__ == "__main__":
     unittest.main()
