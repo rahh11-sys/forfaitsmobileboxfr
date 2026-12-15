@@ -483,7 +483,17 @@ a:hover { color: var(--navy); }
   display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.15rem;
 }
 .header-inner nav a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding: .35rem .45rem; border-radius: 7px;
   color: var(--ink); font-size: .92rem; font-weight: 600; text-decoration: none;
+}
+:focus-visible {
+  outline: 3px solid var(--blue); outline-offset: 3px;
+}
+button, input, select, textarea, a { touch-action: manipulation; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 .header-inner nav a:hover, .site-footer nav a:hover { color: var(--blue); }
 .site-main { width: min(1080px, calc(100% - 2.5rem)); margin: 2rem auto 4rem; }
