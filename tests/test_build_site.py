@@ -123,6 +123,32 @@ class BuildSiteTests(unittest.TestCase):
         self.assertIn('"theoretical"', source)
         self.assertIn('"observed_measurements"', source)
 
+    def test_network_diagnostic_keeps_coverage_and_qos_versions_separate(self):
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        engine = (root / "src" / "network-engine.js").read_text(encoding="utf-8")
+        page = (root / "src" / "diagnostic.js").read_text(encoding="utf-8")
+        self.assertIn('startsWith("ARCEP-COVERAGE-")', engine)
+        self.assertIn('startsWith("ARCEP-QoS-")', engine)
+        self.assertIn('status: !rows.length ? "missing"', engine)
+        self.assertIn('"mixed_versions"', engine)
+        self.assertIn('ageDays > 400 ? "old" : "recent"', engine)
+        self.assertIn('comparison:"separate_datasets_no_combined_score"', engine)
+        self.assertIn("Aucun score global combinant ces données", page)
+        self.assertIn("Couverture 4G", page)
+        self.assertIn("Mesures QoS", page)
+
+    def test_network_diagnostic_marks_partial_data_without_claiming_reliable_comparison(self):
+        from pathlib import Path
+
+        source = (Path(__file__).resolve().parents[1] / "src" / "network-engine.js").read_text(encoding="utf-8")
+        self.assertIn('status: hasAnyUsableDataset ? "available" : "partial"', source)
+        self.assertIn('status: coverageQuality.status', source)
+        self.assertIn('status: qosQuality.status', source)
+        self.assertIn('versions.length > 1 ? "mixed_versions"', source)
+        self.assertIn('freshness.freshness === "old" ? "old" : "available"', source)
+
     def test_arcep_importers_replace_only_their_own_dataset_and_stamp_qos(self):
         from pathlib import Path
 
