@@ -21,12 +21,14 @@ OPERATOR_CODES = {
 }
 LEVEL_RANK = {"CL": 1, "BC": 2, "TBC": 3}
 
+
 def sql(value):
     if value is None:
         return "NULL"
     if isinstance(value, (int, float)):
         return str(value)
     return "'" + str(value).replace("'", "''") + "'"
+
 
 def operator_code(row):
     for field in ("operateur_infra", "operateur", "operateur_commercial"):
@@ -39,6 +41,7 @@ def operator_code(row):
                 return OPERATOR_CODES[key]
     return None
 
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("gpkg", type=Path)
@@ -49,6 +52,8 @@ def main():
     args = parser.parse_args()
     if not args.gpkg.is_file() or args.cell_size < 100 or args.cell_size > 2000:
         raise SystemExit("Fichier absent ou taille de cellule invalide (100 à 2000 m).")
+    if not args.version.strip() or len(args.version) > 40:
+        raise SystemExit("Version ARCEP absente ou trop longue.")
     try:
         import geopandas as gpd
         from pyproj import Transformer
@@ -111,9 +116,11 @@ def main():
 
     now = int(time.time())
     statements = [
-        "-- Couverture théorique 4G/data, agrégée sur une grille indicative de 500 m.",
+        "-- Couverture théorique 4G/data, agrégée sur une grille indicative.",
+        "-- Remplace atomiquement le précédent jeu de couverture ARCEP, sans toucher aux QoS.",
         "-- Ne garantit pas la réception à l'intérieur d'un bâtiment.",
-        "BEGIN TRANSACTION;"
+        "BEGIN TRANSACTION;",
+        "DELETE FROM network_grid WHERE source_version LIKE 'ARCEP-COVERAGE-%';"
     ]
     for (operator, technology, lat, lon), level in sorted(cells.items()):
         digest = hashlib.sha256(f"{args.version}|{operator}|{technology}|{lat}|{lon}".encode()).hexdigest()[:32]
@@ -129,6 +136,7 @@ def main():
     statements.append("COMMIT;")
     args.output.write_text("\n".join(statements) + "\n", encoding="utf-8")
     print(f"{len(cells)} cellules de couverture préparées dans {args.output}")
+
 
 if __name__ == "__main__":
     main()
