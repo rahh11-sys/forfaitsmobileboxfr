@@ -6,7 +6,7 @@ const page = `<!doctype html>
 </style></head><body><main class="wrap">
 <p class="muted">Forfait Mobile Box · Assistant de choix</p><h1>Quel accès Internet et quel forfait vous conviennent ?</h1>
 <p>Répondez étape par étape. Les réponses restent dans votre navigateur pendant le test. Aucune demande commerciale n'est créée automatiquement.</p>
-<div class="progress" aria-label="Progression"><div class="bar" id="bar"></div></div>
+<div class="progress" role="progressbar" aria-label="Progression du test" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"><div class="bar" id="bar"></div></div>
 <form id="wizard" novalidate>
 <section class="step active" data-step="0"><h2>1. Que souhaitez-vous comparer ?</h2><div class="choices">
 <label class="choice"><input type="checkbox" name="need" value="mobile"> Forfait mobile</label><label class="choice"><input type="checkbox" name="need" value="fibre"> Box fibre</label><label class="choice"><input type="checkbox" name="need" value="4g5g"> Box 4G / 5G</label>
@@ -29,12 +29,13 @@ const page = `<!doctype html>
 <div class="notice"><strong>Limite importante :</strong> les données de couverture théorique et les mesures de qualité sont affichées uniquement lorsqu'elles ont été importées et sont disponibles pour votre zone. Aucun résultat de couverture ou d'éligibilité ne sera inventé. Vérifiez la disponibilité finale auprès de l'opérateur.</div>
 <p class="small muted">Pour demander une comparaison humaine, remplissez ensuite séparément le formulaire de contact et choisissez vos autorisations.</p>
 </section>
-<div class="actions"><button type="button" class="secondary" id="back" disabled>Précédent</button><button type="button" id="next">Continuer</button><button type="button" id="reset" class="secondary hidden">Recommencer</button></div>
+<p id="step-status" class="small muted" role="status" aria-live="polite"></p><div class="actions"><button type="button" class="secondary" id="back" disabled>Précédent</button><button type="button" id="next">Continuer</button><button type="button" id="reset" class="secondary hidden">Recommencer</button></div>
 </form></main>
 <script>
-(()=>{const form=document.getElementById('wizard'),steps=[...document.querySelectorAll('.step')],bar=document.getElementById('bar'),back=document.getElementById('back'),next=document.getElementById('next'),reset=document.getElementById('reset');let current=0,geoResult=null,networkResult=null;
+(()=>{const form=document.getElementById('wizard'),steps=[...document.querySelectorAll('.step')],bar=document.getElementById('bar'),progress=bar.parentElement,status=document.getElementById('step-status'),back=document.getElementById('back'),next=document.getElementById('next'),reset=document.getElementById('reset');let current=0,geoResult=null,networkResult=null;
+function announce(message){status.textContent=message;}
 function values(){return Object.fromEntries(new FormData(form).entries())}
-function show(){steps.forEach((s,i)=>s.classList.toggle('active',i===current));bar.style.width=((current+1)/steps.length*100)+'%';back.disabled=current===0;next.classList.toggle('hidden',current===steps.length-1);reset.classList.toggle('hidden',current!==steps.length-1);if(current===steps.length-1)render()}
+function show(){steps.forEach((s,i)=>{s.classList.toggle('active',i===current);s.setAttribute('aria-hidden',i===current?'false':'true')});bar.style.width=((current+1)/steps.length*100)+'%';progress.setAttribute('aria-valuenow',String(current+1));back.disabled=current===0;next.classList.toggle('hidden',current===steps.length-1);reset.classList.toggle('hidden',current!==steps.length-1);announce('Étape '+(current+1)+' sur '+steps.length+'.');if(current===steps.length-1)render()}
 function addLine(parent,text){const li=document.createElement('li');li.textContent=text;parent.append(li)}
 function render(){const d=values(),needs=[...form.querySelectorAll('input[name="need"]:checked')].map(x=>x.value),out=document.getElementById('result');let lines=[];
 if(needs.includes('mobile'))lines.push('Forfait mobile : comparez le réseau réellement disponible dans vos lieux de vie, puis l’enveloppe data adaptée à vos usages.');
@@ -58,10 +59,10 @@ catch{geoResult={matched:false};networkResult={status:'insufficient_data',messag
 finally{next.disabled=false;next.textContent='Continuer';}
 return true;
 }
-function valid(){const active=steps[current];for(const el of active.querySelectorAll('input[required],select[required]'))if(!el.checkValidity()){el.reportValidity();return false}if(current===0&&!form.querySelector('input[name="need"]:checked')){alert('Choisissez au moins un service à comparer.');return false}return true}
+function valid(){const active=steps[current];for(const el of active.querySelectorAll('input[required],select[required]'))if(!el.checkValidity()){el.reportValidity();return false}if(current===0&&!form.querySelector('input[name="need"]:checked')){announce('Choisissez au moins un service à comparer avant de continuer.');form.querySelector('input[name="need"]').focus();return false}return true}
 next.addEventListener('click',async()=>{if(!valid())return;if(current===3)await submitAddressStep();if(current<steps.length-1){current++;show()}});
 back.addEventListener('click',()=>{if(current>0){current--;show()}});
-reset.addEventListener('click',()=>{form.reset();geoResult=null;networkResult=null;current=0;show()});show();
+reset.addEventListener('click',()=>{form.reset();geoResult=null;networkResult=null;current=0;announce('Test réinitialisé.');show()});show();
 })();
 </script></body></html>`;
 export function diagnosticPage(){return new Response(page,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff","referrer-policy":"no-referrer","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}});}
