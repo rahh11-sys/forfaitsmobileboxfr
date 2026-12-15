@@ -262,5 +262,16 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn("delivery_lease_expired", sender)
         self.assertIn("exhausted ? \"failed\" : \"retry\"", sender)
 
+    def test_admin_workflow_statuses_match_database_constraint(self):
+        dashboard = (ROOT / "src" / "admin-dashboard.js").read_text(encoding="utf-8")
+        migration = (ROOT / "migrations" / "0004_create_admin_notification_outbox.sql").read_text(encoding="utf-8")
+        expected = ["new", "to_process", "contacted", "waiting", "processed", "do_not_solicit", "archived"]
+        for status in expected:
+            self.assertIn(f'"{status}"', dashboard)
+            self.assertIn(f"'{status}'", migration)
+        self.assertNotIn("'reply_authorized'", migration)
+        self.assertNotIn("'callback_authorized'", migration)
+        self.assertNotIn("'no_callback_authorized'", migration)
+
 if __name__ == "__main__":
     unittest.main()
