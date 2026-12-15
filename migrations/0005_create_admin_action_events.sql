@@ -11,3 +11,16 @@ CREATE TABLE IF NOT EXISTS admin_action_events (
 );
 CREATE INDEX IF NOT EXISTS idx_admin_action_events_submission
   ON admin_action_events(submission_id, created_at);
+
+-- Enforce append-only history at the database layer, not only in application code.
+CREATE TRIGGER IF NOT EXISTS trg_admin_action_events_no_update
+BEFORE UPDATE ON admin_action_events
+BEGIN
+  SELECT RAISE(ABORT, 'admin_action_events is append-only');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_admin_action_events_no_delete
+BEFORE DELETE ON admin_action_events
+BEGIN
+  SELECT RAISE(ABORT, 'admin_action_events is append-only');
+END;
