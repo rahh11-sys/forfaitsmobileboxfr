@@ -135,7 +135,7 @@ class StaticBuildTests(unittest.TestCase):
         schema = (ROOT / "migrations" / "0003_create_network_grid.sql").read_text(encoding="utf-8")
         self.assertIn("qos_download_observations", schema)
         self.assertIn("qos_upload_observations", schema)
-        self.assertIn("op.technology", diagnostic)
+        self.assertIn("q.technology", diagnostic)
         self.assertNotIn("provider:", connectivity)
         self.assertNotIn("sourceUrl", connectivity)
 
