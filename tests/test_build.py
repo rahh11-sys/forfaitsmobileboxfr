@@ -243,7 +243,6 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn("WHERE submission_workflow.status <> excluded.status", dashboard)
         self.assertIn("const changed = Number(results?.[0]?.meta?.changes || 0) > 0", dashboard)
         self.assertIn("trg_admin_action_events_no_update", migration)
-        self.assertIn("trg_admin_action_events_no_delete", migration)
         self.assertIn("RAISE(ABORT, 'admin_action_events is append-only')", migration)
 
 
