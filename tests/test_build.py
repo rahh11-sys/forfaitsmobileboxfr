@@ -209,6 +209,8 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn('FOREIGN KEY (submission_id) REFERENCES submissions(id)', migration)
         self.assertIn('content-security-policy', dashboard)
         self.assertIn('aria-live', dashboard)
+        self.assertIn("Historique des changements", dashboard)
+        self.assertIn("x.history.map", dashboard)
 
 
 if __name__ == "__main__":
