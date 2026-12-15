@@ -240,6 +240,27 @@ class StaticBuildTests(unittest.TestCase):
         self.assertNotEqual(preview_ids[0], production_ids[0])
         self.assertIn('database_name = "forfaitsmobileboxfr-contact-preview"', config)
 
+    def test_mvno_endpoint_supports_restricted_cors_preflight(self):
+        worker = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")
+        handler = worker[worker.index("async function handleMvnoSubmission"):worker.index("async function handleLead")]
+        self.assertIn('request.method === "OPTIONS"', handler)
+        self.assertIn('requestedMethod !== "POST"', handler)
+        self.assertIn('header !== "content-type"', handler)
+        self.assertIn('return new Response(null, { status: 204 })', handler)
+        self.assertIn('Access-Control-Allow-Origin', worker)
+        self.assertIn('Access-Control-Allow-Methods', worker)
+        self.assertIn('Access-Control-Allow-Headers', worker)
+        self.assertIn('headers.append("Vary", "Origin")', worker)
+        self.assertNotIn('Access-Control-Allow-Credentials', worker)
+
+    def test_notification_outbox_has_retry_and_idempotency_controls(self):
+        sender = (ROOT / "src" / "notification-outbox.js").read_text(encoding="utf-8")
+        self.assertIn("const MAX_ATTEMPTS = 5", sender)
+        self.assertIn("const RETRY_DELAYS_SECONDS = [60, 300, 900, 3600]", sender)
+        self.assertIn('idempotency-key', sender)
+        self.assertIn("admin-notification-${claimedSubmissionKey}", sender)
+        self.assertIn("delivery_lease_expired", sender)
+        self.assertIn("exhausted ? \"failed\" : \"retry\"", sender)
 
 if __name__ == "__main__":
     unittest.main()
