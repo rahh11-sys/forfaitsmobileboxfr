@@ -101,6 +101,16 @@ class BuildSiteTests(unittest.TestCase):
         self.assertIn("@media (max-width: 760px)", STYLESHEET)
         self.assertIn("@media (prefers-reduced-motion: reduce)", STYLESHEET)
 
+    def test_network_diagnostic_rejects_unbounded_or_unconsented_input(self):
+        from pathlib import Path
+
+        source = (Path(__file__).resolve().parents[1] / "src" / "network-engine.js").read_text(encoding="utf-8")
+        self.assertIn('declaredLength > 8192', source)
+        self.assertIn('byteLength > 8192', source)
+        self.assertIn('body.consent !== true', source)
+        self.assertIn('invalid_address_or_consent', source)
+        self.assertIn('Object.keys(body).some', source)
+
 
 if __name__ == "__main__":
     unittest.main()
