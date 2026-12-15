@@ -62,6 +62,7 @@ export async function analyzeNetwork(request, env) {
     const rows = await env.DB.prepare(
       "SELECT operator_code, technology, coverage_level, latitude, longitude, qos_observations, median_download, median_upload, qos_campaign_year, qos_download_observations, qos_upload_observations, source_version, granularity, method, updated_at FROM network_grid WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? LIMIT 1500"
     ).bind(point.latitude-0.02,point.latitude+0.02,point.longitude-0.03,point.longitude+0.03).all();
+    const queryLimitReached = (rows.results || []).length >= 1500;
     const nearby = (rows.results || []).filter(row => distanceMeters(point,row) <= 1000);
     if (!nearby.length) return json({status:"insufficient_data",addressMatched:true,message:"Les données disponibles ne permettent pas encore une comparaison fiable dans cette zone.",operators:[]});
     const validTech = new Set(["2G","3G","4G","5G"]);
@@ -88,6 +89,7 @@ export async function analyzeNetwork(request, env) {
       return {
         status: !rows.length ? "missing" : versions.some(version => !version.startsWith(prefix)) ? "incompatible" :
           versions.length > 1 ? "mixed_versions" : freshness.freshness === "old" ? "old" : "available",
+        cells: rows.length,
         sourceVersions: versions,
         ...freshness
       };
@@ -141,7 +143,7 @@ export async function analyzeNetwork(request, env) {
     if (!operators.length) return json({status:"insufficient_data",addressMatched:true,message:"Les données disponibles ne permettent pas encore une comparaison fiable dans cette zone.",operators:[]});
     const coverageQuality = datasetQuality(coverageRows, "ARCEP-COVERAGE-");
     const qosQuality = datasetQuality(qosRows, "ARCEP-QoS-");
-    const hasAnyUsableDataset = coverageQuality.status === "available" || qosQuality.status === "available";
+    const hasAnyUsableDataset = !queryLimitReached && (coverageQuality.status === "available" || qosQuality.status === "available");
     return json({
       status: hasAnyUsableDataset ? "available" : "partial",
       message: hasAnyUsableDataset
@@ -151,8 +153,11 @@ export async function analyzeNetwork(request, env) {
       dataQuality:{
         coverage: coverageQuality,
         qos: qosQuality,
-        comparison:"separate_datasets_no_combined_score",
-        warning:"La couverture théorique 4G et les mesures QoS observées sont deux jeux de données distincts."
+        comparison:queryLimitReached ? "incomplete_query_no_reliable_comparison" : "separate_datasets_no_combined_score",
+        queryLimitReached,
+        warning:queryLimitReached
+          ? "Le plafond de lignes interrogées a été atteint : les données affichées peuvent être incomplètes et ne permettent pas une comparaison fiable."
+          : "La couverture théorique 4G et les mesures QoS observées sont deux jeux de données distincts."
       },
       operators
     });
