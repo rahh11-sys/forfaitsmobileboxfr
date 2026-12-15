@@ -120,7 +120,9 @@ async function adminAuthorized(request, env) {
 }
 function csvCell(value) {
   const text = String(value ?? "").replace(/\r?\n/g, " ");
-  return '"' + text.replace(/"/g, '""') + '"';
+  // Prevent spreadsheet formula execution when an exported value is user-controlled.
+  const safe = /^[\u0000-\u0020]*[=+@-]/.test(text) ? "'" + text : text;
+  return '"' + safe.replace(/"/g, '""') + '"';
 }
 function makeCsv(rows) {
   const columns = ["id", "created_at", "name", "email", "phone", "request_type", "street", "address_extra", "postal_code", "city", "pto", "operator", "message", "email_reply", "phone_call", "other_contact", "marketing_opt_in", "partner_transfer"];
