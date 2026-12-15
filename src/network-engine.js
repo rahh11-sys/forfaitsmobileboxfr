@@ -60,7 +60,7 @@ export async function analyzeNetwork(request, env) {
   if (!env.DB) return json({status:"insufficient_data",addressMatched:true,message:"Les données de comparaison ne sont pas encore disponibles.",operators:[]});
   try {
     const rows = await env.DB.prepare(
-      "SELECT operator_code, technology, coverage_level, latitude, longitude, qos_observations, median_download, median_upload, qos_campaign_year, qos_download_observations, qos_upload_observations FROM network_grid WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? LIMIT 1500"
+      "SELECT operator_code, technology, coverage_level, latitude, longitude, qos_observations, median_download, median_upload, qos_campaign_year, qos_download_observations, qos_upload_observations, source_version, granularity, method, updated_at FROM network_grid WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ? LIMIT 1500"
     ).bind(point.latitude-0.02,point.latitude+0.02,point.longitude-0.03,point.longitude+0.03).all();
     const nearby = (rows.results || []).filter(row => distanceMeters(point,row) <= 1000);
     if (!nearby.length) return json({status:"insufficient_data",addressMatched:true,message:"Les données disponibles ne permettent pas encore une comparaison fiable dans cette zone.",operators:[]});
@@ -90,11 +90,26 @@ export async function analyzeNetwork(request, env) {
         uploadSamples: uploadCount,
         medianDownload: weightedMedian(qos,"median_download","qos_download_observations"),
         medianUpload: weightedMedian(qos,"median_upload","qos_upload_observations"),
-        lastCampaign: qos.length ? Math.max(...qos.map(x=>Number(x.qos_campaign_year||0))) || null : null
+        lastCampaign: qos.length ? Math.max(...qos.map(x=>Number(x.qos_campaign_year||0))) || null : null,
+        sourceVersions: [...new Set(items.map(x=>x.source_version).filter(Boolean))].sort(),
+        granularities: [...new Set(items.map(x=>x.granularity).filter(Boolean))].sort(),
+        methods: [...new Set(items.map(x=>x.method).filter(Boolean))].sort(),
+        dataUpdatedAt: items.reduce((latest,x)=>Math.max(latest,Number(x.updated_at)||0),0) || null
       };
     }).filter(item => item.qosSamples || item.coverage4g).sort((a,b)=>b.qosSamples-a.qosSamples);
     if (!operators.length) return json({status:"insufficient_data",addressMatched:true,message:"Les données disponibles ne permettent pas encore une comparaison fiable dans cette zone.",operators:[]});
-    return json({status:"available",message:"Comparaison indicative des données disponibles autour de la zone recherchée.",radiusMeters:1000,operators});
+    const sourceVersions = [...new Set(nearby.map(x=>x.source_version).filter(Boolean))].sort();
+    const updatedAtValues = nearby.map(x=>Number(x.updated_at)).filter(x=>Number.isFinite(x) && x>0);
+    const latestUpdatedAt = updatedAtValues.length ? Math.max(...updatedAtValues) : null;
+    const ageDays = latestUpdatedAt === null ? null : Math.max(0,Math.floor((Date.now()/1000-latestUpdatedAt)/86400));
+    const freshness = ageDays === null ? "unknown" : ageDays > 400 ? "old" : "recent";
+    return json({
+      status:"available",
+      message:"Comparaison indicative des données disponibles autour de la zone recherchée.",
+      radiusMeters:1000,
+      dataQuality:{freshness,ageDays,latestUpdatedAt,sourceVersions,coverage:"theoretical",qos:"observed_measurements"},
+      operators
+    });
   } catch {
     return json({status:"insufficient_data",message:"La comparaison est temporairement indisponible.",operators:[]});
   }
