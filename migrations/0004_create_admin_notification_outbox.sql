@@ -45,7 +45,7 @@ CREATE INDEX IF NOT EXISTS idx_consent_events_submission
 CREATE TABLE IF NOT EXISTS submission_workflow (
   submission_id TEXT PRIMARY KEY,
   status TEXT NOT NULL DEFAULT 'new'
-    CHECK (status IN ('new', 'to_process', 'reply_authorized', 'callback_authorized', 'contacted', 'waiting', 'processed', 'no_callback_authorized', 'do_not_solicit', 'archived')),
+    CHECK (status IN ('new', 'to_process', 'contacted', 'waiting', 'processed', 'do_not_solicit', 'archived')),
   updated_at INTEGER NOT NULL,
   updated_by TEXT NOT NULL DEFAULT 'system',
   FOREIGN KEY (submission_id) REFERENCES submissions(id) ON DELETE CASCADE
