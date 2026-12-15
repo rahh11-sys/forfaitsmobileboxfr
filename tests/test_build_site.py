@@ -148,6 +148,9 @@ class BuildSiteTests(unittest.TestCase):
         self.assertIn('status: qosQuality.status', source)
         self.assertIn('versions.length > 1 ? "mixed_versions"', source)
         self.assertIn('freshness.freshness === "old" ? "old" : "available"', source)
+        self.assertIn("queryLimitReached", source)
+        self.assertIn("incomplete_query_no_reliable_comparison", source)
+        self.assertIn("cells: rows.length", source)
 
     def test_arcep_importers_replace_only_their_own_dataset_and_stamp_qos(self):
         from pathlib import Path
