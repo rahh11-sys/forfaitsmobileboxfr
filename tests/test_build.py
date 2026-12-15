@@ -239,6 +239,12 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn('aria-live', dashboard)
         self.assertIn("Historique des changements", dashboard)
         self.assertIn("x.history.map", dashboard)
+        self.assertIn("COALESCE(w.status, 'new') <> ?", dashboard)
+        self.assertIn("WHERE submission_workflow.status <> excluded.status", dashboard)
+        self.assertIn("const changed = Number(results?.[0]?.meta?.changes || 0) > 0", dashboard)
+        self.assertIn("trg_admin_action_events_no_update", migration)
+        self.assertIn("trg_admin_action_events_no_delete", migration)
+        self.assertIn("RAISE(ABORT, 'admin_action_events is append-only')", migration)
 
 
     def test_admin_notifications_require_explicit_environment_flag(self):
