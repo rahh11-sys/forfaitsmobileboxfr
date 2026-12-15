@@ -123,6 +123,23 @@ class BuildSiteTests(unittest.TestCase):
         self.assertIn('"theoretical"', source)
         self.assertIn('"observed_measurements"', source)
 
+    def test_arcep_importers_replace_only_their_own_dataset_and_stamp_qos(self):
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        coverage = (root / "tools" / "import_arcep_coverage.py").read_text(encoding="utf-8")
+        qos = (root / "tools" / "import_arcep_qos.py").read_text(encoding="utf-8")
+        self.assertIn("DELETE FROM network_grid WHERE source_version LIKE 'ARCEP-COVERAGE-%'", coverage)
+        self.assertIn("DELETE FROM network_grid WHERE source_version LIKE 'ARCEP-QoS-%'", qos)
+        self.assertNotIn("DELETE FROM network_grid;", coverage)
+        self.assertNotIn("DELETE FROM network_grid;", qos)
+        self.assertIn("now = int(time.time())", qos)
+        self.assertIn('"ARCEP-QoS-{campaign_year}"', qos)
+        self.assertIn("BEGIN TRANSACTION;", coverage)
+        self.assertIn("BEGIN TRANSACTION;", qos)
+        self.assertIn("COMMIT;", coverage)
+        self.assertIn("COMMIT;", qos)
+
 
 if __name__ == "__main__":
     unittest.main()
