@@ -18,8 +18,11 @@ jobs:
           node-version: "22"
       - name: Validate Python generator
         run: python -m unittest discover -s tests -v
-      - name: Check Worker syntax
-        run: node --check src/worker.js
+      - name: Check Worker and diagnostic module syntax
+        run: |
+          node --check src/worker.js
+          node --check src/network-engine.js
+          node --check src/connectivity.js
       - name: Build static site
         run: python build_site.py --output dist --baseurl "" --site-url "https://forfaitsmobileboxfr.netlify.app"
       - name: Check generated SEO files
