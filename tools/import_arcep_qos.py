@@ -10,6 +10,7 @@ import csv
 import hashlib
 import math
 import statistics
+import time
 from collections import defaultdict
 from pathlib import Path
 
@@ -19,12 +20,14 @@ OPERATORS = {
     "bouygues": "BOUY", "bouygues telecom": "BOUY",
 }
 
+
 def number(value):
     try:
         result = float(str(value).strip().replace(",", "."))
         return result if math.isfinite(result) else None
     except (TypeError, ValueError):
         return None
+
 
 def sql(value):
     if value is None:
@@ -33,6 +36,7 @@ def sql(value):
         return str(value)
     return "'" + str(value).replace("'", "''") + "'"
 
+
 def cell_for(lat, lon, size=500):
     y = lat * 110540
     x = lon * 111320 * math.cos(math.radians(lat))
@@ -40,18 +44,25 @@ def cell_for(lat, lon, size=500):
     cx, cy = (gx + 0.5) * size, (gy + 0.5) * size
     return cy / 110540, cx / (111320 * math.cos(math.radians(lat)))
 
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("csv_file", type=Path)
     parser.add_argument("--output", type=Path, default=Path("arcep-qos-grid.sql"))
     parser.add_argument("--version", required=True, help="Campaign year, e.g. 2025")
     args = parser.parse_args()
+    try:
+        campaign_year = int(args.version)
+        if campaign_year < 2000 or campaign_year > 2100:
+            raise ValueError
+    except ValueError:
+        raise SystemExit("Année de campagne invalide (2000 à 2100).")
     groups = defaultdict(lambda: {"dl": [], "ul": []})
     with args.csv_file.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle, delimiter=";")
         required = {"operator", "latitude_start", "longitude_start", "techno_start"}
         if not reader.fieldnames or not required.issubset(set(reader.fieldnames)):
-            raise SystemExit("CSV incompatible: colonnes de localisation/opérateur absentes.")
+            raise SystemExit("CSV incompatible : colonnes de localisation/opérateur absentes.")
         for row in reader:
             if str(row.get("descoping", "0")).strip() == "1":
                 continue
@@ -65,12 +76,9 @@ def main():
             tech = str(row.get("techno_start", "")).strip().upper()
             if tech not in ("2G", "3G", "4G", "5G"):
                 continue
-            # Keep only the standardized large-file throughput protocols.
-            # This prevents mixing web/video/5-Mo tests with 250-Mo throughput.
             protocol = str(row.get("protocole", "")).strip().upper()
             if protocol not in ("DOWNLOAD", "UPLOAD"):
                 continue
-            # The first residential comparison is explicitly indoor-only.
             situation = str(row.get("situation", "")).strip().upper()
             if situation != "INDOOR":
                 continue
@@ -82,11 +90,15 @@ def main():
                 groups[key]["dl"].append(dl)
             if ul is not None and ul >= 0:
                 groups[key]["ul"].append(ul)
+    now = int(time.time())
     statements = [
         "-- Aggregated QoS observations only; no direct identifiers or raw coordinates.",
-        "BEGIN TRANSACTION;"
+        "-- Replaces the previous QoS dataset atomically and preserves coverage rows.",
+        "BEGIN TRANSACTION;",
+        "DELETE FROM network_grid WHERE source_version LIKE 'ARCEP-QoS-%';"
     ]
-    for (operator, tech, lat, lon), values in groups.items():
+    emitted = 0
+    for (operator, tech, lat, lon), values in sorted(groups.items()):
         count = max(len(values["dl"]), len(values["ul"]))
         if count == 0:
             continue
@@ -98,13 +110,15 @@ def main():
             "(id,operator_code,technology,latitude,longitude,coverage_level,qos_observations,"
             "median_download,median_upload,qos_campaign_year,source_version,granularity,method,updated_at,"
             "qos_download_observations,qos_upload_observations) VALUES ("
-            + ",".join(map(sql, [digest,operator,tech,lat,lon,None,count,dl,ul,int(args.version),
-                f"ARCEP-QoS-{args.version}","grid_500m","measured_points_aggregated",0,
+            + ",".join(map(sql, [digest,operator,tech,lat,lon,None,count,dl,ul,campaign_year,
+                f"ARCEP-QoS-{campaign_year}","grid_500m","measured_points_aggregated",now,
                 len(values["dl"]),len(values["ul"])])) + ");"
         )
+        emitted += 1
     statements.append("COMMIT;")
     args.output.write_text("\n".join(statements) + "\n", encoding="utf-8")
-    print(f"{len(groups)} cellules agrégées préparées dans {args.output}")
+    print(f"{emitted} cellules QoS agrégées préparées dans {args.output}")
+
 
 if __name__ == "__main__":
     main()
