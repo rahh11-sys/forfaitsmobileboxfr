@@ -232,6 +232,13 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn('if (env.ADMIN_NOTIFICATIONS_ENABLED !== "true")', sender)
         self.assertIn('reason: "notifications_disabled"', sender)
         self.assertIn('scheduled(_event, env, ctx)', worker)
+        import re
+        preview_ids = re.findall(r'\[\[previews\.d1_databases\]\][\s\S]*?database_id = "([^"]+)"', config)
+        production_ids = re.findall(r'\[\[d1_databases\]\][\s\S]*?database_id = "([^"]+)"', config)
+        self.assertEqual(len(preview_ids), 1)
+        self.assertEqual(len(production_ids), 1)
+        self.assertNotEqual(preview_ids[0], production_ids[0])
+        self.assertIn('database_name = "forfaitsmobileboxfr-contact-preview"', config)
 
 
 if __name__ == "__main__":
