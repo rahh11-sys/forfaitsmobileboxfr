@@ -48,7 +48,7 @@ def main():
     args = parser.parse_args()
     if args.max_rows < 1 or args.max_bytes < 1024:
         raise SystemExit("Limites de découpage invalides.")
-    args.output_dir.mkdir(parents=True, exist_ok=True)
+    args.output_dir.mkdir(parents=True, exist_ok=True)\n    if any(args.output_dir.iterdir()):\n        raise SystemExit(f"Le dossier de sortie doit être vide pour éviter de mélanger d’anciens chunks : {args.output_dir}")
 
     manifest = {
         "format": "forfait-mobile-box-arcep-sql-chunks-v1",
