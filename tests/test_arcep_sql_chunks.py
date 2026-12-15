@@ -53,7 +53,7 @@ class ArcepSqlChunkTests(unittest.TestCase):
                 self.assertLessEqual(item["bytes"], 4096)
                 self.assertEqual(data.count(b"INSERT OR REPLACE"), item["rows"])
 
-    def test_rejects_unexpected_sql_statement(self):
+    def test_refuses_nonempty_output_directory_to_prevent_stale_chunks(self):\n        with tempfile.TemporaryDirectory() as tmp:\n            root = Path(tmp)\n            source = root / "source"\n            output = root / "chunks"\n            source.mkdir()\n            output.mkdir()\n            marker = output / "old-chunk.sql"\n            marker.write_text("keep", encoding="utf-8")\n            for operator, filename in FILES.items():\n                (source / filename).write_text(insert(operator, 1) + "\\n", encoding="utf-8")\n            result = subprocess.run(\n                [sys.executable, str(SCRIPT), "--input-dir", str(source),\n                 "--output-dir", str(output)],\n                capture_output=True, text=True,\n            )\n            self.assertNotEqual(result.returncode, 0)\n            self.assertEqual(marker.read_text(encoding="utf-8"), "keep")\n            self.assertIn("dossier de sortie doit être vide", result.stderr)\n\n    def test_rejects_unexpected_sql_statement(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / "source"
