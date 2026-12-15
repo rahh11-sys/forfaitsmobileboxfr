@@ -134,7 +134,7 @@ class BuildSiteTests(unittest.TestCase):
         self.assertIn('status: !rows.length ? "missing"', engine)
         self.assertIn('"mixed_versions"', engine)
         self.assertIn('ageDays > 400 ? "old" : "recent"', engine)
-        self.assertIn('comparison:"separate_datasets_no_combined_score"', engine)
+        self.assertIn('comparison:queryLimitReached ? "incomplete_query_no_reliable_comparison" : "separate_datasets_no_combined_score"', engine)
         self.assertIn("Aucun score global combinant ces données", page)
         self.assertIn("Couverture 4G", page)
         self.assertIn("Mesures QoS", page)
