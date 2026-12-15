@@ -50,7 +50,7 @@ class ArcepD1PreflightTests(unittest.TestCase):
             self.assertGreater(db_path.stat().st_size, 0)
             self.assertIn('"total_rows": 4', result.stdout)
 
-    def test_missing_operator_file_is_rejected(self):
+    def test_existing_sqlite_output_is_never_deleted(self):\n        with tempfile.TemporaryDirectory() as tmp:\n            root = Path(tmp)\n            sql_dir = root / "sql"\n            sql_dir.mkdir()\n            db_path = root / "keep.sqlite"\n            db_path.write_bytes(b"do-not-delete")\n            result = subprocess.run(\n                [sys.executable, str(SCRIPT), "--sql-dir", str(sql_dir),\n                 "--output", str(root / "report.json"), "--database", str(db_path)],\n                capture_output=True, text=True,\n            )\n            self.assertNotEqual(result.returncode, 0)\n            self.assertEqual(db_path.read_bytes(), b"do-not-delete")\n            self.assertIn("refus de la supprimer", result.stderr)\n\n    def test_missing_operator_file_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             sql_dir = root / "sql"
