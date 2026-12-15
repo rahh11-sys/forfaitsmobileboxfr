@@ -2,6 +2,7 @@ import { diagnosticPage } from "./diagnostic.js";
 import { geocodeAddress } from "./connectivity.js";
 import { analyzeNetwork } from "./network-engine.js";
 import { deliverAdminNotifications } from "./notification-outbox.js";
+import { adminDashboardPage, handleAdminApi } from "./admin-dashboard.js";
 const MAX_BODY_BYTES = 12_000;
 const MAX_FIELD_LENGTHS = {
   name: 120, email: 254, phone: 30, request_type: 80, street: 180,
@@ -375,7 +376,11 @@ async function adminPage(request, env) {
 }
 async function route(request, env) {
   const url = new URL(request.url);
-  if (url.pathname === "/admin" && request.method === "GET") return adminPage(request, env);
+  if (url.pathname === "/admin" && request.method === "GET") {
+    if (!await adminAuthorized(request, env)) return json({ error: "unauthorized" }, 401);
+    return adminDashboardPage();
+  }
+  if (url.pathname.startsWith("/api/admin/requests")) return handleAdminApi(request, env, { adminAuthorized, decryptRecord });
   if ((url.pathname === "/diagnostic" || url.pathname === "/diagnostic/") && request.method === "GET") return diagnosticPage();
   if (url.pathname === "/api/diagnostic/geocode") return geocodeAddress(request);
   if (url.pathname === "/api/diagnostic/network") return analyzeNetwork(request, env);
