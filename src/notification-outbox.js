@@ -10,6 +10,9 @@ function errorCode(status) {
  * included in the provider request. The encrypted submission remains private.
  */
 export async function deliverAdminNotifications(env, limit = 10) {
+  if (env.ADMIN_NOTIFICATIONS_ENABLED !== "true") {
+    return { processed: 0, skipped: true, reason: "notifications_disabled" };
+  }
   if (!env.DB || !env.RESEND_API_KEY || !env.ADMIN_NOTIFICATION_EMAIL || !env.NOTIFICATION_FROM_EMAIL) {
     return { processed: 0, skipped: true };
   }
