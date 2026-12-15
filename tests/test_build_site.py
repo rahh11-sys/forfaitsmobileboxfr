@@ -146,7 +146,7 @@ class BuildSiteTests(unittest.TestCase):
         source = (Path(__file__).resolve().parents[1] / "src" / "network-engine.js").read_text(encoding="utf-8")
         self.assertIn('status: hasAnyUsableDataset ? "available" : "partial"', source)
         self.assertIn('status: coverageQuality.status', source)
-        self.assertIn('status: qosQuality.status', source)
+        self.assertIn('qosStatus: qosQuality.status', source)
         self.assertIn('versions.length > 1 ? "mixed_versions"', source)
         self.assertIn('freshness.freshness === "old" ? "old" : "available"', source)
         self.assertIn("queryLimitReached", source)
