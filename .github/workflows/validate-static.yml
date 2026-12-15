@@ -23,6 +23,7 @@ jobs:
           node --check src/worker.js
           node --check src/network-engine.js
           node --check src/connectivity.js
+          node --check src/diagnostic.js
       - name: Build static site
         run: python build_site.py --output dist --baseurl "" --site-url "https://forfaitsmobileboxfr.netlify.app"
       - name: Check generated SEO files
