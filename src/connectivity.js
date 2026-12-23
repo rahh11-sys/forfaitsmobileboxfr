@@ -2,6 +2,34 @@ const MAX_ADDRESS_LENGTH = 300;
 function cleanAddressPart(value, max = 120) {
   return String(value ?? "").trim().replace(/[\u0000-\u001f\u007f]/g, "").slice(0, max);
 }
+const MAX_JSON_BODY_BYTES = 8_192;
+export async function readJsonLimited(request) {
+  const declaredLength = Number(request.headers.get("Content-Length"));
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_JSON_BODY_BYTES) throw new Error("body_too_large");
+  if (!request.body) throw new Error("empty_body");
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_JSON_BODY_BYTES) {
+        await reader.cancel();
+        throw new Error("body_too_large");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
+  catch { throw new Error("invalid_json"); }
+}
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: {
     "content-type": "application/json; charset=utf-8", "cache-control": "no-store",
@@ -41,7 +69,11 @@ export async function geocodeAddress(request) {
     return json({error:"unsupported_content_type"},415);
   }
   let body;
-  try { body = await request.json(); } catch { return json({error:"invalid_json"},400); }
+  try { body = await readJsonLimited(request); }
+  catch (error) {
+    if (error.message === "body_too_large") return json({error:"request_too_large"},413);
+    return json({error:"invalid_json"},400);
+  }
   if (body?.consent !== true) return json({error:"explicit_geocoding_consent_required"},400);
   const street=cleanAddressPart(body.street,180), postalCode=cleanAddressPart(body.postal_code,5), city=cleanAddressPart(body.city,100);
   if (!street || !/^\d{5}$/.test(postalCode) || !city) return json({error:"address_incomplete"},400);
