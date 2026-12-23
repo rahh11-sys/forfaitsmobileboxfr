@@ -62,6 +62,12 @@ Une absence doit être notée comme un blocage de configuration. Ne pas créer n
 - Vérifier qu'une restauration peut être testée dans une base séparée.
 - Ne pas ouvrir les tables ni exporter des données personnelles pour cet audit.
 
+### Limitation de débit
+
+Le Worker ne dispose pas actuellement d'un mécanisme global de limitation de débit pour les endpoints de diagnostic. La limite de taille des corps JSON ajoutée dans cette branche réduit les abus par requêtes volumineuses, mais ne bloque pas les rafales de petites requêtes.
+
+Avant d'ouvrir publiquement les diagnostics ou la collecte, définir une protection anti-abus adaptée au plan réellement disponible (règle de limitation de débit Cloudflare si disponible, ou mécanisme applicatif partagé). Ne pas présenter une simple mémoire locale d'instance comme une protection globale : elle ne serait ni cohérente entre instances ni durable. Vérifier les éventuels coûts avant toute activation.
+
 ### Cron Triggers
 
 Le Worker de production examiné ne contient actuellement ni gestionnaire `scheduled()` ni déclencheur Cron dans `wrangler.toml`. Ne pas en ajouter pour l'instant : aucun besoin de tâche planifiée n'est validé pour le Worker de production.
