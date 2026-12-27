@@ -433,7 +433,7 @@ def build_site(data: dict, output: Path, baseurl: str, site_origin: str) -> int:
     (output / "assets").mkdir(parents=True, exist_ok=True)
     for asset in ("logo.png", "favicon.png"):
         shutil.copy2(ASSETS_PATH / asset, output / "assets" / asset)
-    (output / "assets" / "site.css").write_text(STYLESHEET, encoding="utf-8")
+    shutil.copy2(ASSETS_PATH / "site.css", output / "assets" / "site.css")
     return len(items)
 
 
