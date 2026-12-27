@@ -196,3 +196,75 @@ html,body{background:var(--fmb-ivory);color:var(--fmb-ink)}
  .fmb-home .fmb-card-art{height:175px}
  .fmb-home .fmb-explore-art{height:185px}
 }
+
+
+/* FMB-FR — finition éditoriale des pages intérieures (contenu inchangé). */
+:root{--fmb-radius:22px}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+.site-header{position:relative;z-index:20}
+.header-inner{max-width:1240px}
+.brand{gap:12px}
+.brand strong,.brand span{letter-spacing:-.02em}
+.header-inner nav a{transition:background .18s ease,color .18s ease,transform .18s ease}
+.header-inner nav a:hover{background:rgba(255,255,255,.1);color:#fff;transform:translateY(-1px)}
+.header-inner nav a:last-child:hover{background:linear-gradient(135deg,#fff0bd,#d8b878);color:#101d35}
+.site-main{min-height:60vh}
+.page-content{padding-bottom:clamp(48px,7vw,88px)}
+.page-content>h1:first-child,.page-content>.wp-block-post-title{width:min(1120px,calc(100% - 40px));margin:clamp(42px,6vw,72px) auto 18px;font-size:clamp(2.25rem,4.3vw,3.7rem);font-weight:850;letter-spacing:-.055em;line-height:1.04}
+.page-content>p:first-of-type{max-width:850px;margin:0 auto 36px;padding:0 24px;color:#657287;font-size:clamp(1.02rem,1.35vw,1.18rem);line-height:1.8}
+.page-content h2{margin-top:2.25em;margin-bottom:.65em;font-size:clamp(1.55rem,2.7vw,2.25rem);font-weight:800}
+.page-content h3{margin-top:1.65em;margin-bottom:.55em;font-size:clamp(1.18rem,2vw,1.48rem);font-weight:780}
+.page-content p,.page-content li{color:#435168;font-size:1rem;line-height:1.78}
+.page-content ul,.page-content ol{padding-left:1.35rem}
+.page-content li{padding-left:.2rem;margin:.35rem 0}
+.page-content blockquote{margin:30px 0;padding:22px 26px;border-left:4px solid var(--fmb-gold);border-radius:0 16px 16px 0;background:linear-gradient(100deg,#f7efdf,#fffdf8);color:#34435a}
+.page-content hr{height:1px;border:0;background:linear-gradient(90deg,transparent,#dfd2b8,transparent);margin:42px 0}
+.page-content .wp-block-group:not(.fmb-home *),.page-content .wp-block-cover{border-radius:20px}
+.page-content .wp-block-columns{margin-block:28px}
+.page-content .wp-block-column{padding:clamp(18px,2.4vw,28px);border:1px solid #e8dfcf;border-radius:20px;background:linear-gradient(150deg,#fffefa,#f8f3e9);box-shadow:0 10px 28px rgba(16,29,53,.045)}
+.page-content .wp-block-column>*:first-child{margin-top:0}
+.page-content .wp-block-column>*:last-child{margin-bottom:0}
+.page-content .wp-block-image{margin-block:24px}
+.page-content .wp-block-image img{border-radius:18px}
+.page-content .wp-block-buttons{margin-block:22px}
+.page-content .wp-block-button__link{transition:transform .18s ease,box-shadow .18s ease}
+.page-content .wp-block-button__link:hover,.lead-form button:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(216,184,120,.28)}
+.page-content .wp-block-table{margin-block:26px;border:1px solid var(--fmb-line);border-radius:16px;box-shadow:0 8px 24px rgba(16,29,53,.05)}
+.page-content .wp-block-table table{border:0;border-radius:16px;overflow:hidden}
+.page-content .wp-block-table th{font-size:.88rem;letter-spacing:.01em}
+.page-content .wp-block-table td{color:#435168;vertical-align:middle}
+.page-content .wp-block-table tr:nth-child(even) td{background:#fbf8f1}
+.article{max-width:940px;margin:clamp(34px,5vw,64px) auto;padding:0 22px}
+.article-heading{padding:clamp(28px,5vw,52px);border-radius:28px;background:radial-gradient(ellipse at 85% 15%,rgba(75,158,212,.2),transparent 38%),linear-gradient(125deg,#08172d,#172f50)}
+.article-heading h1{font-size:clamp(2.1rem,4.5vw,3.5rem);line-height:1.06;letter-spacing:-.05em}
+.article-body{padding:clamp(22px,4vw,46px) 0}
+.article-body h2{margin-top:2em}
+.article-body img{max-width:100%;height:auto;border-radius:18px}
+.article-card{transition:transform .2s ease,box-shadow .2s ease}
+.article-card:hover{transform:translateY(-3px);box-shadow:0 20px 44px rgba(16,29,53,.12)}
+.lead-form-wrap{margin:42px auto}
+.lead-form-wrap h1,.lead-form-wrap h2{color:var(--fmb-navy);letter-spacing:-.035em}
+.lead-form label{color:#33445d;font-weight:650}
+.lead-form input:focus,.lead-form select:focus,.lead-form textarea:focus{outline:3px solid rgba(216,184,120,.28);border-color:#ad8744}
+.site-footer{padding:52px 24px 42px}
+.site-footer nav a{text-decoration:none}
+.site-footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){
+ .header-inner{gap:12px}
+ .header-inner nav{gap:4px 6px}
+ .header-inner nav a{padding:8px 10px}
+ .page-content>h1:first-child,.page-content>.wp-block-post-title{width:calc(100% - 36px);margin-top:38px}
+ .page-content>p:first-of-type{padding-inline:18px;margin-bottom:28px}
+ .page-content .wp-block-column{padding:20px}
+ .page-content .wp-block-table{margin-inline:-2px}
+ .article{padding-inline:16px}
+ .article-heading{border-radius:22px}
+}
+@media(max-width:520px){
+ .header-inner{width:calc(100% - 24px)}
+ .header-inner nav a{font-size:.75rem;padding:7px 8px}
+ .page-content p,.page-content li{font-size:.96rem}
+ .page-content .wp-block-button,.page-content .wp-block-button__link{width:100%}
+ .page-content .wp-block-buttons>.wp-block-button{flex:1 1 100%}
+ .site-footer nav{gap:10px 16px}
+}
