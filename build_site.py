@@ -222,6 +222,7 @@ def layout(title: str, description: str, body: str, baseurl: str, canonical_url:
   <title>{escape(title)} | Forfait Mobile Box</title>
   <link rel="icon" type="image/png" href="{site_url('/assets/favicon.png', baseurl)}">
   <link rel="stylesheet" href="{stylesheet}">
+  <link rel="stylesheet" href="{site_url('/assets/premium-layout.css', baseurl)}">
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
