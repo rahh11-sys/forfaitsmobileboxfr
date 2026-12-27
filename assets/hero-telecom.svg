@@ -3,9 +3,12 @@
  <linearGradient id="gold" x1="90" y1="80" x2="650" y2="390" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF0BD"/><stop offset=".48" stop-color="#E5B95F"/><stop offset="1" stop-color="#A9792E"/></linearGradient>
  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#174B78"/><stop offset="1" stop-color="#07182D"/></linearGradient>
  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#B9E6FF"/><stop offset="1" stop-color="#397CB0"/></linearGradient>
+ <linearGradient id="phone" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F8FCFF"/><stop offset=".3" stop-color="#75BCEB"/><stop offset="1" stop-color="#16446D"/></linearGradient>
  <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="13"/></filter>
 </defs>
-<ellipse cx="390" cy="368" rx="330" ry="34" fill="#4AA8E8" opacity=".16" filter="url(#glow)"/>
+<ellipse cx="390" cy="383" rx="310" ry="34" fill="#4AA8E8" opacity=".18" filter="url(#shadow)"/>
+<ellipse cx="390" cy="378" rx="255" ry="15" fill="#E5B95F" opacity=".15"/>
 <path d="M44 337C140 188 276 163 402 254c112 81 199 75 316-22" stroke="url(#gold)" stroke-width="5" opacity=".95"/>
 <path d="M58 354C160 222 275 210 396 282c115 69 204 60 300-30" stroke="#73CFFF" stroke-width="2" opacity=".7"/>
 <path d="M94 373C208 274 300 266 405 319c89 45 174 35 253-17" stroke="url(#gold)" stroke-width="2" opacity=".65"/>
@@ -19,6 +22,7 @@
  <rect x="0" y="0" width="112" height="214" rx="19" fill="#06152A" stroke="url(#edge)" stroke-width="5"/>
  <rect x="8" y="10" width="96" height="194" rx="12" fill="url(#glass)"/>
  <path d="M43 27h26" stroke="#A6DFFF" stroke-width="4" stroke-linecap="round"/>
+ <circle cx="56" cy="98" r="38" fill="#1E6C9E" opacity=".3"/>
  <path d="M31 104q25-27 50 0M40 116q16-17 32 0M51 128q5-6 10 0" stroke="#D5F0FF" stroke-width="6" stroke-linecap="round"/>
  <circle cx="56" cy="183" r="5" fill="#8EDBFF"/>
 </g>
