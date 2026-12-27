@@ -310,7 +310,7 @@ def contact_form(baseurl: str) -> str:
     <input type="hidden" name="request_type" value="Contact">
 """
     form = full[:start] + fields + full[end:]
-    return form.replace("Demande de comparaison</h2>", "Contactez-nous</h2>")
+    return form.replace("Demande de comparaison</h2>", "Envoyez votre message</h2>")
 
 
 def static_notice(slug: str, baseurl: str) -> str:
