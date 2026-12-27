@@ -571,3 +571,214 @@ a:hover { color: var(--navy); }
     border-radius: 16px;
   }
 }
+
+
+/* FMB-FR — système commun à toutes les pages et tous les articles */
+
+/* Largeur et rythme cohérents hors page d'accueil */
+.page-content,
+.article {
+  width: min(1120px, calc(100% - 40px));
+  margin: 0 auto;
+}
+.page-content > *:not(.alignfull),
+.article > *:not(.article-heading) {
+  max-width: 100%;
+}
+.page-content > h1:first-child {
+  margin: 2.6rem auto 1.6rem;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+}
+.page-content > p,
+.page-content > ul,
+.page-content > ol,
+.page-content > figure,
+.page-content > .wp-block-image,
+.page-content > .wp-block-table,
+.article > p,
+.article > ul,
+.article > ol,
+.article > figure,
+.article > .wp-block-image,
+.article > .wp-block-table {
+  margin-top: 1rem;
+  margin-bottom: 1.35rem;
+}
+.page-content h2,
+.article h2 {
+  margin: 2.4rem 0 1rem;
+}
+.page-content h3,
+.article h3 {
+  margin: 1.7rem 0 .7rem;
+}
+.page-content img,
+.article img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Boutons Gutenberg : même comportement partout, y compris dans les groupes imbriqués */
+.page-content .wp-block-buttons,
+.article .wp-block-buttons {
+  display: flex !important;
+  flex-flow: row wrap !important;
+  align-items: center !important;
+  justify-content: flex-start;
+  gap: 12px !important;
+  width: 100%;
+  min-width: 0;
+  margin: 1.25rem 0 !important;
+  position: relative;
+}
+.page-content .wp-block-buttons > .wp-block-button,
+.article .wp-block-buttons > .wp-block-button {
+  display: flex !important;
+  flex: 0 1 auto !important;
+  align-items: stretch;
+  width: auto !important;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0 !important;
+  float: none !important;
+}
+.page-content .wp-block-buttons .wp-block-button__link,
+.article .wp-block-buttons .wp-block-button__link {
+  display: inline-flex !important;
+  position: static !important;
+  float: none !important;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  max-width: 100%;
+  min-height: 48px;
+  margin: 0 !important;
+  padding: .78rem 1.2rem !important;
+  border-radius: 999px !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.3 !important;
+  text-decoration: none;
+  font-weight: 750 !important;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold)) !important;
+  color: var(--navy) !important;
+  box-shadow: 0 6px 18px rgba(16,29,53,.10);
+}
+.page-content .wp-block-buttons .wp-block-button__link:hover,
+.article .wp-block-buttons .wp-block-button__link:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 9px 22px rgba(16,29,53,.16);
+}
+
+/* Liens d'action écrits comme des liens simples */
+.page-content p > a.wp-element-button,
+.article p > a.wp-element-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 46px;
+  padding: .7rem 1.1rem;
+  border-radius: 999px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Groupes, colonnes, tableaux et contenus intégrés */
+.page-content .wp-block-group,
+.article .wp-block-group {
+  min-width: 0;
+}
+.page-content .wp-block-columns,
+.article .wp-block-columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: clamp(14px, 2vw, 22px);
+  margin-block: 1.5rem;
+}
+.page-content .wp-block-column,
+.article .wp-block-column {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.page-content .wp-block-table,
+.article .wp-block-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.page-content table,
+.article table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.page-content th,
+.page-content td,
+.article th,
+.article td {
+  padding: .7rem .8rem;
+  border: 1px solid var(--line);
+  vertical-align: top;
+}
+.page-content .wp-block-embed,
+.article .wp-block-embed,
+.page-content .wp-block-html,
+.article .wp-block-html {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Les pages internes et les articles adoptent les mêmes surfaces et la même palette */
+.page-content > .wp-block-group:not(.alignfull),
+.article > .wp-block-group,
+.article > .wp-block-columns {
+  margin-block: 1.8rem;
+}
+.article {
+  margin-top: 2.5rem;
+  margin-bottom: 3.5rem;
+}
+.article-heading {
+  padding: clamp(1.4rem, 3vw, 2.2rem);
+  border: 1px solid rgba(216,184,120,.45);
+  border-radius: 22px;
+  background: linear-gradient(120deg, var(--navy), var(--navy-3));
+  box-shadow: var(--shadow);
+}
+.article-heading h1 {
+  color: #fff !important;
+  margin: 0 0 .8rem;
+}
+.article-date { color: var(--muted); }
+.article-heading .article-date { color: var(--gold-light); }
+
+@media (max-width: 650px) {
+  .page-content,
+  .article {
+    width: min(100% - 28px, 1120px);
+  }
+  .page-content .wp-block-buttons,
+  .article .wp-block-buttons {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: min(100%, 380px);
+  }
+  .page-content .wp-block-buttons > .wp-block-button,
+  .article .wp-block-buttons > .wp-block-button,
+  .page-content .wp-block-buttons .wp-block-button__link,
+  .article .wp-block-buttons .wp-block-button__link {
+    width: 100% !important;
+  }
+  .page-content .wp-block-columns,
+  .article .wp-block-columns {
+    flex-direction: column;
+  }
+  .page-content .wp-block-column,
+  .article .wp-block-column {
+    flex: 1 1 100% !important;
+    width: 100%;
+  }
+  .article { margin-top: 1.5rem; }
+}
