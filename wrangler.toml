@@ -33,5 +33,7 @@ database_name = "forfaitsmobileboxfr-contact-preview"
 database_id = "fed4e04e-203f-4baa-b42c-52347aad458f"
 
 [previews.vars]
-LEAD_COLLECTION_ENABLED = "false"
+LEAD_COLLECTION_ENABLED = "true"
+LEAD_ENCRYPTION_KEY_VERSION = "1"
+ALLOWED_ORIGINS = "https://fix-lancement-domaine-com-forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev"
 ADMIN_API_ENABLED = "false"
