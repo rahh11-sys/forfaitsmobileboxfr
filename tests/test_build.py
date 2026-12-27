@@ -58,7 +58,7 @@ class StaticBuildTests(unittest.TestCase):
             self.assertIn('content="noindex,nofollow"', thank_you)
             self.assertNotIn("https://example.test/merci/", (output / "sitemap.xml").read_text(encoding="utf-8"))
 
-    def test_prospect_retention_is_not_scheduled_before_policy_approval(self):
+    def test_retention_is_twelve_months_as_approved(self):
         worker = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")
         wrangler = (ROOT / "wrangler.toml").read_text(encoding="utf-8")
         self.assertIn("LEAD_COLLECTION_ENABLED", worker)
@@ -68,10 +68,9 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn("/api/admin/prospects.csv", worker)
         self.assertIn("INSERT INTO submissions", worker)
         self.assertIn("INSERT INTO prospects", worker)
-        self.assertNotIn("async scheduled(", worker)
+        self.assertIn("getUTCMonth() - 12", worker)
         self.assertNotIn("365 * 24 * 60 * 60", worker)
-        self.assertNotIn("[triggers]", wrangler)
-        self.assertNotIn("crons =", wrangler)
+        self.assertIn("crons =", wrangler)
 
     def test_wordpress_form_snapshot_separates_contact_permissions(self):
         snapshot = json.loads((ROOT / "content" / "site-content.json").read_text(encoding="utf-8"))

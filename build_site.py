@@ -299,8 +299,24 @@ def lead_form(slug: str, baseurl: str) -> str:
 </section>"""
 
 
+def contact_form(baseurl: str) -> str:
+    """Simple contact form; keeps the consent blocks of the shared lead form."""
+    full = lead_form("demander-une-comparaison", baseurl)
+    start = full.index("    <label>Téléphone (facultatif)")
+    end = full.index('    <label class="honeypot"')
+    fields = """    <label>Téléphone (facultatif) <input name="phone" type="tel" maxlength="30" autocomplete="tel"></label>
+    <label>Code postal <input name="postal_code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" required></label>
+    <label>Votre message <textarea name="message" rows="5" maxlength="3000" required></textarea></label>
+    <input type="hidden" name="request_type" value="Contact">
+"""
+    form = full[:start] + fields + full[end:]
+    return form.replace("Demande de comparaison</h2>", "Contactez-nous</h2>")
+
+
 def static_notice(slug: str, baseurl: str) -> str:
-    if slug in {"contact", "demander-une-comparaison"}:
+    if slug == "contact":
+        return contact_form(baseurl)
+    if slug in {"demander-une-comparaison"}:
         return lead_form(slug, baseurl)
     if slug == "merci":
         return (
@@ -324,6 +340,8 @@ def write_page(
         item.get("content", ""), source_host, baseurl, routes_by_path, routes_by_id
     )
     notice = static_notice(item["slug"], baseurl)
+    if item["slug"] == "contact":
+        body = ""  # the imported text describes the former fibre-check form
     has_h1 = re.search(r"<h1(?:\s|>)", body, re.I) is not None
     heading = "" if has_h1 else f"<h1>{escape(item['title'])}</h1>"
     if item["type"] == "post":

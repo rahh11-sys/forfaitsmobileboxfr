@@ -4,7 +4,10 @@ compatibility_date = "2026-12-13"
 workers_dev = true
 
 [build]
-command = 'python build_site.py --output dist --baseurl "" --site-url "https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev"'
+command = 'python build_site.py --output dist --baseurl "" --site-url "https://forfaitsmobilebox.com"'
+
+[triggers]
+crons = ["17 3 * * *"]
 
 [assets]
 directory = "./dist"
@@ -21,4 +24,14 @@ migrations_dir = "migrations"
 LEAD_COLLECTION_ENABLED = "false"
 ADMIN_API_ENABLED = "false"
 LEAD_ENCRYPTION_KEY_VERSION = "1"
-ALLOWED_ORIGINS = "https://forfaitsmobileboxfr.netlify.app,https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev"
+ALLOWED_ORIGINS = "https://forfaitsmobilebox.com,https://forfaitsmobileboxfr.netlify.app,https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev"
+
+# Previews use a separate test database: they never touch production data.
+[[previews.d1_databases]]
+binding = "DB"
+database_name = "forfaitsmobileboxfr-contact-preview"
+database_id = "fed4e04e-203f-4baa-b42c-52347aad458f"
+
+[previews.vars]
+LEAD_COLLECTION_ENABLED = "false"
+ADMIN_API_ENABLED = "false"
