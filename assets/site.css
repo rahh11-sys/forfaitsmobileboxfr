@@ -883,3 +883,81 @@ a:hover { color: var(--navy); }
     width: 100% !important;
   }
 }
+
+
+/* FMB-FR — finitions communes après harmonisation des pages */
+.page-content > .fmb-hero::before,
+.page-content > .fmb-hero::after {
+  content: none !important;
+  display: none !important;
+}
+.page-content > .alignfull:first-child:not(.fmb-hero) {
+  border-bottom: 2px solid rgba(216,184,120,.78);
+  background-image:
+    radial-gradient(circle at 86% 18%, rgba(216,184,120,.16), transparent 27%),
+    linear-gradient(120deg,#101D35 0%,#172B49 68%,#203B60 100%) !important;
+}
+.page-content > .alignfull:first-child:not(.fmb-hero) > h1 {
+  text-shadow: 0 2px 18px rgba(0,0,0,.12);
+}
+.page-content > .alignfull:first-child:not(.fmb-hero) > p:first-of-type {
+  color: #F5DFAA !important;
+}
+.page-content > .alignfull:not(:first-child) h2 {
+  text-wrap: balance;
+}
+.page-content > .alignfull:not(:first-child) h2::after {
+  content: "";
+  display: block;
+  width: 52px;
+  height: 3px;
+  margin: .7rem auto 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg,#D8B878,#F5DFAA);
+}
+.page-content .wp-block-buttons .wp-block-button__link,
+.article .wp-block-buttons .wp-block-button__link,
+.page-content p > a.wp-element-button,
+.article p > a.wp-element-button {
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 8px 20px rgba(16,29,53,.12);
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+.page-content .wp-block-buttons .wp-block-button__link:hover,
+.article .wp-block-buttons .wp-block-button__link:hover,
+.page-content p > a.wp-element-button:hover,
+.article p > a.wp-element-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(16,29,53,.18);
+  filter: brightness(1.03);
+}
+.page-content .wp-block-table table,
+.article .wp-block-table table {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid #E3E7ED;
+  border-radius: 14px;
+  background: #FFFDF8;
+}
+.page-content .wp-block-table th,
+.article .wp-block-table th {
+  color: #FFFDF8;
+  background: #172B49;
+  font-weight: 800;
+}
+.page-content .wp-block-table td,
+.article .wp-block-table td {
+  border-color: #E3E7ED;
+}
+.page-content .wp-block-separator,
+.article .wp-block-separator {
+  border-color: rgba(216,184,120,.55);
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-content .wp-block-buttons .wp-block-button__link,
+  .article .wp-block-buttons .wp-block-button__link {
+    transition: none;
+  }
+}
