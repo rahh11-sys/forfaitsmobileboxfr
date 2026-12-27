@@ -566,6 +566,42 @@ a:hover { color: var(--navy); }
   .header-inner nav a { font-size: .86rem; }
   .site-main { margin-top: 1.25rem; }
 }
+/* Accueil et blocs importés de WordPress */
+.wp-block-buttons { display: flex; flex-wrap: wrap; gap: .9rem; margin: 1.6rem 0 1rem; }
+.wp-block-button__link { display: inline-block; padding: .85rem 1.5rem; border: 1px solid transparent; border-style: solid; border-radius: 10px; font-weight: 700; line-height: 1.3; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.wp-block-button__link:hover { transform: translateY(-2px); box-shadow: 0 8px 20px #0b2a4a40; }
+a:focus-visible, button:focus-visible { outline: 3px solid #e8650a; outline-offset: 3px; }
+.wp-block-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1.25rem; margin-top: 1.75rem; }
+.wp-block-column { background: #fff; color: var(--ink); border-top: 4px solid #e8650a; border-radius: 4px 4px 16px 16px; padding: 1.25rem 1.4rem; box-shadow: 0 10px 30px #0b2a4a14; }
+.site-main:has(.alignfull) { width: 100%; margin: 0; }
+.site-main .alignfull { padding-inline: max(24px, calc(50% - 540px)) !important; }
+.alignfull h2 { line-height: 1.2; letter-spacing: -.02em; max-width: 24ch; }
+.alignfull p { max-width: 65ch; }
+/* Bandeau : ondes d'une antenne */
+.page-content > .alignfull:first-child { position: relative; overflow: hidden; background: repeating-radial-gradient(circle at 92% 108%, transparent 0 58px, #ffffff1c 59px 61px), radial-gradient(circle at 92% 108%, #e8650a 0 26px, transparent 27px), linear-gradient(120deg, #071d36, #11618d) !important; }
+.alignfull:first-child h1 { max-width: 22ch; margin: .4rem 0 1rem; font-size: clamp(2.4rem, 6vw, 4.4rem) !important; line-height: 1.05 !important; letter-spacing: -.035em; }
+.alignfull:first-child > p:first-child { text-transform: none !important; letter-spacing: 0 !important; font-size: 1.05rem !important; }
+@media (max-width: 620px) { .header-inner { flex-direction: column; padding-block: .8rem; gap: .5rem; } .wp-block-button, .wp-block-button__link { width: 100%; text-align: center; } }
+@media (prefers-reduced-motion: reduce) { .wp-block-button__link { transition: none; } }
+/* Palette du blog : bleu nuit, or champagne, crème */
+:root { --navy: #101d35; --ink: #26384a; --blue: #7b6133; --line: #e8e2d5; --wash: #f8f7f3; --accent: #d8b878; }
+body { background: #f8f7f3; }
+.site-header { background: #101d35; border-bottom: 1px solid #c8a96b; }
+.brand, .header-inner nav a { color: #f5dfaa; }
+.header-inner nav a:hover { color: #fff; }
+.brand img { border-radius: 8px; }
+.site-footer { background: #101d35 !important; border-top: 1px solid #c8a96b; }
+.page-content > .alignfull:first-child { background: repeating-radial-gradient(circle at 92% 108%, transparent 0 58px, #d8b87833 59px 61px), radial-gradient(ellipse at 50% 0%, #30486a, #172b49 48%, #101d35) !important; }
+.alignfull:first-child > p:first-child { color: #f5dfaa !important; }
+.alignfull[style*="#eef4fb"], .alignfull[style*="#fff4ec"], .alignfull[style*="#fff5ec"] { background: #f3ecdd !important; }
+.alignfull[style*="background-color:#e8650a"] { background: linear-gradient(135deg, #101d35, #263d5d) !important; color: #fffaf0 !important; }
+.alignfull[style*="background-color:#e8650a"] :is(h2, p) { color: #fffaf0 !important; }
+.wp-block-button__link, .lead-form button { background: linear-gradient(135deg, #f5dfaa, #c9a45e) !important; color: #15213a !important; border-color: #c8a96b !important; border-radius: 30px !important; }
+.alignfull:first-child .wp-block-button + .wp-block-button a { background: transparent !important; color: #f5dfaa !important; }
+.wp-block-column, .alignfull [style*="border"]:not(a) { border-color: #c8a96b !important; }
+.page-content [style*="color:#e8650a"] { color: #80622b !important; }
+.page-content .alignfull a:not(.wp-block-button__link) { color: #7b6133 !important; }
+a:focus-visible, button:focus-visible { outline-color: #c9a45e; }
 """
 
 
