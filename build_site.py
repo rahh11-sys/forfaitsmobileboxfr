@@ -433,7 +433,7 @@ def build_site(data: dict, output: Path, baseurl: str, site_origin: str) -> int:
     write_seo_files(items, output, baseurl, site_origin)
 
     (output / "assets").mkdir(parents=True, exist_ok=True)
-    for asset in ("logo.png", "favicon.png", "hero-telecom.svg", "premium-layout.css"):
+    for asset in ("logo.png", "favicon.png", "hero-telecom.svg", "premium-layout.css", "art-mobile.svg", "art-fibre.svg", "art-wireless.svg"):
         shutil.copy2(ASSETS_PATH / asset, output / "assets" / asset)
     shutil.copy2(ASSETS_PATH / "site.css", output / "assets" / "site.css")
     return len(items)
