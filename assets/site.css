@@ -34,7 +34,11 @@ a:hover { color: var(--navy); }
 }
 .brand { display:flex; align-items:center; gap:.75rem; color:#fff; text-decoration:none; font-weight:650; line-height:1.15; }
 .brand img { width:52px; height:52px; object-fit:contain; }
-.brand strong { color:var(--gold-light); }
+.brand-copy { display:flex; flex-direction:column; gap:.12rem; }
+.brand .brand-kicker { color:var(--gold-light); font-size:1.12rem; letter-spacing:.04em; }
+.brand-copy > span { color:#e7edf5; font-size:.76rem; font-weight:500; }
+.header-inner nav a:last-child { margin-left:.45rem; padding:.55rem 1.05rem; color:var(--navy); background:linear-gradient(135deg,#f5dfaa,#d8b878); }
+.header-inner nav a:last-child:hover { color:var(--navy); background:#fff0bd; }
 .header-inner nav { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:.45rem; }
 .header-inner nav a {
   padding:.58rem .78rem; border-radius:999px; color:#f7f2e8; text-decoration:none;
@@ -68,7 +72,7 @@ a:hover { color: var(--navy); }
 .page-content > .alignfull:first-child::before {
   content:""; position:absolute; z-index:-1; pointer-events:none;
   width:min(55vw,700px); height:100%; right:1%; top:0;
-  background:url("/assets/hero-telecom.svg") center right / contain no-repeat;
+  background:url("hero-telecom.svg") center right / contain no-repeat;
   opacity:.98;
 }
 .page-content > .alignfull:first-child::after {
@@ -134,11 +138,22 @@ a:hover { color: var(--navy); }
 .page-content > .alignfull:not(:first-child)[style*="background-color:#ffffff"] { background:var(--ivory) !important; }
 .page-content .alignfull h2 { color:var(--navy); }
 .page-content .alignfull > .wp-block-heading { text-align:center; }
+.page-content > .alignfull:nth-of-type(4) .wp-block-html > div {
+  padding:.65rem; border-radius:18px; background:linear-gradient(110deg,#0b172c,#172b49) !important;
+  box-shadow:0 12px 30px rgba(16,29,53,.16);
+}
+.page-content > .alignfull:nth-of-type(4) .wp-block-html > div > div {
+  border:1px solid rgba(216,184,120,.35) !important; border-radius:14px !important;
+  background:linear-gradient(145deg,#fffefa,#f7f0e4) !important;
+}
 .page-content .alignfull .wp-block-html > div > div {
   border:1px solid var(--line) !important; border-radius:18px !important;
   background:linear-gradient(145deg,#fffefa,#f7f0e4) !important; box-shadow:0 8px 22px rgba(16,29,53,.07);
 }
 .page-content .alignfull .wp-block-html > div > div p[style*="font-size:32px"] { color:#9a742e !important; }
+.page-content .wp-block-column > .wp-block-group p:first-child { margin-top:.2rem; }
+.page-content .wp-block-column > .wp-block-group a { color:#8a682b !important; }
+.page-content .wp-block-column > .wp-block-group a:hover { color:var(--navy) !important; }
 .page-content a:not(.wp-block-button__link) { color:#8a682b; font-weight:650; }
 .page-content a:not(.wp-block-button__link):hover { color:#172b49; }
 .article { max-width:900px; margin:3rem auto; padding:0 1.25rem; }
@@ -169,6 +184,7 @@ a:hover { color: var(--navy); }
   .header-inner { width:calc(100% - 28px); padding:.8rem 0; align-items:flex-start; flex-direction:column; gap:.5rem; }
   .header-inner nav { justify-content:flex-start; gap:.2rem .4rem; }
   .header-inner nav a { padding:.45rem .6rem; font-size:.84rem; }
+  .header-inner nav a:last-child { margin-left:0; }
   .page-content > .alignfull:first-child {
     min-height:0; grid-template-columns:minmax(0,1fr) minmax(220px,.8fr);
     padding:3.4rem 1.4rem 4rem !important;
@@ -183,6 +199,7 @@ a:hover { color: var(--navy); }
   .brand img { width:44px; height:44px; }
   .header-inner nav { gap:.15rem .25rem; }
   .header-inner nav a { font-size:.78rem; padding:.4rem .5rem; }
+  .header-inner nav a:last-child { margin-left:0; }
   .page-content > .alignfull:first-child {
     display:flex; flex-direction:column; align-items:flex-start; gap:.35rem;
     padding:2.7rem 1.15rem 3.2rem !important;
