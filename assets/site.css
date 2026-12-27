@@ -271,39 +271,92 @@ a:hover { color: var(--navy); }
 }
 
 
-/* FMB-FR — mise en page robuste du hero Gutenberg et de ses boutons */
-.page-content > .alignfull:first-child {
-  display: block !important;
-  min-height: 0;
+/* FMB-FR — structure cohérente de la page d'accueil (HTML Gutenberg sans wrapper interne) */
+
+/* Sections : largeur, rythme vertical et alignement communs */
+.page-content > .alignfull {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: clamp(20px, 4vw, 32px) !important;
 }
-.page-content > .alignfull:first-child > .wp-block-group__inner-container {
+.page-content > .alignfull:not(:first-child) {
+  padding-block: clamp(42px, 5.5vw, 68px) !important;
+}
+.page-content > .alignfull:not(:first-child) > * {
+  width: min(1100px, 100%);
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.page-content > .alignfull:not(:first-child) > .wp-block-columns {
+  display: flex;
+  gap: clamp(16px, 2vw, 24px);
+  align-items: stretch;
+}
+.page-content > .alignfull:not(:first-child) h2 {
+  margin: 0 auto 1rem !important;
+  color: var(--navy) !important;
+  font-size: clamp(1.55rem, 2.7vw, 2.15rem) !important;
+  line-height: 1.2;
+  text-align: center;
+}
+.page-content > .alignfull:not(:first-child) > p {
+  max-width: 850px;
+  line-height: 1.75;
+}
+.page-content > .alignfull:not(:first-child) > .wp-block-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 1.25rem auto !important;
+}
+
+/* Hero : les blocs Gutenberg sont des enfants directs du groupe */
+.page-content > .alignfull:first-child {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) minmax(280px, .9fr);
   grid-template-rows: auto auto auto auto;
-  align-items: center;
   align-content: center;
-  column-gap: clamp(1.5rem, 4vw, 4rem);
-  row-gap: .35rem;
-  width: min(1120px, 100%);
-  margin-inline: auto;
+  align-items: center;
+  column-gap: clamp(24px, 4vw, 64px);
+  row-gap: .25rem;
+  min-height: 440px;
+  padding: clamp(54px, 6vw, 84px) max(24px, calc((100% - 1120px)/2)) !important;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
 }
-.page-content > .alignfull:first-child > .wp-block-group__inner-container > p:first-child {
+.page-content > .alignfull:first-child > p:first-child {
   grid-column: 1;
   grid-row: 1;
   justify-self: start;
-  margin: 0 0 .7rem !important;
+  margin: 0 0 .65rem !important;
 }
-.page-content > .alignfull:first-child > .wp-block-group__inner-container > h1 {
+.page-content > .alignfull:first-child > h1 {
   grid-column: 1;
   grid-row: 2;
-  margin: .15rem 0 .7rem !important;
+  margin: .1rem 0 .65rem !important;
+  max-width: 680px;
+  color: #fff !important;
+  text-align: left !important;
+  font-size: clamp(2.35rem, 5vw, 4.15rem) !important;
+  font-weight: 820 !important;
+  line-height: 1.06 !important;
+  letter-spacing: -.045em;
+  text-wrap: balance;
 }
-.page-content > .alignfull:first-child > .wp-block-group__inner-container > p:nth-of-type(2) {
+.page-content > .alignfull:first-child > p:nth-of-type(2) {
   grid-column: 1;
   grid-row: 3;
-  margin: .35rem 0 0 !important;
+  max-width: 650px;
+  margin: .25rem 0 0 !important;
+  color: #e9eff7 !important;
+  text-align: left !important;
+  font-size: clamp(1rem, 1.45vw, 1.2rem) !important;
 }
-.page-content > .alignfull:first-child > .wp-block-group__inner-container > .wp-block-buttons {
+.page-content > .alignfull:first-child > .wp-block-buttons {
   grid-column: 1;
   grid-row: 4;
   display: flex !important;
@@ -312,7 +365,7 @@ a:hover { color: var(--navy); }
   justify-content: flex-start !important;
   gap: 14px !important;
   width: 100%;
-  margin: 1.25rem 0 0 !important;
+  margin: 1.2rem 0 0 !important;
   position: relative;
   z-index: 4;
 }
@@ -327,8 +380,6 @@ a:hover { color: var(--navy); }
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  position: relative;
-  width: auto;
   max-width: 100%;
   min-height: 52px;
   padding: .85rem 1.35rem !important;
@@ -337,35 +388,186 @@ a:hover { color: var(--navy); }
   text-align: center;
   line-height: 1.25 !important;
 }
+.page-content > .alignfull:first-child::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: min(55vw, 700px);
+  height: 100%;
+  right: 1%;
+  top: 0;
+  background: url("hero-telecom.svg") center right / contain no-repeat;
+  opacity: .98;
+}
+.page-content > .alignfull:first-child::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  width: min(54vw, 650px);
+  aspect-ratio: 1;
+  right: 2%;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  border: 1px solid rgba(245,223,170,.18);
+  box-shadow: 0 0 0 26px rgba(245,223,170,.025), 0 0 0 62px rgba(91,173,222,.035);
+  pointer-events: none;
+}
+
+/* Cartes et colonnes : hauteurs, espacements et surfaces homogènes */
+.page-content .wp-block-columns {
+  display: flex;
+  gap: clamp(16px, 2vw, 24px);
+  align-items: stretch;
+}
+.page-content .wp-block-column {
+  min-width: 0;
+}
+.page-content .wp-block-column > .wp-block-group {
+  height: 100%;
+  padding: clamp(20px, 2.5vw, 30px) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 18px !important;
+  background: linear-gradient(145deg, #fffefa, #f7f0e4) !important;
+  box-shadow: 0 8px 24px rgba(16,29,53,.06);
+}
+.page-content .wp-block-column > .wp-block-group h3 {
+  margin-top: .2rem;
+  color: var(--navy) !important;
+  font-size: 1.2rem !important;
+}
+.page-content .wp-block-column > .wp-block-group p:last-child {
+  margin-bottom: 0;
+}
+.page-content .wp-block-html {
+  min-width: 0;
+}
+.page-content .wp-block-html > div[style*="display:grid"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)) !important;
+  gap: 18px !important;
+  margin-top: 24px !important;
+}
+.page-content .wp-block-html > div[style*="display:grid"] > div {
+  min-width: 0;
+  border: 1px solid var(--line) !important;
+  border-top: 3px solid var(--gold) !important;
+  border-radius: 16px !important;
+  padding: 20px !important;
+  background: var(--paper) !important;
+  box-shadow: 0 8px 22px rgba(16,29,53,.06);
+}
+.page-content .alignfull[style*="#eef4fb"],
+.page-content .alignfull[style*="#f3f6fa"] {
+  background: linear-gradient(135deg, #f7f0e4, #fffaf0) !important;
+}
+.page-content > .alignfull:nth-child(2) {
+  position: relative;
+  z-index: 2;
+  width: min(1120px, calc(100% - 40px));
+  margin: -1.2rem auto 0 !important;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(105deg, #fffdf8, #f7edda) !important;
+  box-shadow: var(--shadow);
+  padding: 1.4rem clamp(20px, 3vw, 32px) !important;
+}
+.page-content > .alignfull:nth-child(2) h2 {
+  margin-top: 0 !important;
+  font-size: clamp(1.3rem, 2.4vw, 1.65rem) !important;
+}
+.page-content > .alignfull:nth-child(2) > * {
+  max-width: 900px;
+}
+.page-content > .alignfull:nth-child(2) .wp-block-buttons {
+  margin: .9rem auto !important;
+}
+
+/* Tablette et mobile */
 @media (max-width: 850px) {
-  .page-content > .alignfull:first-child > .wp-block-group__inner-container {
-    grid-template-columns: minmax(0, 1fr) minmax(190px, .72fr);
-    column-gap: 1.25rem;
+  .page-content > .alignfull:first-child {
+    grid-template-columns: minmax(0, 1fr) minmax(190px, .65fr);
+    column-gap: 20px;
+    min-height: 400px;
+  }
+  .page-content > .alignfull:first-child::before {
+    width: 48%;
+    right: -3%;
+    opacity: .72;
+  }
+  .page-content > .alignfull:not(:first-child) > .wp-block-columns,
+  .page-content .wp-block-columns {
+    flex-wrap: wrap !important;
+  }
+  .page-content .wp-block-column {
+    flex: 1 1 calc(50% - 12px) !important;
   }
 }
 @media (max-width: 650px) {
-  .page-content > .alignfull:first-child > .wp-block-group__inner-container {
+  .page-content > .alignfull:first-child {
     display: flex !important;
     flex-direction: column;
     align-items: stretch;
     gap: .45rem;
+    min-height: 0;
+    padding: 42px 20px 30px !important;
   }
-  .page-content > .alignfull:first-child > .wp-block-group__inner-container > p,
-  .page-content > .alignfull:first-child > .wp-block-group__inner-container > h1 {
+  .page-content > .alignfull:first-child > p,
+  .page-content > .alignfull:first-child > h1 {
     width: 100%;
+    max-width: 100%;
   }
-  .page-content > .alignfull:first-child > .wp-block-group__inner-container > .wp-block-buttons {
+  .page-content > .alignfull:first-child > h1 {
+    font-size: clamp(2.15rem, 9vw, 3rem) !important;
+  }
+  .page-content > .alignfull:first-child > .wp-block-buttons {
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
     width: min(100%, 380px);
     gap: 12px !important;
-    margin-top: 1rem !important;
+    margin: .9rem 0 0 !important;
   }
   .page-content > .alignfull:first-child .wp-block-buttons > .wp-block-button,
   .page-content > .alignfull:first-child .wp-block-buttons .wp-block-button__link {
     display: flex !important;
     width: 100% !important;
     max-width: 100%;
+  }
+  .page-content > .alignfull:first-child::before {
+    position: relative;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: 190px;
+    margin: .6rem auto -1rem;
+    right: auto;
+    top: auto;
+    background-position: center;
+    background-size: contain;
+  }
+  .page-content > .alignfull:first-child::after {
+    width: 78vw;
+    right: -25%;
+    top: 75%;
+  }
+  .page-content > .alignfull:not(:first-child) {
+    padding-block: 38px !important;
+  }
+  .page-content > .alignfull:not(:first-child) > .wp-block-columns,
+  .page-content .wp-block-columns {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .page-content .wp-block-column {
+    flex: 1 1 100% !important;
+    width: 100%;
+  }
+  .page-content > .alignfull:nth-child(2) {
+    width: calc(100% - 24px);
+    margin-top: -10px !important;
+    padding: 20px !important;
+    border-radius: 16px;
   }
 }
