@@ -202,6 +202,7 @@ def layout(title: str, description: str, body: str, baseurl: str, canonical_url:
         ("Guides", "/guides-et-conseils/"),
         ("Articles", "/articles/"),
         ("À propos", "/a-propos/"),
+        ("Contact", "/contact/"),
     ]
     nav_html = "".join(
         f'<a href="{site_url(path, baseurl)}">{escape(label)}</a>' for label, path in nav
@@ -228,7 +229,7 @@ def layout(title: str, description: str, body: str, baseurl: str, canonical_url:
     <div class="header-inner">
       <a class="brand" href="{site_url('/', baseurl)}" aria-label="Forfait Mobile Box, accueil">
         <img src="{logo}" width="56" height="52" alt="">
-        <span>Forfait <strong>Mobile Box</strong></span>
+        <span class="brand-copy"><strong class="brand-kicker">FMB-FR</strong><span>Forfait Mobile Box</span></span>
       </a>
       <nav aria-label="Navigation principale">{nav_html}</nav>
     </div>
@@ -431,7 +432,7 @@ def build_site(data: dict, output: Path, baseurl: str, site_origin: str) -> int:
     write_seo_files(items, output, baseurl, site_origin)
 
     (output / "assets").mkdir(parents=True, exist_ok=True)
-    for asset in ("logo.png", "favicon.png"):
+    for asset in ("logo.png", "favicon.png", "hero-telecom.svg"):
         shutil.copy2(ASSETS_PATH / asset, output / "assets" / asset)
     shutil.copy2(ASSETS_PATH / "site.css", output / "assets" / "site.css")
     return len(items)
