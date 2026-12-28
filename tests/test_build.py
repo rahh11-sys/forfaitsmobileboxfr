@@ -68,11 +68,28 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn("/api/admin/prospects.csv", worker)
         self.assertIn("INSERT INTO submissions", worker)
         self.assertIn("INSERT INTO prospects", worker)
-        self.assertNotIn("async scheduled(", worker)
+        self.assertIn("scheduled(_event, env, ctx)", worker)
         self.assertNotIn("365 * 24 * 60 * 60", worker)
-        self.assertNotIn("[triggers]", wrangler)
-        self.assertNotIn("crons =", wrangler)
+        self.assertIn("[triggers]", wrangler)
+        self.assertIn('crons = ["* * * * *"]', wrangler)
+        self.assertIn("admin_notification_outbox", worker)
+        self.assertIn("deliverAdminNotifications", worker)
 
+    def test_mvno_worker_endpoint_validates_and_queues_private_request(self):
+        worker = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")
+        schema = json.loads((ROOT / "schemas" / "mvno-lead-submission.schema.json").read_text(encoding="utf-8"))
+        self.assertIn("/api/mvno/requests", worker)
+        self.assertIn("validateMvnoPayload", worker)
+        self.assertIn("additionalProperties", schema)
+        self.assertIn("email_required_for_reply", worker)
+        self.assertIn("phone_required_for_callback", worker)
+        self.assertIn("partner_transfer_requires_specific_notice", worker)
+        self.assertIn("INSERT INTO admin_notification_outbox", worker)
+        self.assertIn("INSERT INTO consent_events", worker)
+        self.assertIn("INSERT INTO submission_workflow", worker)
+        self.assertIn("await env.DB.batch(statements)", worker)
+        self.assertIn('consents.geolocation && body.location_method !== "browser_geolocation"', worker)
+        self.assertIn('consents.email_marketing && !contact.email', worker)
     def test_wordpress_form_snapshot_separates_contact_permissions(self):
         snapshot = json.loads((ROOT / "content" / "site-content.json").read_text(encoding="utf-8"))
         contact = next(item for item in snapshot["items"] if item["id"] == "52")
@@ -175,6 +192,23 @@ class StaticBuildTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build_site.build_site(data, Path(temp) / "dist", "", "")
 
+    def test_mvno_api_cors_preflight_is_restricted_to_allowed_headers(self):
+        worker = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")
+        handler = worker[worker.index("async function handleMvnoSubmission"):worker.index("async function handleLead")]
+        self.assertIn('request.method === "OPTIONS"', handler)
+        self.assertIn('requestedMethod !== "POST"', handler)
+        self.assertIn('header !== "content-type"', handler)
+        self.assertIn('Access-Control-Allow-Origin', worker)
+        self.assertIn('Access-Control-Allow-Methods', worker)
+        self.assertIn('Access-Control-Allow-Headers', worker)
+        self.assertNotIn('Access-Control-Allow-Credentials', worker)
+
+    def test_admin_notification_delivery_is_disabled_without_explicit_flag(self):
+        sender = (ROOT / "src" / "notification-outbox.js").read_text(encoding="utf-8")
+        config = (ROOT / "wrangler.toml").read_text(encoding="utf-8")
+        self.assertIn('ADMIN_NOTIFICATIONS_ENABLED = "false"', config)
+        self.assertIn('if (env.ADMIN_NOTIFICATIONS_ENABLED !== "true")', sender)
+        self.assertIn('reason: "notifications_disabled"', sender)
 
 if __name__ == "__main__":
     unittest.main()
