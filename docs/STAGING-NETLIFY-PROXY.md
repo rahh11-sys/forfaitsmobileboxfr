@@ -10,7 +10,9 @@ Cette branche prépare un raccordement réversible. Elle ne doit pas être fusio
   - `PUBLIC_SITE_PROXY_ENABLED=true`
   - `PUBLIC_SITE_ORIGIN=https://forfait-mobile-box.netlify.app`
 - Sans ces variables, le Worker conserve exactement le fallback `ASSETS` existant.
-- L'origine est limitée à HTTPS et à un hôte `.netlify.app` sans port ni chemin afin d'éviter un proxy sortant arbitraire.\n- Seuls les en-têtes ordinaires de négociation de contenu sont transmis ; cookies, jetons Cloudflare Access, autorisations et adresses IP clientes ne sont pas relayés à Netlify.\n- Les redirections Netlify vers sa propre origine sont ramenées sur l'hôte demandé.
+- L'origine est limitée à HTTPS et à un hôte `.netlify.app` sans port ni chemin afin d'éviter un proxy sortant arbitraire.
+- Seuls les en-têtes ordinaires de négociation de contenu sont transmis ; cookies, jetons Cloudflare Access, autorisations et adresses IP clientes ne sont pas relayés à Netlify.
+- Les redirections Netlify vers sa propre origine sont ramenées sur l'hôte demandé.
 - Le header `X-Robots-Tag` amont est volontairement conservé. Le preview Netlify connu renvoie `noindex, nofollow` : il ne faut pas exposer cette configuration à la production avant d'avoir défini et vérifié la politique d'indexation/canonical.
 
 ## Procédure de validation isolée
@@ -26,6 +28,7 @@ Cette branche prépare un raccordement réversible. Elle ne doit pas être fusio
 
 ## Limites connues
 
-- Aucun formulaire Netlify n'est déclaré sur ce projet (liste des formulaires vide) et le traitement Netlify Forms n'est pas activé.\n- La collecte côté Worker reste désactivée ; aucun formulaire ne doit être présenté comme opérationnel.
+- Aucun formulaire Netlify n'est déclaré sur ce projet (liste des formulaires vide) et le traitement Netlify Forms n'est pas activé.
+- La collecte côté Worker reste désactivée ; aucun formulaire ne doit être présenté comme opérationnel.
 - Le proxy ne réécrit pas le HTML ni les canonicals. C'est intentionnel : une réécriture HTML générique serait fragile et pourrait altérer scripts, liens ou contenus.
 - Les chemins `/admin` et `/diagnostic` sont conservés localement par le Worker. Vérifier leur cohérence avec le nouveau design avant toute mise en production.
