@@ -9,7 +9,7 @@ command = 'python build_site.py --output dist --baseurl "" --site-url "https://f
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-run_worker_first = ["/api/*"]
+run_worker_first = true
 
 [[d1_databases]]
 binding = "DB"
