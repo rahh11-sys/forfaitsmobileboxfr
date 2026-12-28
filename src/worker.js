@@ -225,6 +225,59 @@ async function adminPage(request, env) {
   const page = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Administration privée — Forfait Mobile Box</title><body><main><h1>Administration privée</h1><p>Exports réservés à l'administrateur connecté via Cloudflare Access.</p><ul><li><a href="/api/admin/submissions.csv?format=csv">Exporter les demandes générales (CSV compatible Excel)</a></li><li><a href="/api/admin/prospects.csv?format=csv">Exporter les prospects consentants (CSV compatible Excel)</a></li></ul><p>Les exports sont limités aux 5 000 dossiers les plus récents et chaque export est journalisé sans coordonnées personnelles.</p></main></body></html>`;
   return new Response(page, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store, private", "x-content-type-options": "nosniff" } });
 }
+async function proxyPublicSite(request, env) {
+  // Opt-in only: unset/false keeps the existing Worker ASSETS behavior.
+  if (env.PUBLIC_SITE_PROXY_ENABLED !== "true" || !env.PUBLIC_SITE_ORIGIN) return null;
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+
+  let origin;
+  try { origin = new URL(env.PUBLIC_SITE_ORIGIN); } catch { return json({ error: "invalid_public_site_origin" }, 500); }
+  // Prevent this configurable origin from becoming an arbitrary outbound proxy.
+  if (origin.protocol !== "https:" || !origin.hostname.endsWith(".netlify.app") ||
+      origin.username || origin.password || origin.search || origin.hash) {
+    return json({ error: "public_site_origin_not_allowed" }, 500);
+  }
+
+  const incoming = new URL(request.url);
+  const target = new URL(incoming.pathname + incoming.search, origin);
+  const headers = new Headers(request.headers);
+  headers.delete("host");
+  headers.delete("cf-connecting-ip");
+  const upstreamRequest = new Request(target, {
+    method: request.method,
+    headers,
+    redirect: "manual",
+  });
+
+  let upstream;
+  try { upstream = await fetch(upstreamRequest); }
+  catch { return new Response("Le site public est momentanément indisponible.", {
+    status: 502, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+  }); }
+
+  const responseHeaders = new Headers(upstream.headers);
+  const location = responseHeaders.get("location");
+  if (location) {
+    try {
+      const redirectUrl = new URL(location, origin);
+      if (redirectUrl.origin === origin.origin) {
+        responseHeaders.set("location", incoming.origin + redirectUrl.pathname + redirectUrl.search + redirectUrl.hash);
+      }
+    } catch { /* Preserve non-URL Location values unchanged. */ }
+  }
+  responseHeaders.set("X-Content-Type-Options", "nosniff");
+  responseHeaders.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  responseHeaders.set("X-Frame-Options", "SAMEORIGIN");
+  responseHeaders.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  // Deliberately preserve upstream X-Robots-Tag and HTML metadata until
+  // the Netlify site is verified and its production indexing policy is configured.
+  return new Response(upstream.body, {
+    status: upstream.status,
+    statusText: upstream.statusText,
+    headers: responseHeaders,
+  });
+}
+
 async function route(request, env) {
   const url = new URL(request.url);
   if (url.pathname === "/admin" && request.method === "GET") return adminPage(request, env);
@@ -242,7 +295,7 @@ async function route(request, env) {
   }
   if (url.pathname === "/api/admin/submissions.csv" && request.method === "GET") return exportRows(request, env, "submissions");
   if (url.pathname === "/api/admin/prospects.csv" && request.method === "GET") return exportRows(request, env, "prospects");
-  const response = await env.ASSETS.fetch(request);
+  const proxied = await proxyPublicSite(request, env);\n  if (proxied) return proxied;\n  const response = await env.ASSETS.fetch(request);
   const headers = new Headers(response.headers);
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
