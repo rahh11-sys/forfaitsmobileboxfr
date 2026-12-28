@@ -234,15 +234,20 @@ async function proxyPublicSite(request, env) {
   try { origin = new URL(env.PUBLIC_SITE_ORIGIN); } catch { return json({ error: "invalid_public_site_origin" }, 500); }
   // Prevent this configurable origin from becoming an arbitrary outbound proxy.
   if (origin.protocol !== "https:" || !origin.hostname.endsWith(".netlify.app") ||
-      origin.username || origin.password || origin.search || origin.hash) {
+      origin.port || origin.pathname !== "/" || origin.username || origin.password || origin.search || origin.hash) {
     return json({ error: "public_site_origin_not_allowed" }, 500);
   }
 
   const incoming = new URL(request.url);
   const target = new URL(incoming.pathname + incoming.search, origin);
-  const headers = new Headers(request.headers);
-  headers.delete("host");
-  headers.delete("cf-connecting-ip");
+  // Send only ordinary representation hints. Never forward Cloudflare Access
+  // assertions, cookies, authorization, client IPs, or arbitrary caller headers
+  // to the separate Netlify origin.
+  const headers = new Headers();
+  for (const name of ["accept", "accept-language", "user-agent", "range"]) {
+    const value = request.headers.get(name);
+    if (value) headers.set(name, value);
+  }
   const upstreamRequest = new Request(target, {
     method: request.method,
     headers,
