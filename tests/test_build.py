@@ -62,6 +62,7 @@ class StaticBuildTests(unittest.TestCase):
         worker = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")
         wrangler = (ROOT / "wrangler.toml").read_text(encoding="utf-8")
         self.assertIn("LEAD_COLLECTION_ENABLED", worker)
+        self.assertIn('origin === new URL(request.url).origin', worker)
         self.assertIn("AES-GCM", worker)
         self.assertIn("Cf-Access-Jwt-Assertion", worker)
         self.assertIn("/api/admin/submissions.csv", worker)
