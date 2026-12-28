@@ -300,7 +300,9 @@ async function route(request, env) {
   }
   if (url.pathname === "/api/admin/submissions.csv" && request.method === "GET") return exportRows(request, env, "submissions");
   if (url.pathname === "/api/admin/prospects.csv" && request.method === "GET") return exportRows(request, env, "prospects");
-  const proxied = await proxyPublicSite(request, env);\n  if (proxied) return proxied;\n  const response = await env.ASSETS.fetch(request);
+  const proxied = await proxyPublicSite(request, env);
+  if (proxied) return proxied;
+  const response = await env.ASSETS.fetch(request);
   const headers = new Headers(response.headers);
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
