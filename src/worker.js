@@ -27,8 +27,18 @@ function clean(value, maxLength) {
 function checked(form, name) { return form.get(name) === "yes"; }
 function allowedOrigin(request, env) {
   const origin = request.headers.get("Origin");
+  if (!origin) return null;
+  // Accept a browser POST from the exact same origin as the page. This is
+  // essential for isolated Cloudflare preview hostnames, which are ephemeral
+  // and cannot be enumerated in ALLOWED_ORIGINS. Cross-origin requests still
+  // require an explicit allow-list entry.
+  try {
+    if (origin === new URL(request.url).origin) return origin;
+  } catch {
+    return null;
+  }
   const configured = (env.ALLOWED_ORIGINS || "").split(",").map((v) => v.trim()).filter(Boolean);
-  return origin && configured.includes(origin) ? origin : null;
+  return configured.includes(origin) ? origin : null;
 }
 async function readLimitedFormData(request) {
   const contentType = request.headers.get("Content-Type") || "";
