@@ -28,6 +28,8 @@ LEAD_COLLECTION_ENABLED = "false"
 ADMIN_API_ENABLED = "false"
 LEAD_ENCRYPTION_KEY_VERSION = "1"
 ALLOWED_ORIGINS = "https://forfaitsmobileboxfr.netlify.app,https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev"
+PUBLIC_SITE_PROXY_ENABLED = "true"
+PUBLIC_SITE_ORIGIN = "https://forfait-mobile-box.netlify.app"
 
 [[previews.d1_databases]]
 binding = "DB"
