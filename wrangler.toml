@@ -4,7 +4,7 @@ compatibility_date = "2026-12-13"
 workers_dev = true
 
 [build]
-command = 'python build_site.py --output dist --baseurl "" --site-url "https://forfaitsmobilebox.com"'
+command = 'python build_site.py --output dist --baseurl "" --site-url "https://forfaitsmobilebox.com" && python apply_design.py dist https://forfaitsmobilebox.com'
 
 [triggers]
 crons = ["17 3 * * *"]
