@@ -171,10 +171,11 @@ async function handleLead(request, env) {
   const lead = {};
   for (const [key, maxLength] of Object.entries(MAX_FIELD_LENGTHS)) lead[key] = clean(form.get(key), maxLength);
   if (!lead.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) return htmlMessage("Informations manquantes", "Indiquez votre nom et une adresse e-mail valide.");
-  if (!/^\d{5}$/.test(lead.postal_code) || !lead.city || !lead.request_type) return htmlMessage("Informations manquantes", "Le type de demande, le code postal et la commune sont obligatoires.");
-  const allowedTypes = new Set(["Adresse", "Référence PTO", "Adresse et PTO", "Forfait mobile", "Box fibre", "Box 4G", "Box 5G", "Fibre + mobile"]);
+  if (!/^\d{5}$/.test(lead.postal_code) || (!lead.city && lead.request_type !== "Contact") || !lead.request_type) return htmlMessage("Informations manquantes", "Le type de demande, le code postal et la commune sont obligatoires.");
+  const allowedTypes = new Set(["Contact", "Adresse", "Référence PTO", "Adresse et PTO", "Forfait mobile", "Box fibre", "Box 4G", "Box 5G", "Fibre + mobile"]);
   if (!allowedTypes.has(lead.request_type)) return htmlMessage("Type de demande invalide", "Choisissez un type de demande proposé.");
   if (lead.phone && !/^[+0-9().\s-]{6,30}$/.test(lead.phone)) return htmlMessage("Numéro invalide", "Vérifiez le numéro ou laissez le champ vide.");
+  if (lead.request_type === "Contact" && !lead.message) return htmlMessage("Informations manquantes", "Écrivez votre message.");
   if (!checked(form, "consent_processing")) return htmlMessage("Consentement requis", "Vous devez accepter le traitement nécessaire à votre demande.");
   if (!env.DB) return htmlMessage("Service indisponible", "Le stockage n'est pas configuré.", 503);
 
@@ -185,7 +186,6 @@ async function handleLead(request, env) {
     marketing_opt_in: checked(form, "marketing_opt_in"),
     partner_transfer: checked(form, "partner_transfer"),
   };
-  const id = crypto.randomUUID();
   const createdAt = Math.floor(Date.now() / 1000);
   const sourcePath = (() => {
     try {
@@ -207,14 +207,18 @@ async function handleLead(request, env) {
       RETURNING submission_count
     `).bind(emailKey, windowStart).first();
     if (!rate || rate.submission_count > 5) return htmlMessage("Limite temporaire atteinte", "Cinq demandes maximum par adresse e-mail et par heure. Réessayez plus tard.", 429);
-    const encrypted = await encryptRecord(data, env);
-    await env.DB.prepare(`INSERT INTO submissions (id, encrypted_data, iv, key_version, created_at, email_reply, phone_call, other_contact, marketing_opt_in, partner_transfer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(id, encrypted.ciphertext, encrypted.iv, encrypted.keyVersion, createdAt, ...Object.values(permissions).map(Boolean)).run();
+    // Same request sent again the same day (double click, retry) yields the same id.
+    const id = await rateLimitKey(JSON.stringify([lead, permissions, Math.floor(createdAt / 86400)]), env);
+    const insert = async (verb) => {
+      const sealed = await encryptRecord(data, env);
+      return env.DB.prepare(`${verb} (id, encrypted_data, iv, key_version, created_at, email_reply, phone_call, other_contact, marketing_opt_in, partner_transfer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`)
+        .bind(id, sealed.ciphertext, sealed.iv, sealed.keyVersion, createdAt, ...Object.values(permissions).map(Number));
+    };
+    const statements = [await insert("INSERT INTO submissions")];
     if (permissions.email_reply || permissions.phone_call || permissions.other_contact || permissions.marketing_opt_in) {
-      const prospect = await encryptRecord(data, env);
-      await env.DB.prepare(`INSERT INTO prospects (id, encrypted_data, iv, key_version, created_at, email_reply, phone_call, other_contact, marketing_opt_in, partner_transfer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-        .bind(id, prospect.ciphertext, prospect.iv, prospect.keyVersion, createdAt, ...Object.values(permissions).map(Boolean)).run();
+      statements.push(await insert("INSERT INTO prospects"));
     }
+    await env.DB.batch(statements); // both registers or neither
   } catch (error) {
     return htmlMessage("Envoi impossible", "La demande n'a pas pu être enregistrée de façon sécurisée. Réessayez plus tard.", 503);
   }
@@ -251,4 +255,13 @@ async function route(request, env) {
   headers.set("Cache-Control", "no-store");
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
-export default { fetch(request, env) { return route(request, env); } };
+async function purgeExpired(env, now) {
+  const limit = new Date(now);
+  limit.setUTCMonth(limit.getUTCMonth() - 12);
+  const cutoff = Math.floor(limit.getTime() / 1000);
+  await env.DB.batch(["submissions", "prospects"].map((table) => env.DB.prepare(`DELETE FROM ${table} WHERE created_at < ?`).bind(cutoff)));
+}
+export default {
+  fetch(request, env) { return route(request, env); },
+  scheduled(event, env, ctx) { if (env.DB) ctx.waitUntil(purgeExpired(env, event.scheduledTime)); },
+};
