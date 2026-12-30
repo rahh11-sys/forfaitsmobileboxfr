@@ -1,37 +1,85 @@
-"""Overlay the approved design (design.zip) on the generated site, keeping our secure forms."""
+"""Overlay the approved design on the generated site without exposing preview forms."""
 import re
 import sys
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 OLD = "https://forfait-mobile-box.netlify.app"
-OWN_MAIN = ("contact/index.html", "mentions-legales-et-confidentialite/index.html", "merci/index.html")
+OWN_MAIN = (
+    "contact/index.html",
+    "mentions-legales-et-confidentialite/index.html",
+    "merci/index.html",
+)
 MAIN = re.compile(r"<main\b.*?</main>", re.S)
-FORM = re.compile(r'<form class="lead-form".*?</form>', re.S)
-ROBOTS = re.compile(r'<meta name="robots"[^>]*>')
+FORM = re.compile(
+    r'<form\b(?=[^>]*\bclass=["\'][^"\']*\blead-form\b[^"\']*["\'])[^>]*>.*?</form>',
+    re.S,
+)
+ROBOTS = re.compile(r'<meta\s+name=["\']robots["\'][^>]*>', re.I)
+
+
+def safe_target(root: Path, name: str) -> Path:
+    # ZIP names are POSIX paths. Reject absolute paths, traversal and Windows separators.
+    member = PurePosixPath(name)
+    if member.is_absolute() or ".." in member.parts or "\\" in name:
+        raise ValueError(f"Unsafe path in design archive: {name!r}")
+    target = root.joinpath(*member.parts)
+    if root.resolve() not in target.resolve().parents and target.resolve() != root.resolve():
+        raise ValueError(f"Archive path escapes output directory: {name!r}")
+    return target
 
 
 def apply(dist: Path, site_url: str, archive: Path) -> None:
+    dist = dist.resolve()
+    if not dist.is_dir():
+        raise FileNotFoundError(f"Generated site directory does not exist: {dist}")
+    site_url = site_url.rstrip("/")
+
     with zipfile.ZipFile(archive) as z:
-        for name in z.namelist():
-            if name.endswith("/") or name in ("netlify.toml", "robots.txt") or ".." in name:
+        for info in z.infolist():
+            name = info.filename
+            if info.is_dir() or name in ("netlify.toml", "robots.txt"):
                 continue
-            target = dist / name
-            data = z.read(name)
+
+            target = safe_target(dist, name)
+            data = z.read(info)
+
             if name.endswith(".html"):
                 page = ROBOTS.sub("", data.decode("utf-8")).replace(OLD, site_url)
-                own = target.read_text("utf-8") if target.exists() else ""
-                meta = ROBOTS.search(own)
-                if meta:
-                    page = page.replace("</head>", meta.group(0) + "</head>", 1)
-                if name in OWN_MAIN and MAIN.search(own):
-                    page = MAIN.sub(lambda _: MAIN.search(own).group(0), page, count=1)
-                elif FORM.search(page) and FORM.search(own):
-                    page = FORM.sub(lambda _: FORM.search(own).group(0), page, count=1)
-                data = page.replace(" data-preview-form", "").encode("utf-8")
+                own = target.read_text("utf-8") if target.is_file() else ""
+                own_meta = ROBOTS.search(own)
+                if own_meta:
+                    page = page.replace("</head>", own_meta.group(0) + "</head>", 1)
+
+                if name in OWN_MAIN:
+                    own_main = MAIN.search(own)
+                    if own_main:
+                        page_main = MAIN.search(page)
+                        if page_main:
+                            page = page[:page_main.start()] + own_main.group(0) + page[page_main.end():]
+                    elif "data-preview-form" in page:
+                        raise RuntimeError(
+                            f"{name}: preview form found but no generated secure page exists to preserve."
+                        )
+                else:
+                    design_form = FORM.search(page)
+                    if design_form and "data-preview-form" in design_form.group(0):
+                        own_form = FORM.search(own)
+                        if not own_form or "data-preview-form" in own_form.group(0):
+                            raise RuntimeError(
+                                f"{name}: refusing to publish a preview form without a generated secure form."
+                            )
+                        page = page[:design_form.start()] + own_form.group(0) + page[design_form.end():]
+
+                if "data-preview-form" in page:
+                    raise RuntimeError(f"{name}: preview form marker remains after overlay.")
+                data = page.encode("utf-8")
+
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
 
 
 if __name__ == "__main__":
-    apply(Path(sys.argv[1]), sys.argv[2].rstrip("/"), Path(__file__).with_name("design.zip"))
+    if len(sys.argv) != 3:
+        raise SystemExit("Usage: python apply_design.py <generated-site-dir> <public-site-url>")
+    apply(Path(sys.argv[1]), sys.argv[2], Path(__file__).with_name("design.zip"))
