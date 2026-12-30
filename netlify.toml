@@ -1,6 +1,9 @@
 [build]
-  command = 'python build_site.py --output dist --baseurl "" --site-url "https://forfaitsmobilebox.com"'
+  command = "python tools/prepare_netlify_export.py"
   publish = "dist"
+
+[build.environment]
+  PYTHON_VERSION = "3.11"
 
 [[redirects]]
   from = "/api/*"
