@@ -1,0 +1,97 @@
+"""Overlay the approved design on the generated site without exposing preview forms."""
+import re
+import sys
+import zipfile
+from pathlib import Path, PurePosixPath
+
+OLD = "https://forfait-mobile-box.netlify.app"
+OWN_MAIN = (
+    "contact/index.html",
+    "mentions-legales-et-confidentialite/index.html",
+    "merci/index.html",
+)
+MAIN = re.compile(r"<main\b.*?</main>", re.S)
+FORM = re.compile(
+    r'<form\b(?=[^>]*\bclass=["\'][^"\']*\blead-form\b[^"\']*["\'])[^>]*>.*?</form>',
+    re.S,
+)
+ROBOTS = re.compile(r'<meta\s+name=["\']robots["\'][^>]*>', re.I)
+
+
+def safe_target(root: Path, name: str) -> Path:
+    # ZIP names are POSIX paths. Reject absolute paths, traversal and Windows separators.
+    member = PurePosixPath(name)
+    if member.is_absolute() or ".." in member.parts or "\\" in name:
+        raise ValueError(f"Unsafe path in design archive: {name!r}")
+    target = root.joinpath(*member.parts)
+    if root.resolve() not in target.resolve().parents and target.resolve() != root.resolve():
+        raise ValueError(f"Archive path escapes output directory: {name!r}")
+    return target
+
+
+def apply(dist: Path, site_url: str, archive: Path) -> None:
+    dist = dist.resolve()
+    if not dist.is_dir():
+        raise FileNotFoundError(f"Generated site directory does not exist: {dist}")
+    site_url = site_url.rstrip("/")
+
+    with zipfile.ZipFile(archive) as z:
+        for info in z.infolist():
+            name = info.filename.replace("\\", "/")  # ZIPs built on Windows
+            if name.endswith("/") or info.is_dir() or name in ("netlify.toml", "robots.txt"):
+                continue
+
+            target = safe_target(dist, name)
+            data = z.read(info)
+
+            if name.endswith(".html"):
+                page = ROBOTS.sub("", data.decode("utf-8")).replace(OLD, site_url)
+                own = target.read_text("utf-8") if target.is_file() else ""
+                own_meta = ROBOTS.search(own)
+                if own_meta:
+                    page = page.replace("</head>", own_meta.group(0) + "</head>", 1)
+
+                if name in OWN_MAIN:
+                    own_main = MAIN.search(own)
+                    if own_main:
+                        page_main = MAIN.search(page)
+                        if page_main:
+                            page = page[:page_main.start()] + own_main.group(0) + page[page_main.end():]
+                    elif "data-preview-form" in page:
+                        raise RuntimeError(
+                            f"{name}: preview form found but no generated secure page exists to preserve."
+                        )
+                else:
+                    design_form = FORM.search(page)
+                    if design_form and "data-preview-form" in design_form.group(0):
+                        own_form = FORM.search(own)
+                        if not own_form or "data-preview-form" in own_form.group(0):
+                            raise RuntimeError(
+                                f"{name}: refusing to publish a preview form without a generated secure form."
+                            )
+                        page = page[:design_form.start()] + own_form.group(0) + page[design_form.end():]
+                        page = re.sub(r'<p class=["\']preview-note["\'][^>]*>.*?</p>', "", page, flags=re.S)
+
+                if "data-preview-form" in page:
+                    raise RuntimeError(f"{name}: preview form marker remains after overlay.")
+                data = page.encode("utf-8")
+
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+
+
+def apply_home(dist: Path) -> None:
+    here = Path(__file__).parent
+    index = dist / "index.html"
+    home = (here / "home.html").read_text("utf-8")
+    page = MAIN.sub(lambda _: home, index.read_text("utf-8"), count=1)
+    index.write_text(page.replace("</head>", '<link rel="stylesheet" href="/assets/home-m.css"></head>', 1), "utf-8")
+    for name in ("home-m.css", "hero-m.webp"):
+        (dist / "assets" / name).write_bytes((here / name).read_bytes())
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        raise SystemExit("Usage: python apply_design.py <generated-site-dir> <public-site-url>")
+    apply(Path(sys.argv[1]), sys.argv[2], Path(__file__).with_name("design.zip"))
+    apply_home(Path(sys.argv[1]))
