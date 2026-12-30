@@ -70,6 +70,7 @@ def apply(dist: Path, site_url: str, archive: Path) -> None:
                                 f"{name}: refusing to publish a preview form without a generated secure form."
                             )
                         page = page[:design_form.start()] + own_form.group(0) + page[design_form.end():]
+                        page = re.sub(r'<p class=["\']preview-note["\'][^>]*>.*?</p>', "", page, flags=re.S)
 
                 if "data-preview-form" in page:
                     raise RuntimeError(f"{name}: preview form marker remains after overlay.")

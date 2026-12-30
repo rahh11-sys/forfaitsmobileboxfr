@@ -1,0 +1,1596 @@
+headersOrigin = "config"
+plugins = []
+
+[functions]
+
+  [functions."*"]
+
+[build]
+publish = "/opt/build/repo/dist"
+publishOrigin = "config"
+commandOrigin = "config"
+command = "python build_site.py --output dist --baseurl \"\" --site-url \"https://forfait-mobile-box.netlify.app\" --preview"
+
+  [build.environment]
+
+  [build.processing]
+
+    [build.processing.css]
+
+    [build.processing.html]
+
+    [build.processing.images]
+
+    [build.processing.js]
+
+  [build.services]
+
+[[headers]]
+for = "/*"
+
+  [headers.values]
+  X-Robots-Tag = "noindex, nofollow"
+  X-Content-Type-Options = "nosniff"
+  Referrer-Policy = "strict-origin-when-cross-origin"
+  X-Frame-Options = "SAMEORIGIN"
+  Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[redirects]]
+from = "/2026/12/07/introduction-la-vraie-question-nest-pas-ai-je-la-fibre/"
+to = "/articles/introduction-la-vraie-question-nest-pas-ai-je-la-fibre/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/07/pourquoi-deux-voisins-nont-pas-le-meme-debit-avec-la-meme-fibre/"
+to = "/articles/pourquoi-deux-voisins-nont-pas-le-meme-debit-avec-la-meme-fibre/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/09/comprendre-les-prix-promotionnels-des-offres-internet/"
+to = "/articles/comprendre-les-prix-promotionnels-des-offres-internet/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/09/garder-son-numero-en-changeant-doperateur/"
+to = "/articles/garder-son-numero-en-changeant-doperateur/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/10/quel-forfait-mobile-choisir-2027/"
+to = "/articles/quel-forfait-mobile-choisir-2027/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/10/meilleurs-forfaits-mobiles-sans-engagement/"
+to = "/articles/meilleurs-forfaits-mobiles-sans-engagement/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/10/orange-sfr-free-bouygues-quel-operateur-choisir/"
+to = "/articles/orange-sfr-free-bouygues-quel-operateur-choisir/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/10/payer-moins-cher-abonnement-internet/"
+to = "/articles/payer-moins-cher-abonnement-internet/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/10/frais-caches-forfaits-mobiles/"
+to = "/articles/frais-caches-forfaits-mobiles/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/10/fibre-ou-box-5g-quelle-solution-choisir/"
+to = "/articles/fibre-ou-box-5g-quelle-solution-choisir/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/10/ventes-flash-black-friday-forfaits-mobiles-box-internet/"
+to = "/articles/ventes-flash-black-friday-forfaits-mobiles-box-internet/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/10/free-ou-bouygues-telecom-lequel-choisir/"
+to = "/articles/free-ou-bouygues-telecom-lequel-choisir/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/10/red-by-sfr-ou-sosh-quelle-offre-choisir/"
+to = "/articles/red-by-sfr-ou-sosh-quelle-offre-choisir/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/10/orange-ou-sfr-quel-operateur-choisir/"
+to = "/articles/orange-ou-sfr-quel-operateur-choisir/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/10/comment-savoir-si-son-logement-est-eligible-a-la-fibre/"
+to = "/articles/comment-savoir-si-son-logement-est-eligible-a-la-fibre/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/10/comment-changer-de-fournisseur-internet/"
+to = "/articles/comment-changer-de-fournisseur-internet/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/11/quel-forfait-mobile-choisir-consommation/"
+to = "/articles/quel-forfait-mobile-choisir-consommation/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/11/meilleur-forfait-mobile-100-go/"
+to = "/articles/meilleur-forfait-mobile-100-go/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/11/forfait-mobile-200-go/"
+to = "/articles/forfait-mobile-200-go/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/11/forfait-mobile-moins-5-euros/"
+to = "/articles/forfait-mobile-moins-5-euros/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/11/forfait-mobile-moins-10-euros/"
+to = "/articles/forfait-mobile-moins-10-euros/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/11/forfait-free-2-euros-avis/"
+to = "/articles/forfait-free-2-euros-avis/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/11/forfait-mobile-etudiant/"
+to = "/articles/forfait-mobile-etudiant/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/11/forfait-mobile-adolescent/"
+to = "/articles/forfait-mobile-adolescent/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/11/forfait-mobile-senior/"
+to = "/articles/forfait-mobile-senior/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/11/forfait-mobile-voyage-europe/"
+to = "/articles/forfait-mobile-voyage-europe/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/11/mvno-ain-01-couverture-fiabilite/"
+to = "/articles/mvno-ain-01-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/11/forfait-mobile-mvno-mayotte-976-couverture/"
+to = "/articles/forfait-mobile-mvno-mayotte-976-couverture/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-val-doise-95-couverture-fiabilite/"
+to = "/articles/mvno-val-doise-95-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-val-de-marne-94-couverture-fiabilite/"
+to = "/articles/mvno-val-de-marne-94-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-seine-saint-denis-93-couverture-fiabilite/"
+to = "/articles/mvno-seine-saint-denis-93-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-hauts-de-seine-92-couverture-fiabilite/"
+to = "/articles/mvno-hauts-de-seine-92-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-essonne-91-couverture-fiabilite/"
+to = "/articles/mvno-essonne-91-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-aisne-02-couverture-fiabilite/"
+to = "/articles/mvno-aisne-02-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-territoire-de-belfort-90-couverture-fiabilite/"
+to = "/articles/mvno-territoire-de-belfort-90-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-alpes-de-haute-provence-04-couverture-fiabilite/"
+to = "/articles/mvno-alpes-de-haute-provence-04-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-hautes-alpes-05-couverture-fiabilite/"
+to = "/articles/mvno-hautes-alpes-05-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-alpes-maritimes-06-couverture-fiabilite/"
+to = "/articles/mvno-alpes-maritimes-06-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-bouches-du-rhone-13-couverture-fiabilite/"
+to = "/articles/mvno-bouches-du-rhone-13-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-var-83-couverture-fiabilite/"
+to = "/articles/mvno-var-83-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-vaucluse-84-couverture-fiabilite/"
+to = "/articles/mvno-vaucluse-84-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-cote-d-or-21-couverture-fiabilite/"
+to = "/articles/mvno-cote-d-or-21-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-doubs-25-couverture-fiabilite/"
+to = "/articles/mvno-doubs-25-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-jura-39-couverture-fiabilite/"
+to = "/articles/mvno-jura-39-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-nievre-58-couverture-fiabilite/"
+to = "/articles/mvno-nievre-58-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-haute-saone-70-couverture-fiabilite/"
+to = "/articles/mvno-haute-saone-70-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-saone-et-loire-71-couverture-fiabilite/"
+to = "/articles/mvno-saone-et-loire-71-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-yonne-89-couverture-fiabilite/"
+to = "/articles/mvno-yonne-89-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-calvados-14-couverture-fiabilite/"
+to = "/articles/mvno-calvados-14-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-cotes-d-armor-22-couverture-fiabilite/"
+to = "/articles/mvno-cotes-d-armor-22-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-eure-27-couverture-fiabilite/"
+to = "/articles/mvno-eure-27-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-finistere-29-couverture-fiabilite/"
+to = "/articles/mvno-finistere-29-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-ille-et-vilaine-35-couverture-fiabilite/"
+to = "/articles/mvno-ille-et-vilaine-35-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-manche-50-couverture-fiabilite/"
+to = "/articles/mvno-manche-50-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-morbihan-56-couverture-fiabilite/"
+to = "/articles/mvno-morbihan-56-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-orne-61-couverture-fiabilite/"
+to = "/articles/mvno-orne-61-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-seine-maritime-76-couverture-fiabilite/"
+to = "/articles/mvno-seine-maritime-76-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-ardennes-08-couverture-fiabilite/"
+to = "/articles/mvno-ardennes-08-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-aube-10-couverture-fiabilite/"
+to = "/articles/mvno-aube-10-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-marne-51-couverture-fiabilite/"
+to = "/articles/mvno-marne-51-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-haute-marne-52-couverture-fiabilite/"
+to = "/articles/mvno-haute-marne-52-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-meurthe-et-moselle-54-couverture-fiabilite/"
+to = "/articles/mvno-meurthe-et-moselle-54-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-meuse-55-couverture-fiabilite/"
+to = "/articles/mvno-meuse-55-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-moselle-57-couverture-fiabilite/"
+to = "/articles/mvno-moselle-57-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-bas-rhin-67-couverture-fiabilite/"
+to = "/articles/mvno-bas-rhin-67-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-haut-rhin-68-couverture-fiabilite/"
+to = "/articles/mvno-haut-rhin-68-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-vosges-88-couverture-fiabilite/"
+to = "/articles/mvno-vosges-88-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-ariege-09-couverture-fiabilite/"
+to = "/articles/mvno-ariege-09-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-aude-11-couverture-fiabilite/"
+to = "/articles/mvno-aude-11-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-aveyron-12-couverture-fiabilite/"
+to = "/articles/mvno-aveyron-12-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-gard-30-couverture-fiabilite/"
+to = "/articles/mvno-gard-30-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-haute-garonne-31-couverture-fiabilite/"
+to = "/articles/mvno-haute-garonne-31-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-gers-32-couverture-fiabilite/"
+to = "/articles/mvno-gers-32-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-herault-34-couverture-fiabilite/"
+to = "/articles/mvno-herault-34-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-lot-46-couverture-fiabilite/"
+to = "/articles/mvno-lot-46-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-lozere-48-couverture-fiabilite/"
+to = "/articles/mvno-lozere-48-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-hautes-pyrenees-65-couverture-fiabilite/"
+to = "/articles/mvno-hautes-pyrenees-65-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-pyrenees-orientales-66-couverture-fiabilite/"
+to = "/articles/mvno-pyrenees-orientales-66-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-tarn-81-couverture-fiabilite/"
+to = "/articles/mvno-tarn-81-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-tarn-et-garonne-82-couverture-fiabilite/"
+to = "/articles/mvno-tarn-et-garonne-82-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-charente-16-couverture-fiabilite/"
+to = "/articles/mvno-charente-16-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-charente-maritime-17-couverture-fiabilite/"
+to = "/articles/mvno-charente-maritime-17-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-correze-19-couverture-fiabilite/"
+to = "/articles/mvno-correze-19-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-creuse-23-couverture-fiabilite/"
+to = "/articles/mvno-creuse-23-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-dordogne-24-couverture-fiabilite/"
+to = "/articles/mvno-dordogne-24-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-gironde-33-couverture-fiabilite/"
+to = "/articles/mvno-gironde-33-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-landes-40-couverture-fiabilite/"
+to = "/articles/mvno-landes-40-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-lot-et-garonne-47-couverture-fiabilite/"
+to = "/articles/mvno-lot-et-garonne-47-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-deux-sevres-79-couverture-fiabilite/"
+to = "/articles/mvno-deux-sevres-79-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-vienne-86-couverture-fiabilite/"
+to = "/articles/mvno-vienne-86-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-haute-vienne-87-couverture-fiabilite/"
+to = "/articles/mvno-haute-vienne-87-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-cher-18-couverture-fiabilite/"
+to = "/articles/mvno-cher-18-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-eure-et-loir-28-couverture-fiabilite/"
+to = "/articles/mvno-eure-et-loir-28-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-indre-36-couverture-fiabilite/"
+to = "/articles/mvno-indre-36-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-indre-et-loire-37-couverture-fiabilite/"
+to = "/articles/mvno-indre-et-loire-37-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-loir-et-cher-41-couverture-fiabilite/"
+to = "/articles/mvno-loir-et-cher-41-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-loiret-45-couverture-fiabilite/"
+to = "/articles/mvno-loiret-45-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-loire-atlantique-44-couverture-fiabilite/"
+to = "/articles/mvno-loire-atlantique-44-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-maine-et-loire-49-couverture-fiabilite/"
+to = "/articles/mvno-maine-et-loire-49-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-mayenne-53-couverture-fiabilite/"
+to = "/articles/mvno-mayenne-53-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-sarthe-72-couverture-fiabilite/"
+to = "/articles/mvno-sarthe-72-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-vendee-85-couverture-fiabilite/"
+to = "/articles/mvno-vendee-85-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-corse-du-sud-2a-couverture-fiabilite/"
+to = "/articles/mvno-corse-du-sud-2a-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-haute-corse-2b-couverture-fiabilite/"
+to = "/articles/mvno-haute-corse-2b-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-nord-59-couverture-fiabilite/"
+to = "/articles/mvno-nord-59-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-oise-60-couverture-fiabilite/"
+to = "/articles/mvno-oise-60-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-pas-de-calais-62-couverture-fiabilite/"
+to = "/articles/mvno-pas-de-calais-62-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-somme-80-couverture-fiabilite/"
+to = "/articles/mvno-somme-80-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/forfait-mobile-mvno-guadeloupe-971-couverture/"
+to = "/articles/forfait-mobile-mvno-guadeloupe-971-couverture/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/forfait-mobile-mvno-martinique-972-couverture/"
+to = "/articles/forfait-mobile-mvno-martinique-972-couverture/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/forfait-mobile-mvno-guyane-973-couverture/"
+to = "/articles/forfait-mobile-mvno-guyane-973-couverture/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/forfait-mobile-mvno-la-reunion-974-couverture/"
+to = "/articles/forfait-mobile-mvno-la-reunion-974-couverture/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-auvergne-rhone-alpes-fiabilite-reseaux/"
+to = "/articles/mvno-auvergne-rhone-alpes-fiabilite-reseaux/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-allier-03-couverture-fiabilite/"
+to = "/articles/mvno-allier-03-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-ardeche-07-couverture-fiabilite/"
+to = "/articles/mvno-ardeche-07-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-cantal-15-couverture-fiabilite/"
+to = "/articles/mvno-cantal-15-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-drome-26-couverture-fiabilite/"
+to = "/articles/mvno-drome-26-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-isere-38-couverture-fiabilite/"
+to = "/articles/mvno-isere-38-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-loire-42-couverture-fiabilite/"
+to = "/articles/mvno-loire-42-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-haute-loire-43-couverture-fiabilite/"
+to = "/articles/mvno-haute-loire-43-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-puy-de-dome-63-couverture-fiabilite/"
+to = "/articles/mvno-puy-de-dome-63-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-rhone-69-couverture-fiabilite/"
+to = "/articles/mvno-rhone-69-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-savoie-73-couverture-fiabilite/"
+to = "/articles/mvno-savoie-73-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-haute-savoie-74-couverture-fiabilite/"
+to = "/articles/mvno-haute-savoie-74-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-paris-75-couverture-fiabilite/"
+to = "/articles/mvno-paris-75-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-seine-et-marne-77-couverture-fiabilite/"
+to = "/articles/mvno-seine-et-marne-77-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-yvelines-78-couverture-fiabilite/"
+to = "/articles/mvno-yvelines-78-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/mvno-pyrenees-atlantiques-64-couverture-fiabilite/"
+to = "/articles/mvno-pyrenees-atlantiques-64-couverture-fiabilite/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/guide-mvno-couverture-mobile-par-departement/"
+to = "/articles/guide-mvno-couverture-mobile-par-departement/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
+
+[[redirects]]
+from = "/2026/12/12/bienvenue-premiere-lettre-information-telecom/"
+to = "/articles/bienvenue-premiere-lettre-information-telecom/"
+status = 301
+force = false
+
+  [redirects.query]
+
+  [redirects.conditions]
+
+  [redirects.headers]
