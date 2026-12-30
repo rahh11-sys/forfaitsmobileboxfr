@@ -82,12 +82,22 @@ def apply(dist: Path, site_url: str, archive: Path) -> None:
 
 def apply_home(dist: Path) -> None:
     here = Path(__file__).parent
-    index = dist / "index.html"
-    home = (here / "home.html").read_text("utf-8")
-    page = MAIN.sub(lambda _: home, index.read_text("utf-8"), count=1)
-    index.write_text(page.replace("</head>", '<link rel="stylesheet" href="/assets/home-m.css"></head>', 1), "utf-8")
-    for name in ("home-m.css", "hero-m.webp"):
-        (dist / "assets" / name).write_bytes((here / name).read_bytes())
+    links = [("/", "Accueil"), ("/forfaits-mobiles/", "Forfaits mobiles"), ("/box-fibre/", "Box fibre"),
+             ("/guides-et-conseils/", "Guides"), ("/articles/", "Articles"), ("/a-propos/", "À propos")]
+    for file in dist.rglob("index.html"):
+        page = file.read_text("utf-8")
+        here_url = "/" + file.parent.relative_to(dist).as_posix().strip(".") + "/"
+        nav = "".join(f'<a class="{"on" if u == here_url.replace("//", "/") else ""}" href="{u}">{t}</a>' for u, t in links)
+        header = ('<header class="mh"><div><a class="l" href="/"><img src="/assets/logo-m.webp" alt=""><span><b>FMB-FR</b>'
+                  f'<small>Forfait Mobile Box</small></span></a><nav>{nav}</nav><a class="k" href="/contact/">✉ Contact</a>'
+                  f'<details><summary aria-label="Menu">☰</summary>{nav}<a href="/contact/">Contact</a></details></div></header>')
+        page = re.sub(r"<header\b.*?</header>", lambda _: header, page, count=1, flags=re.S)
+        if file == dist / "index.html":
+            home = (here / "home.html").read_text("utf-8")
+            page = MAIN.sub(lambda _: home, page, count=1)
+        file.write_text(page.replace("</head>", '<link rel="stylesheet" href="/assets/home-m.css"></head>', 1), "utf-8")
+    for source in [here / "home-m.css", *here.glob("*.webp")]:
+        (dist / "assets" / source.name).write_bytes(source.read_bytes())
 
 
 if __name__ == "__main__":
