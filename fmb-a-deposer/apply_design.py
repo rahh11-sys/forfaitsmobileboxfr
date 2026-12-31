@@ -80,6 +80,12 @@ def apply(dist: Path, site_url: str, archive: Path) -> None:
             target.write_bytes(data)
 
 
+COOKIES = ('<section id="cookies"><h2>7. Cookies et mesure d’audience</h2><p>Avec votre accord uniquement, nous utilisons Google Analytics 4 (Google) '
+           'pour compter les visites et quelques actions : demande envoyée, clic vers la comparaison ou le test d’éligibilité. '
+           'Le contenu des formulaires n’est pas transmis. Les cookies durent au maximum 13 mois et votre choix est conservé 6 mois. '
+           'Google peut traiter ces données hors de l’Union européenne. Vous pouvez changer d’avis avec le lien « Gérer les cookies » en bas de page.</p></section>')
+
+
 def apply_home(dist: Path) -> None:
     here = Path(__file__).parent
     links = [("/", "Accueil"), ("/forfaits-mobiles/", "Forfaits mobiles"), ("/box-fibre/", "Box fibre"),
@@ -95,8 +101,13 @@ def apply_home(dist: Path) -> None:
         if file == dist / "index.html":
             home = (here / "home.html").read_text("utf-8")
             page = MAIN.sub(lambda _: home, page, count=1)
+        if file.parent.name == "mentions-legales-et-confidentialite":
+            page, n = re.subn(r"<h[23][^>]*>\s*(?:<strong>)?\s*7\. Cookies.*?(?=<h[23][^>]*>\s*(?:<strong>)?\s*8\.)", lambda _: COOKIES, page, count=1, flags=re.S)
+            if not n:
+                raise ValueError("Privacy section 7 not found")
+        page = page.replace("</body>", '<script src="/assets/consent.js" defer></script></body>', 1)
         file.write_text(page.replace("</head>", '<link rel="stylesheet" href="/assets/home-m.css"></head>', 1), "utf-8")
-    for source in [here / "home-m.css", *here.glob("*.webp")]:
+    for source in [here / "home-m.css", here / "consent.js", *here.glob("*.webp")]:
         (dist / "assets" / source.name).write_bytes(source.read_bytes())
 
 
