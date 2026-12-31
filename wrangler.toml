@@ -20,8 +20,8 @@ database_id = "d9e988ef-cc69-4c4b-a6a2-e2079fbe6f71"
 migrations_dir = "migrations"
 
 [vars]
-LEAD_COLLECTION_ENABLED = "false"
-ADMIN_API_ENABLED = "false"
+LEAD_COLLECTION_ENABLED = "true"
+ADMIN_API_ENABLED = "true"
 LEAD_ENCRYPTION_KEY_VERSION = "1"
 ALLOWED_ORIGINS = "https://forfaitsmobilebox.com,https://forfaitsmobileboxfr.netlify.app,https://forfaitsmobileboxfr.forfaitsmobileboxfr.workers.dev"
 
