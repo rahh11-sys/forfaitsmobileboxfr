@@ -67,6 +67,10 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn('id="eligibility-form"', home)
         self.assertIn('name="consent" type="checkbox" required', home)
         self.assertIn('id="eligibility-technologies"', home)
+        for asset in ("service-mobile.webp", "service-fibre.webp", "univers-4g.webp",
+                      "univers-5g.webp", "univers-fibre.webp", "service-conseil.webp"):
+            self.assertIn(asset, home)
+            self.assertTrue((ROOT / "fmb-a-deposer" / asset).is_file())
         self.assertIn("grid-template-columns:1fr", css)
         self.assertIn("/api/fixed-eligibility", script)
         self.assertIn("sessionStorage.setItem", script)
