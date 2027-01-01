@@ -206,7 +206,7 @@
   inset:0 0 0 41%;
   background:
     linear-gradient(90deg,#06172f 0%,rgba(6,23,47,.82) 11%,rgba(6,23,47,.08) 58%,rgba(6,23,47,.14) 100%),
-    url(/assets/hero-m.webp) right 48%/auto 116% no-repeat;
+    url(/assets/hero-refined.webp) right 48%/cover no-repeat;
   opacity:.96;
 }
 .modern-home .hero-inner {
