@@ -21,15 +21,46 @@ export async function resolveAddressCoordinates(body) {
   endpoint.searchParams.set("q",[street,postalCode,city].join(" "));
   endpoint.searchParams.set("index","address");
   endpoint.searchParams.set("limit","1");
-  const response=await fetch(endpoint.toString(),{headers:{accept:"application/json"},signal:AbortSignal.timeout(7000)});
-  if(!response.ok) throw new Error("lookup_unavailable");
-  const feature=(await response.json()).features?.[0];
-  if(!feature) return null;
-  const coordinates=feature.geometry?.coordinates||[];
-  const longitude=Number(coordinates[0]), latitude=Number(coordinates[1]);
-  if(!Number.isFinite(latitude)||!Number.isFinite(longitude)) return null;
-  const inseeCode=cleanAddressPart(feature.properties?.citycode,5).toUpperCase();
-  return {latitude,longitude,inseeCode};
+  try {
+    const response=await fetch(endpoint.toString(),{headers:{accept:"application/json"},signal:AbortSignal.timeout(7000)});
+    if(response.ok) {
+      const feature=(await response.json()).features?.[0];
+      if(feature) {
+        const coordinates=feature.geometry?.coordinates||[];
+        const longitude=Number(coordinates[0]), latitude=Number(coordinates[1]);
+        if(Number.isFinite(latitude)&&Number.isFinite(longitude)) {
+          const inseeCode=cleanAddressPart(feature.properties?.citycode,5).toUpperCase();
+          if(inseeCode) return {latitude,longitude,inseeCode};
+        }
+      }
+    }
+  } catch {}
+
+  // If IGN/BAN is momentarily unavailable, retain the fixed-eligibility test:
+  // resolve the postal code and commune through the public French communes API.
+  const communeEndpoint=new URL("https://geo.api.gouv.fr/communes");
+  communeEndpoint.searchParams.set("codePostal",postalCode);
+  communeEndpoint.searchParams.set("nom",city);
+  communeEndpoint.searchParams.set("fields","code,nom,codesPostaux,centre");
+  communeEndpoint.searchParams.set("format","json");
+  communeEndpoint.searchParams.set("geometry","centre");
+  try {
+    const response=await fetch(communeEndpoint.toString(),{headers:{accept:"application/json"},signal:AbortSignal.timeout(7000)});
+    if(!response.ok) throw new Error("lookup_unavailable");
+    const communes=await response.json();
+    const normalizedCity=city.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+    const match=(Array.isArray(communes)?communes:[]).find((commune)=>{
+      const name=String(commune?.nom||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+      return name===normalizedCity || normalizedCity.includes(name) || name.includes(normalizedCity);
+    }) || communes?.[0];
+    const inseeCode=cleanAddressPart(match?.code,5).toUpperCase();
+    if(!inseeCode || !/^[0-9A-Z]{5}$/.test(inseeCode)) throw new Error("lookup_unavailable");
+    const coordinates=match?.centre?.coordinates||[];
+    const longitude=Number(coordinates[0]), latitude=Number(coordinates[1]);
+    return {latitude:Number.isFinite(latitude)?latitude:null,longitude:Number.isFinite(longitude)?longitude:null,inseeCode};
+  } catch {
+    throw new Error("lookup_unavailable");
+  }
 }
 export async function geocodeAddress(request) {
   if (request.method !== "POST") return json({error:"method_not_allowed"},405);
