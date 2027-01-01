@@ -67,12 +67,11 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn('id="eligibility-form"', home)
         self.assertIn('name="consent" type="checkbox" required', home)
         self.assertIn('id="eligibility-technologies"', home)
-        for design_asset in ("design-hero.png", "design-card-compare.png",
-                             "design-card-guides.png", "design-card-contact.png",
-                             "design-mobile.png", "design-fibre.png",
-                             "design-4g.png", "design-5g.png"):
-            self.assertIn(design_asset, home)
-            self.assertTrue((ROOT / "fmb-a-deposer" / design_asset).is_file())
+        for refined_asset in ("hero-refined.webp", "service-mobile-refined.webp",
+                              "service-fibre-refined.webp", "4g-refined.webp",
+                              "5g-refined.webp", "conseil-refined.webp"):
+            self.assertIn(refined_asset, home)
+            self.assertTrue((ROOT / "fmb-a-deposer" / refined_asset).is_file())
         self.assertIn("grid-template-columns:1fr", css)
         self.assertIn("/api/fixed-eligibility", script)
         self.assertIn("sessionStorage.setItem", script)

@@ -113,8 +113,7 @@ def apply_home(dist: Path) -> None:
                 raise ValueError("Privacy section 7 not found")
         page = page.replace("</body>", '<script src="/assets/consent.js" defer></script><script src="/assets/eligibility.js" defer></script></body>', 1)
         file.write_text(page.replace("</head>", '<link rel="stylesheet" href="/assets/home-m.css"></head>', 1), "utf-8")
-    for source in [here / "home-m.css", here / "consent.js", here / "eligibility.js",
-                   *here.glob("*.webp"), *here.glob("design-*.png")]:
+    for source in [here / "home-m.css", here / "consent.js", here / "eligibility.js", *here.glob("*.webp")]:
         (dist / "assets" / source.name).write_bytes(source.read_bytes())
 
 
