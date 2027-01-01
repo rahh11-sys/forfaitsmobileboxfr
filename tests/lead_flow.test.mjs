@@ -66,3 +66,90 @@ test("simple contact request needs a message, not a city", async () => {
   assert.equal((await send(e, { ...contact, message: "Bonjour" })).status, 303);
   assert.equal(count(e, "submissions"), 1);
 });
+
+const coverageSample = {
+  code_insee: "75056",
+  commune: "Paris",
+  departement: "Paris",
+  locaux: 1688186,
+  technologies: {
+    ftth: { eligibles: 1634350, couverture: 96.8 },
+    coaxial: { eligibles: 1091990, couverture: 64.7 },
+    cuivre: { eligibles: 1688034, couverture: 100 },
+    quatre_g_fixe: { eligibles: 1688159, couverture: 100 },
+    thd_radio: { eligibles: 0, couverture: 0 },
+    satellite: { eligibles: 1688159, couverture: 100 },
+  },
+  millesime: "2026-09-30",
+  source: "ARCEP — Ma connexion internet",
+  licence: "Licence Ouverte 2.0",
+};
+async function withCoverageSource(run) {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.startsWith("https://data.geopf.fr/geocodage/search")) {
+      return new Response(JSON.stringify({ features: [{
+        geometry: { coordinates: [2.35, 48.86] },
+        properties: { citycode: "75056" },
+      }] }), { headers: { "content-type": "application/json" } });
+    }
+    if (url === "https://comparateurinternet.fr/api/v1/communes/75056") {
+      return new Response(JSON.stringify(coverageSample), { headers: { "content-type": "application/json" } });
+    }
+    throw new Error(`Unexpected external request: ${url}`);
+  };
+  try { await run(); } finally { globalThis.fetch = originalFetch; }
+}
+async function requestEligibility(e, consent = true) {
+  return worker.fetch(new Request(`${origin}/api/fixed-eligibility`, {
+    method: "POST",
+    headers: { Origin: origin, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      street: "10 rue de Rivoli",
+      postal_code: "75001",
+      city: "Paris",
+      consent,
+    }),
+  }), e);
+}
+async function decryptLead(e) {
+  const record = e.DB.db.prepare("SELECT encrypted_data, iv FROM submissions").get();
+  const keyMaterial = Buffer.from(e.LEAD_ENCRYPTION_KEY, "base64");
+  const key = await crypto.subtle.importKey("raw", keyMaterial, "AES-GCM", false, ["decrypt"]);
+  const plaintext = await crypto.subtle.decrypt({
+    name: "AES-GCM", iv: Buffer.from(record.iv, "base64"),
+  }, key, Buffer.from(record.encrypted_data, "base64"));
+  return JSON.parse(new TextDecoder().decode(plaintext));
+}
+
+test("fixed eligibility needs consent and returns normalized commune data", async () => {
+  await withCoverageSource(async () => {
+    const e = env();
+    assert.equal((await requestEligibility(e, false)).status, 400);
+    const response = await requestEligibility(e);
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.result.codeInsee, "75056");
+    assert.equal(body.result.commune, "Paris");
+    assert.equal(body.result.technologies.length, 6);
+    assert.equal(body.result.millesime, "2026-09-30");
+    assert.ok(body.receipt);
+
+    assert.equal((await send(e, { eligibility_receipt: body.receipt })).status, 303);
+    const stored = await decryptLead(e);
+    assert.equal(stored.eligibility_result.codeInsee, "75056");
+    assert.equal(stored.eligibility_result.technologies[0].coveragePercent, 96.8);
+  });
+});
+
+test("fixed eligibility receipt cannot be forged or reused with another postal code", async () => {
+  await withCoverageSource(async () => {
+    const e = env();
+    const response = await requestEligibility(e);
+    const { receipt } = await response.json();
+    assert.equal((await send(e, { eligibility_receipt: `${receipt}tampered` })).status, 400);
+    assert.equal((await send(e, { eligibility_receipt: receipt, postal_code: "75002" })).status, 400);
+    assert.equal(count(e, "submissions"), 0);
+  });
+});

@@ -28,7 +28,8 @@ export async function resolveAddressCoordinates(body) {
   const coordinates=feature.geometry?.coordinates||[];
   const longitude=Number(coordinates[0]), latitude=Number(coordinates[1]);
   if(!Number.isFinite(latitude)||!Number.isFinite(longitude)) return null;
-  return {latitude,longitude};
+  const inseeCode=cleanAddressPart(feature.properties?.citycode,5).toUpperCase();
+  return {latitude,longitude,inseeCode};
 }
 export async function geocodeAddress(request) {
   if (request.method !== "POST") return json({error:"method_not_allowed"},405);

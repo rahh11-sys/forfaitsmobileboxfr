@@ -44,6 +44,8 @@ class StaticBuildTests(unittest.TestCase):
             self.assertIn('action="/api/leads"', contact)
             self.assertIn('name="phone" type="tel"', contact)
             self.assertIn('name="consent_processing"', contact)
+            self.assertIn('name="eligibility_receipt"', contact)
+            self.assertIn('id="formulaire"', contact)
             self.assertIn('name="contact_email_reply"', contact)
             self.assertIn('name="contact_phone_call"', contact)
             self.assertIn('name="marketing_opt_in"', contact)
@@ -57,6 +59,70 @@ class StaticBuildTests(unittest.TestCase):
             thank_you = (output / "merci" / "index.html").read_text(encoding="utf-8")
             self.assertIn('content="noindex,nofollow"', thank_you)
             self.assertNotIn("https://example.test/merci/", (output / "sitemap.xml").read_text(encoding="utf-8"))
+
+    def test_homepage_has_responsive_fixed_coverage_test(self):
+        home = (ROOT / "fmb-a-deposer" / "home-modern.html").read_text(encoding="utf-8")
+        css = (ROOT / "fmb-a-deposer" / "home-m.css").read_text(encoding="utf-8")
+        script = (ROOT / "fmb-a-deposer" / "eligibility.js").read_text(encoding="utf-8")
+        self.assertIn('id="eligibility-form"', home)
+        self.assertIn('name="consent" type="checkbox" required', home)
+        self.assertIn('id="eligibility-technologies"', home)
+        for refined_asset in ("hero-refined.webp", "service-mobile-refined.webp",
+                              "service-fibre-refined.webp", "4g-refined.webp",
+                              "5g-refined.webp", "conseil-refined.webp"):
+            self.assertIn(refined_asset, home)
+            self.assertTrue((ROOT / "fmb-a-deposer" / refined_asset).is_file())
+        self.assertIn("grid-template-columns:1fr", css)
+        self.assertIn("/api/fixed-eligibility", script)
+        self.assertIn("sessionStorage.setItem", script)
+
+    def test_visual_overlay_resolves_design_archive_from_repository_root(self):
+        data = {
+            "source_url": "https://forfaitsmobileboxfr.wordpress.com",
+            "items": [
+                {
+                    "type": "page", "id": "1", "title": "Accueil",
+                    "slug": "accueil", "date": "2026-12-14",
+                    "url": "https://forfaitsmobileboxfr.wordpress.com/",
+                    "content": "<h1>Accueil</h1>",
+                },
+                {
+                    "type": "page", "id": "52", "title": "Contact",
+                    "slug": "contact", "date": "2026-12-14",
+                    "url": "https://forfaitsmobileboxfr.wordpress.com/contact/",
+                    "content": "<h1>Contact</h1><form class='lead-form'><input name='secret'></form>",
+                },
+                {
+                    "type": "page", "id": "16", "title": "Demander une comparaison",
+                    "slug": "demander-une-comparaison", "date": "2026-12-14",
+                    "url": "https://forfaitsmobileboxfr.wordpress.com/demander-une-comparaison/",
+                    "content": "<h1>Comparaison</h1><form class='lead-form'><input name='secret'></form>",
+                },
+                {
+                    "type": "page", "id": "53", "title": "Mentions",
+                    "slug": "mentions-legales-et-confidentialite", "date": "2026-12-14",
+                    "url": "https://forfaitsmobileboxfr.wordpress.com/mentions-legales-et-confidentialite/",
+                    "content": "<h2>7. Cookies</h2><p>Ancien texte</p><h2>8. Autres</h2>",
+                },
+                {
+                    "type": "page", "id": "54", "title": "Merci",
+                    "slug": "merci", "date": "2026-12-14",
+                    "url": "https://forfaitsmobileboxfr.wordpress.com/merci/",
+                    "content": "<h1>Merci</h1>",
+                },
+            ],
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "dist"
+            build_site.build_site(data, output, "", "https://example.test")
+            overlay = ROOT / "fmb-a-deposer" / "apply_design.py"
+            subprocess.run(
+                [sys.executable, str(overlay), str(output), "https://example.test"],
+                check=True,
+            )
+            home = (output / "index.html").read_text(encoding="utf-8")
+            self.assertIn('id="eligibility-form"', home)
+            self.assertIn('href="/assets/home-m.css"', home)
 
     def test_retention_is_twelve_months_as_approved(self):
         worker = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")

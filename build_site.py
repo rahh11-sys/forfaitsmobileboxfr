@@ -264,12 +264,13 @@ def lead_form(slug: str, baseurl: str) -> str:
         '<option value="Référence PTO">Par référence PTO</option>'
         '<option value="Adresse et PTO">Par adresse et PTO</option>'
     )
-    return f"""<section class="lead-form-wrap" aria-labelledby="lead-form-title">
+    return f"""<section id="formulaire" class="lead-form-wrap" aria-labelledby="lead-form-title">
   <h2 id="lead-form-title">{heading}</h2>
   <p>Votre demande est traitée en interne par Forfait Mobile Box. Aucune transmission à un opérateur ou partenaire commercial n'est effectuée par ce formulaire.</p>
   <form class="lead-form" method="post" action="{site_url('/api/leads', baseurl)}">
     <label>Nom et prénom <input name="name" type="text" maxlength="120" autocomplete="name" required></label>
     <label>Adresse e-mail <input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+    <input type="hidden" name="eligibility_receipt" value="">
     <label>Téléphone (facultatif) <input name="phone" type="tel" maxlength="30" autocomplete="tel"></label>
     <label>{type_label} <select name="request_type" required><option value="">Choisir</option>{type_options}</select></label>
     <label>Adresse ou voie (facultatif) <input name="street" type="text" maxlength="180" autocomplete="street-address"></label>
