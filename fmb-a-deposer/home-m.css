@@ -73,3 +73,116 @@
 @media(max-width:900px){.modern-home .hero{min-height:350px}.eligibility-panel{grid-template-columns:1fr;gap:16px}.modern-services{grid-template-columns:repeat(2,minmax(0,1fr))}.modern-services .service-card{min-height:210px}}
 @media(max-width:600px){.modern-home .hero{min-height:0;padding:28px 0 24px}.modern-home .hero:after{inset:28% 0 0 15%;background:linear-gradient(180deg,#08182f 0%,#08182f55 50%,#08182f16 100%),url(/assets/hero-m.webp) 58% center/cover no-repeat;opacity:.72}.modern-home .hero-inner{width:calc(100% - 28px);padding:12px 4px}.modern-home h1{font-size:clamp(38px,11vw,54px)}.modern-home .hero-copy{max-width:30rem;font-size:16px}.modern-home .hero .b{width:100%;margin:0 0 9px}.home-content{width:calc(100% - 24px);padding-top:12px}.eligibility-panel{gap:14px;padding:17px;border-radius:18px}.eligibility-form{grid-template-columns:1fr}.eligibility-pending{flex-direction:column}.eligibility-pending .b{width:100%}.modern-services{grid-template-columns:1fr 1fr;gap:9px}.modern-services .service-card{min-height:172px;border-radius:14px}.modern-services .service-copy{padding:12px}.modern-services .service-copy b{font-size:16px}.modern-services .service-copy small{font-size:11px}.modern-trust{grid-template-columns:1fr;gap:8px}.modern-contact{align-items:stretch;flex-direction:column;padding:18px}.modern-contact .b{width:100%}.eligibility-results .b{width:100%}}
 @media(max-width:370px){.modern-services{grid-template-columns:1fr}.modern-services .service-card{min-height:190px}}
+
+/* Homepage layout follows the navy-and-gold telecom reference, while keeping the test usable on phones. */
+.modern-home{background:#fbf8f2;color:#101f39}
+.modern-home .hero{min-height:342px;padding:28px 0;background:radial-gradient(ellipse at 72% 60%,#104a85 0,#092d59 42%,#061a36 82%);color:#fff}
+.modern-home .hero:after{inset:0 0 0 34%;background:linear-gradient(90deg,#061a36 0%,#061a3622 40%,#061a3600 75%),url(/assets/hero-m.webp) right center/auto 116% no-repeat;opacity:.95}
+.modern-home .hero-inner{width:min(100% - 40px,1320px);padding:12px 20px}
+.modern-home .tag{display:inline-flex;align-items:center;margin:0 0 10px;padding:5px 14px;border:1px solid #e8c66d;border-radius:999px;color:#f3d990;font-size:13px;letter-spacing:.02em}
+.modern-home h1{max-width:600px;margin:0 0 11px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(42px,5.2vw,66px);line-height:.94;letter-spacing:-.025em}
+.modern-home h1 span{color:#f1cb72}
+.modern-home .hero-copy{max-width:475px;margin:0 0 16px;color:#f0f3f8;font-size:17px;line-height:1.4}
+.modern-home .hero-actions{display:flex;flex-wrap:wrap;gap:8px}
+.modern-home .hero .b{margin:0}
+.modern-home .hero .b.o{background:#071d39cc;border-color:#e5edf7;color:#fff}
+.modern-home .hero-promise{margin:10px 0 0;color:#d4deeb;font-size:12px}
+.modern-home .home-content{padding-top:12px}
+.eligibility-panel{grid-template-columns:minmax(260px,.78fr) minmax(0,1.65fr);align-items:center;gap:14px 24px;margin-bottom:16px;padding:14px 20px;border-color:#ead9b1;border-radius:18px;background:linear-gradient(105deg,#f8e7bd,#fff8e8 60%,#f4dfae);box-shadow:0 5px 16px #7f612516}
+.eligibility-intro{display:flex;align-items:center;gap:13px}
+.eligibility-pin{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#fff9e9;color:#0c2648;font-size:30px}
+.eligibility-intro .eligibility-step{display:none}
+.eligibility-intro h2{margin:0 0 3px;text-align:left;font-family:Georgia,"Times New Roman",serif;font-size:22px}
+.eligibility-intro p{margin:0;color:#3e4a5d;font-size:12px;line-height:1.35}
+.eligibility-form{grid-template-columns:minmax(170px,1.5fr) minmax(95px,.65fr) minmax(115px,.9fr) auto;gap:8px}
+.eligibility-form>label:not(.eligibility-consent){gap:3px;color:#465267;font-size:10px}
+.eligibility-form input:not([type=checkbox]){min-height:42px;padding:8px 11px;border-color:#e2e4e8;border-radius:999px;background:#fff;font-size:13px}
+.eligibility-form .eligibility-consent{grid-column:1/3;grid-row:2;margin:0;font-size:10px;line-height:1.25}
+.eligibility-form .eligibility-privacy{grid-column:3/5;grid-row:2;margin:0;font-size:10px;line-height:1.3}
+.eligibility-form .eligibility-submit{grid-column:4;grid-row:1;justify-self:stretch;min-height:42px;padding:9px 15px;white-space:nowrap;font-size:12px}
+.eligibility-form .eligibility-status{grid-column:1/-1}
+.eligibility-results{grid-column:1/-1;width:100%;padding:14px;border-color:#e7d9bb;border-radius:14px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.feature-card{position:relative;display:flex;min-height:138px;overflow:hidden;align-items:center;border:1px solid #e3ded4;border-radius:15px;background:linear-gradient(110deg,#e6edf7,#fff 68%,#f4eee5);box-shadow:0 4px 13px #0a1d3510;color:#101f39;transition:transform .18s,box-shadow .18s}
+.feature-card:hover{transform:translateY(-2px);box-shadow:0 10px 22px #0a1d3520}
+.feature-art{position:relative;display:block;flex:0 0 39%;height:100%;min-height:138px;overflow:hidden;background:#dfe8f4}
+.feature-art:after{position:absolute;inset:0;content:"";background:linear-gradient(90deg,#fff0,#fff2)}
+.feature-art img{width:100%;height:100%;object-fit:cover;object-position:center}
+.feature-guides .feature-art{background:#0b3563}
+.feature-guides .feature-art img{object-position:35% center}
+.feature-contact .feature-art img{object-position:72% center}
+.feature-copy{display:grid;gap:5px;padding:12px 14px}
+.feature-copy b{font-family:Georgia,"Times New Roman",serif;font-size:23px;line-height:1.1}
+.feature-copy small{color:#263449;font-size:12px;line-height:1.35}
+.feature-copy em{display:inline-flex;justify-content:space-between;align-items:center;gap:9px;width:max-content;max-width:100%;margin-top:3px;padding:7px 12px;border-radius:999px;background:linear-gradient(135deg,#f7dc94,#d5a83f);color:#13213a;font-size:11px;font-style:normal;font-weight:800}
+.modern-services{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-top:0}
+.modern-services .service-card{min-height:96px;flex-direction:row;align-items:center;justify-content:flex-start;border-color:#e5e0d7;border-radius:14px;background:#fff;color:#12213b;box-shadow:0 4px 12px #0a1d3510}
+.modern-services .service-card:hover{box-shadow:0 9px 20px #0a1d3520}
+.modern-services .service-art{position:relative;z-index:auto;inset:auto;display:block;flex:0 0 37%;height:100%;min-height:96px;background:#0a2b53}
+.modern-services .service-art:after{display:none}
+.modern-services .service-art img{object-fit:cover;object-position:center top}
+.modern-services .service-copy{display:grid;grid-template-columns:1fr auto;gap:4px 5px;align-items:center;padding:9px 10px;color:#13223d}
+.modern-services .service-copy b{font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.05}
+.modern-services .service-copy small{grid-column:1/2;margin:0;color:#3f4b5d;font-size:10px;line-height:1.25}
+.modern-services .service-copy em{grid-column:2;grid-row:1/3;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#0b2343;color:#fff;font-size:16px;font-style:normal}
+.modern-trust{grid-template-columns:repeat(3,1fr);gap:0;margin:14px -20px -38px;padding:17px max(20px,calc((100vw - 1280px)/2));background:#061a36;color:#fff}
+.modern-trust>div{grid-template-columns:36px 1fr;column-gap:10px;padding:4px 20px;border-right:1px solid #e7ca7d88;border-radius:0;background:none}
+.modern-trust>div:last-child{border-right:0}
+.modern-trust>div>span{width:34px;height:34px;background:#17365d;color:#f0cf7f}
+.modern-trust b{color:#fff;font-size:13px}
+.modern-trust small{color:#d5deea;font-size:11px}
+@media(max-width:980px){
+  .eligibility-panel{grid-template-columns:1fr}
+  .eligibility-form{grid-template-columns:minmax(160px,1.4fr) minmax(90px,.65fr) minmax(110px,.9fr) auto}
+  .feature-grid{grid-template-columns:1fr}
+  .feature-card{min-height:112px}
+  .feature-art{min-height:112px}
+  .feature-copy{grid-template-columns:1fr auto;align-items:center;flex:1}
+  .feature-copy b,.feature-copy small{grid-column:1}
+  .feature-copy em{grid-column:2;grid-row:1/3}
+}
+@media(max-width:600px){
+  .modern-home .hero{min-height:0;padding:22px 0 18px}
+  .modern-home .hero:after{inset:12% 0 0 0;background:linear-gradient(90deg,#061a36 0%,#061a36ee 25%,#061a3650 100%),url(/assets/hero-m.webp) 60% center/auto 100% no-repeat;opacity:.9}
+  .modern-home .hero-inner{width:calc(100% - 24px);padding:8px 4px}
+  .modern-home .tag{margin-bottom:9px;padding:4px 10px;font-size:10px}
+  .modern-home h1{max-width:340px;font-size:clamp(37px,10vw,49px);line-height:.98}
+  .modern-home .hero-copy{max-width:300px;font-size:14px;line-height:1.4}
+  .modern-home .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .modern-home .hero .b{min-height:40px;padding:8px 9px;font-size:11px}
+  .modern-home .hero-promise{max-width:280px;font-size:10px}
+  .modern-home .home-content{width:calc(100% - 20px);padding-top:9px;padding-bottom:28px}
+  .eligibility-panel{gap:10px;padding:13px;border-radius:15px}
+  .eligibility-pin{width:36px;height:36px;font-size:25px}
+  .eligibility-intro h2{font-size:19px}
+  .eligibility-intro p{font-size:11px}
+  .eligibility-form{grid-template-columns:1fr 1fr;gap:7px}
+  .eligibility-form .street-field{grid-column:1/-1}
+  .eligibility-form>label:not(.eligibility-consent){font-size:9px}
+  .eligibility-form input:not([type=checkbox]){min-height:39px;padding:7px 10px;font-size:12px}
+  .eligibility-form .eligibility-consent{grid-column:1/-1;grid-row:auto;font-size:9px}
+  .eligibility-form .eligibility-privacy{grid-column:1/-1;grid-row:auto;font-size:9px}
+  .eligibility-form .eligibility-submit{grid-column:1/-1;grid-row:auto;width:100%;min-height:42px;font-size:12px}
+  .feature-grid{gap:8px;margin-bottom:10px}
+  .feature-card{min-height:80px;border-radius:12px}
+  .feature-art{flex-basis:30%;min-height:80px}
+  .feature-copy{gap:3px;padding:8px 10px}
+  .feature-copy b{font-size:18px}
+  .feature-copy small{font-size:10px}
+  .feature-copy em{padding:6px 9px;font-size:9px}
+  .modern-services{grid-template-columns:1fr 1fr;gap:8px}
+  .modern-services .service-card{min-height:84px;border-radius:11px}
+  .modern-services .service-art{flex-basis:34%;min-height:84px}
+  .modern-services .service-copy{gap:4px;padding:7px}
+  .modern-services .service-copy b{font-size:13px}
+  .modern-services .service-copy small{font-size:9px}
+  .modern-services .service-copy em{width:22px;height:22px;font-size:13px}
+  .modern-trust{grid-template-columns:1fr;gap:4px;margin:12px -10px -28px;padding:13px 16px}
+  .modern-trust>div{padding:7px 4px;border-right:0;border-bottom:1px solid #e7ca7d55}
+  .modern-trust>div:last-child{border-bottom:0}
+}
+@media(max-width:360px){
+  .modern-home .hero .b{font-size:10px}
+  .modern-services .service-copy small{display:none}
+  .modern-trust{padding-left:12px;padding-right:12px}
+}

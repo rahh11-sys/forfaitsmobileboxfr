@@ -9,7 +9,7 @@ plugins = []
 publish = "dist"
 publishOrigin = "config"
 commandOrigin = "config"
-command = "python build_site.py --output dist --baseurl \"\" --site-url \"https://forfait-mobile-box.netlify.app\""
+command = 'cp fmb-a-deposer/apply_design.py fmb-a-deposer/home-modern.html fmb-a-deposer/home-m.css fmb-a-deposer/consent.js fmb-a-deposer/eligibility.js fmb-a-deposer/*.webp . && python build_site.py --output dist --baseurl "" --site-url "https://forfait-mobile-box.netlify.app" && python apply_design.py dist https://forfait-mobile-box.netlify.app'
 
   [build.environment]
 
