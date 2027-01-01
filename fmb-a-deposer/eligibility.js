@@ -19,6 +19,11 @@
 
   const receiptInput = document.querySelector('input[name="eligibility_receipt"]');
   if (receiptInput) receiptInput.value = readReceipt();
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(storageKey) || "null");
+    const ptoInput = document.querySelector('input[name="pto"]');
+    if (ptoInput && stored?.pto) ptoInput.value = stored.pto;
+  } catch {}
   if (location.pathname === "/merci/" && new URLSearchParams(location.search).get("sent") === "1") {
     try { sessionStorage.removeItem(storageKey); } catch {}
   }
@@ -29,8 +34,33 @@
   const button = form.querySelector('button[type="submit"]');
   const results = document.getElementById("eligibility-results");
   const contactLink = document.getElementById("eligibility-contact");
+  const modeButtons = Array.from(form.querySelectorAll(".eligibility-mode"));
+  const addressFields = Array.from(form.querySelectorAll(".address-field"));
+  const ptoField = form.querySelector(".pto-field");
+  let searchMode = "address";
+
+  function setSearchMode(mode) {
+    searchMode = mode;
+    modeButtons.forEach((button) => {
+      const active = button.dataset.mode === mode;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    addressFields.forEach((field) => {
+      field.hidden = mode !== "address";
+      field.querySelectorAll("input").forEach((input) => {
+        input.required = mode === "address";
+      });
+    });
+    ptoField.hidden = mode !== "pto";
+    ptoField.querySelector("input").required = mode === "pto";
+  }
+
+  modeButtons.forEach((button) => button.addEventListener("click", () => setSearchMode(button.dataset.mode)));
+  setSearchMode("address");
   const messages = {
     address_incomplete: "Vérifiez l’adresse, le code postal et la commune.",
+    pto_incomplete: "Saisissez une référence PTO complète.",
     geocoder_unavailable: "La vérification de l’adresse est momentanément indisponible.",
     commune_code_unavailable: "La commune n’a pas pu être identifiée avec certitude.",
     commune_not_found: "Aucune donnée de couverture n’est disponible pour cette commune.",
@@ -52,9 +82,11 @@
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
+          query_type: searchMode,
           street: fields.get("street"),
           postal_code: fields.get("postal_code"),
           city: fields.get("city"),
+          pto: fields.get("pto"),
           consent: fields.get("consent") === "on",
         }),
       });
@@ -62,24 +94,31 @@
       if (!response.ok) throw new Error(body.error || "source_unavailable");
 
       const result = body.result;
-      document.getElementById("eligibility-result-title").textContent =
-        `Couverture internet à ${result.commune}${result.departement ? ` (${result.departement})` : ""}`;
-      document.getElementById("eligibility-result-meta").textContent =
-        `${new Intl.NumberFormat("fr-FR").format(result.premises)} locaux · millésime ${result.millesime} · ${result.source} · agrégation Comparateur Internet · ${result.licence}`;
-      document.getElementById("eligibility-source").href = result.sourceUrl;
+      if (result.queryType === "pto") {
+        document.getElementById("eligibility-result-title").textContent =
+          "Référence PTO enregistrée";
+        document.getElementById("eligibility-result-meta").textContent =
+          "La référence doit être vérifiée auprès de l’opérateur pour confirmer une offre disponible.";
+      } else {
+        const ftth = (result.technologies || []).find((technology) => technology.key === "ftth");
+        const eligible = Boolean(ftth && ftth.coveragePercent > 0);
+        document.getElementById("eligibility-result-title").textContent =
+          eligible ? "Fibre potentiellement disponible" : "Fibre non identifiée";
+        document.getElementById("eligibility-result-meta").textContent =
+          eligible
+            ? "Selon les données disponibles pour cette commune. Confirmez l’éligibilité exacte auprès de l’opérateur."
+            : "Aucune couverture fibre n’est identifiée pour cette commune. Vérifiez l’adresse exacte avec un opérateur.";
+      }
       const list = document.getElementById("eligibility-technologies");
       list.replaceChildren();
-      for (const technology of result.technologies) {
-        const item = document.createElement("li");
-        const label = document.createElement("strong");
-        label.textContent = technology.label;
-        const detail = document.createElement("span");
-        detail.textContent = `${technology.coveragePercent.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} % · ${new Intl.NumberFormat("fr-FR").format(technology.eligiblePremises)} locaux éligibles`;
-        item.append(label, detail);
-        list.append(item);
-      }
       try {
-        sessionStorage.setItem(storageKey, JSON.stringify({ token: body.receipt, savedAt: Date.now() }));
+        sessionStorage.setItem(storageKey, JSON.stringify({
+          token: body.receipt || "",
+          pto: result.queryType === "pto" ? result.pto : "",
+          savedAt: Date.now(),
+        }));
+        const ptoInput = document.querySelector('input[name="pto"]');
+        if (ptoInput && result.queryType === "pto") ptoInput.value = result.pto;
         contactLink.hidden = false;
       } catch {
         statusMessage(status, "Résultat affiché, mais votre navigateur ne permet pas de le joindre automatiquement à la demande.");

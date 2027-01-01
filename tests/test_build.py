@@ -67,6 +67,10 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn('id="eligibility-form"', home)
         self.assertIn('name="consent" type="checkbox" required', home)
         self.assertIn('id="eligibility-technologies"', home)
+        self.assertIn('data-mode="pto"', home)
+        self.assertIn('name="pto"', home)
+        self.assertIn("Fibre potentiellement disponible", script)
+        self.assertIn("Référence PTO enregistrée", script)
         for refined_asset in ("hero-refined.webp", "service-mobile-refined.webp",
                               "service-fibre-refined.webp", "4g-refined.webp",
                               "5g-refined.webp", "conseil-refined.webp"):

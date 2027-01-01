@@ -152,6 +152,17 @@ export async function checkFixedEligibility(request, env) {
   let body;
   try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
   if (body?.consent !== true) return json({ error: "explicit_geocoding_consent_required" }, 400);
+  if (body?.query_type === "pto") {
+    const pto = clean(body.pto, 80);
+    if (!pto || pto.length < 4) return json({ error: "pto_incomplete" }, 400);
+    return json({
+      result: {
+        queryType: "pto",
+        status: "operator_check_required",
+        pto,
+      },
+    });
+  }
   const street = clean(body.street, 180);
   const postalCode = clean(body.postal_code, 5);
   const city = clean(body.city, 100);
