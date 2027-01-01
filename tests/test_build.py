@@ -75,6 +75,8 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn("grid-template-columns:1fr", css)
         self.assertIn("/api/fixed-eligibility", script)
         self.assertIn("sessionStorage.setItem", script)
+        self.assertNotIn("border-right:1px solid #e7ca7d88", css)
+        self.assertNotIn("border-bottom:1px solid #e7ca7d55", css)
 
     def test_visual_overlay_resolves_design_archive_from_repository_root(self):
         data = {

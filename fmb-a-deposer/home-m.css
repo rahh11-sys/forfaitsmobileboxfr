@@ -130,8 +130,8 @@
 .modern-services .service-copy small{grid-column:1/2;margin:0;color:#3f4b5d;font-size:10px;line-height:1.25}
 .modern-services .service-copy em{grid-column:2;grid-row:1/3;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#0b2343;color:#fff;font-size:16px;font-style:normal}
 .modern-trust{grid-template-columns:repeat(3,1fr);gap:0;margin:14px -20px -38px;padding:17px max(20px,calc((100vw - 1280px)/2));background:#061a36;color:#fff}
-.modern-trust>div{grid-template-columns:36px 1fr;column-gap:10px;padding:4px 20px;border-right:1px solid #e7ca7d88;border-radius:0;background:none}
-.modern-trust>div:last-child{border-right:0}
+.modern-trust>div{grid-template-columns:36px 1fr;column-gap:10px;padding:4px 20px;border:0;border-radius:0;background:none}
+.modern-trust>div:last-child{border:0}
 .modern-trust>div>span{width:34px;height:34px;background:#17365d;color:#f0cf7f}
 .modern-trust b{color:#fff;font-size:13px}
 .modern-trust small{color:#d5deea;font-size:11px}
@@ -182,8 +182,8 @@
   .modern-services .service-copy small{font-size:9px}
   .modern-services .service-copy em{width:22px;height:22px;font-size:13px}
   .modern-trust{grid-template-columns:1fr;gap:4px;margin:12px -10px -28px;padding:13px 16px}
-  .modern-trust>div{padding:7px 4px;border-right:0;border-bottom:1px solid #e7ca7d55}
-  .modern-trust>div:last-child{border-bottom:0}
+  .modern-trust>div{padding:7px 4px;border:0}
+  .modern-trust>div:last-child{border:0}
 }
 @media(max-width:360px){
   .modern-home .hero .b{font-size:10px}
@@ -371,7 +371,6 @@
   padding-bottom:8px;
 }
 .modern-home .modern-trust>div>span {
-  border:1px solid rgba(240,207,127,.38);
   background:rgba(23,54,93,.88);
   box-shadow:inset 0 0 0 3px rgba(255,255,255,.03);
 }
