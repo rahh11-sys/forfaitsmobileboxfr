@@ -156,6 +156,39 @@ jobs:
           test "$(find artifacts/coverage -maxdepth 1 -name '*.sql' | wc -l)" -eq 4
           du -h artifacts/coverage/*
 
+      - name: Offline SQLite capacity and integrity preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/preflight_arcep_d1_import.py \
+            --sql-dir artifacts/coverage \
+            --output artifacts/coverage/d1-capacity-preflight.json \
+            --database /tmp/arcep-coverage-preflight.sqlite
+          rm -f /tmp/arcep-coverage-preflight.sqlite
+          test -s artifacts/coverage/d1-capacity-preflight.json
+
+      - name: Split SQL into bounded, resumable review chunks
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/split_arcep_sql_chunks.py \
+            --input-dir artifacts/coverage \
+            --output-dir artifacts/coverage/chunks \
+            --max-rows 100000 \
+            --max-bytes 52428800
+          # Keep the chunked SQL and manifests only; avoid duplicating the 3+ GB source SQL in the artifact.
+          rm -f artifacts/coverage/2026_T2_couv_Metropole_*_4G_data.sql
+          test -s artifacts/coverage/chunks/manifest.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("artifacts/coverage/chunks/manifest.json").read_text(encoding="utf-8"))
+          assert manifest["totals"]["rows"] > 0
+          assert manifest["totals"]["chunks"] > 0
+          assert all(item["rows"] <= 100000 and item["bytes"] <= 52428800 for item in manifest["chunks"])
+          print(json.dumps(manifest["totals"], indent=2))
+          PY
+
       - name: Upload review-only coverage artifacts
         uses: actions/upload-artifact@v4
         with:
