@@ -1,4 +1,4 @@
-import { resolveAddressCoordinates } from "./connectivity.js";
+import { readJsonLimited, resolveAddressCoordinates } from "./connectivity.js";
 
 const OPERATOR_NAMES = { OF: "Orange", SFR0: "SFR", FREE: "Free", BOUY: "Bouygues Telecom" };
 const COVERAGE_LABELS = { TBC: "Très bonne couverture théorique", BC: "Bonne couverture théorique", CL: "Couverture théorique limitée" };
@@ -6,7 +6,7 @@ const COVERAGE_LABELS = { TBC: "Très bonne couverture théorique", BC: "Bonne c
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: {
     "content-type": "application/json; charset=utf-8",
-    "cache-control": "no-store", "x-content-type-options": "nosniff"
+    "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "content-security-policy": "default-src 'none'"
   }});
 }
 function allowed(request) {
@@ -37,7 +37,12 @@ function weightedMedian(rows, field, countField) {
 }
 export async function analyzeNetwork(request, env) {
   if (!allowed(request)) return json({error:"request_not_allowed"},403);
-  let body; try { body = await request.json(); } catch { return json({error:"invalid_request"},400); }
+  let body;
+  try { body = await readJsonLimited(request); }
+  catch (error) {
+    if (error.message === "body_too_large") return json({error:"request_too_large"},413);
+    return json({error:"invalid_request"},400);
+  }
   let point;
   try { point = await resolveAddressCoordinates(body); }
   catch { return json({status:"insufficient_data",message:"La recherche de zone est temporairement indisponible.",operators:[]},502); }
