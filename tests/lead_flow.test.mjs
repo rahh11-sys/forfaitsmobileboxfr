@@ -184,3 +184,22 @@ test("fixed eligibility falls back to postal commune lookup", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+test("PTO reference is accepted for operator verification", async () => {
+  const e = env();
+  const response = await worker.fetch(new Request(`${origin}/api/fixed-eligibility`, {
+    method: "POST",
+    headers: { Origin: origin, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      query_type: "pto",
+      pto: "PTO-75-ABC-123",
+      consent: true,
+    }),
+  }), e);
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.result.queryType, "pto");
+  assert.equal(body.result.status, "operator_check_required");
+  assert.equal(body.result.pto, "PTO-75-ABC-123");
+  assert.equal((await send(e, { pto: "PTO-75-ABC-123" })).status, 303);
+});

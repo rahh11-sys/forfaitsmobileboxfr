@@ -23,20 +23,25 @@
         </div>
       </div>
       <form class="eligibility-form" id="eligibility-form">
-        <label class="street-field">Adresse <input name="street" type="text" maxlength="180" autocomplete="street-address" placeholder="N° et nom de voie" required></label>
-        <label>Code postal <input name="postal_code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="75001" required></label>
-        <label>Commune <input name="city" type="text" maxlength="100" autocomplete="address-level2" placeholder="Paris" required></label>
+        <div class="eligibility-modes" role="group" aria-label="Mode de vérification">
+          <button type="button" class="eligibility-mode active" data-mode="address" aria-pressed="true">Adresse</button>
+          <button type="button" class="eligibility-mode" data-mode="pto" aria-pressed="false">Référence PTO</button>
+        </div>
+        <label class="street-field address-field">Adresse <input name="street" type="text" maxlength="180" autocomplete="street-address" placeholder="N° et nom de voie"></label>
+        <label class="address-field">Code postal <input name="postal_code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="75001"></label>
+        <label class="address-field">Commune <input name="city" type="text" maxlength="100" autocomplete="address-level2" placeholder="Paris"></label>
+        <label class="pto-field" hidden>Référence PTO <input name="pto" type="text" maxlength="80" placeholder="Référence indiquée sur la prise"></label>
         <label class="eligibility-consent"><input name="consent" type="checkbox" required> J’accepte la transmission ponctuelle de mon adresse à la Géoplateforme pour identifier ma commune.</label>
-        <p class="eligibility-privacy">Résultat théorique à l’échelle de la commune, non garanti pour un logement ou un opérateur.</p>
+        <p class="eligibility-privacy">Résultat indicatif. La confirmation exacte se fait auprès de l’opérateur.</p>
         <button class="b eligibility-submit" type="submit">Vérifier mon éligibilité <span aria-hidden="true">→</span></button>
         <p class="eligibility-status" role="status" aria-live="polite"></p>
       </form>
       <div class="eligibility-results" id="eligibility-results" aria-live="polite" hidden>
         <h3 id="eligibility-result-title"></h3>
         <p id="eligibility-result-meta"></p>
-        <a id="eligibility-source" href="https://comparateurinternet.fr/api-couverture" target="_blank" rel="noopener noreferrer">Source et méthodologie</a>
-        <ul id="eligibility-technologies"></ul>
-        <p class="eligibility-limit">Ces données ARCEP agrégées par commune ne garantissent pas le raccordement de votre logement. Confirmez l’éligibilité exacte auprès de l’opérateur.</p>
+        <a id="eligibility-source" href="https://comparateurinternet.fr/api-couverture" target="_blank" rel="noopener noreferrer" hidden>Source et méthodologie</a>
+        <ul id="eligibility-technologies" hidden></ul>
+        <p class="eligibility-limit" hidden>Ces données ARCEP agrégées par commune ne garantissent pas le raccordement de votre logement. Confirmez l’éligibilité exacte auprès de l’opérateur.</p>
         <a class="b" id="eligibility-contact" href="/demander-une-comparaison/#formulaire" hidden>Joindre ce résultat à ma demande <span aria-hidden="true">→</span></a>
       </div>
     </section>
