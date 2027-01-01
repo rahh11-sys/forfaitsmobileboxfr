@@ -6,7 +6,7 @@ plugins = []
   [functions."*"]
 
 [build]
-publish = "/opt/build/repo/dist"
+publish = "dist"
 publishOrigin = "config"
 commandOrigin = "config"
 command = "python build_site.py --output dist --baseurl \"\" --site-url \"https://forfait-mobile-box.netlify.app\""
