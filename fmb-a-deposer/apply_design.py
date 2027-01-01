@@ -120,5 +120,11 @@ def apply_home(dist: Path) -> None:
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         raise SystemExit("Usage: python apply_design.py <generated-site-dir> <public-site-url>")
-    apply(Path(sys.argv[1]), sys.argv[2], Path(__file__).with_name("design.zip"))
+    here = Path(__file__).resolve().parent
+    archive = here / "design.zip"
+    if not archive.is_file():
+        archive = here.parent / "design.zip"
+    if not archive.is_file():
+        raise SystemExit("Design archive introuvable (design.zip)")
+    apply(Path(sys.argv[1]), sys.argv[2], archive)
     apply_home(Path(sys.argv[1]))

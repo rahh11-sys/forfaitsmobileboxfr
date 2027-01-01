@@ -71,6 +71,54 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn("/api/fixed-eligibility", script)
         self.assertIn("sessionStorage.setItem", script)
 
+    def test_visual_overlay_resolves_design_archive_from_repository_root(self):
+        data = {
+            "source_url": "https://forfaitsmobileboxfr.wordpress.com",
+            "items": [
+                {
+                    "type": "page", "id": "1", "title": "Accueil",
+                    "slug": "accueil", "date": "2026-12-14",
+                    "url": "https://forfaitsmobileboxfr.wordpress.com/",
+                    "content": "<h1>Accueil</h1>",
+                },
+                {
+                    "type": "page", "id": "52", "title": "Contact",
+                    "slug": "contact", "date": "2026-12-14",
+                    "url": "https://forfaitsmobileboxfr.wordpress.com/contact/",
+                    "content": "<h1>Contact</h1><form class='lead-form'><input name='secret'></form>",
+                },
+                {
+                    "type": "page", "id": "16", "title": "Demander une comparaison",
+                    "slug": "demander-une-comparaison", "date": "2026-12-14",
+                    "url": "https://forfaitsmobileboxfr.wordpress.com/demander-une-comparaison/",
+                    "content": "<h1>Comparaison</h1><form class='lead-form'><input name='secret'></form>",
+                },
+                {
+                    "type": "page", "id": "53", "title": "Mentions",
+                    "slug": "mentions-legales-et-confidentialite", "date": "2026-12-14",
+                    "url": "https://forfaitsmobileboxfr.wordpress.com/mentions-legales-et-confidentialite/",
+                    "content": "<h2>7. Cookies</h2><p>Ancien texte</p><h2>8. Autres</h2>",
+                },
+                {
+                    "type": "page", "id": "54", "title": "Merci",
+                    "slug": "merci", "date": "2026-12-14",
+                    "url": "https://forfaitsmobileboxfr.wordpress.com/merci/",
+                    "content": "<h1>Merci</h1>",
+                },
+            ],
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "dist"
+            build_site.build_site(data, output, "", "https://example.test")
+            overlay = ROOT / "fmb-a-deposer" / "apply_design.py"
+            subprocess.run(
+                [sys.executable, str(overlay), str(output), "https://example.test"],
+                check=True,
+            )
+            home = (output / "index.html").read_text(encoding="utf-8")
+            self.assertIn('id="eligibility-form"', home)
+            self.assertIn('href="/assets/home-m.css"', home)
+
     def test_retention_is_twelve_months_as_approved(self):
         worker = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")
         wrangler = (ROOT / "wrangler.toml").read_text(encoding="utf-8")
