@@ -163,7 +163,7 @@ export async function checkFixedEligibility(request, env) {
     if (error.message === "address_incomplete" || error.message === "consent_required") {
       return json({ error: "address_incomplete" }, 400);
     }
-    return json({ error: "geocoder_unavailable" }, 502);
+    return json({ error: "geocoder_unavailable", fallback: "postal_commune_unavailable" }, 502);
   }
   if (!address?.inseeCode || !/^[0-9A-Z]{5}$/.test(address.inseeCode)) {
     return json({ error: "commune_code_unavailable" }, 422);

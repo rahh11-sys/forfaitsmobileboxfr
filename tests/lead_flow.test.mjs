@@ -153,3 +153,34 @@ test("fixed eligibility receipt cannot be forged or reused with another postal c
     assert.equal(count(e, "submissions"), 0);
   });
 });
+
+test("fixed eligibility falls back to postal commune lookup", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.startsWith("https://data.geopf.fr/geocodage/search")) {
+      return new Response("unavailable", { status: 503 });
+    }
+    if (url.startsWith("https://geo.api.gouv.fr/communes")) {
+      return new Response(JSON.stringify([{
+        code: "75056",
+        nom: "Paris",
+        codesPostaux: ["75016"],
+        centre: { coordinates: [2.35, 48.86] },
+      }]), { headers: { "content-type": "application/json" } });
+    }
+    if (url === "https://comparateurinternet.fr/api/v1/communes/75056") {
+      return new Response(JSON.stringify(coverageSample), { headers: { "content-type": "application/json" } });
+    }
+    throw new Error(`Unexpected external request: ${url}`);
+  };
+  try {
+    const e = env();
+    const response = await requestEligibility(e);
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.result.codeInsee, "75056");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

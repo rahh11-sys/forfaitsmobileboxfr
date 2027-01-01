@@ -191,6 +191,11 @@
   .modern-trust{padding-left:12px;padding-right:12px}
 }
 
+.modern-home{
+  overflow-x:hidden;
+  overflow-x:clip;
+}
+
 /* Refined homepage finish */
 .modern-home .mh,
 .modern-home~.mh {
