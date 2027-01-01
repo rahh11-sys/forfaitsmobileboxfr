@@ -190,3 +190,228 @@
   .modern-services .service-copy small{display:none}
   .modern-trust{padding-left:12px;padding-right:12px}
 }
+
+/* Refined homepage finish */
+.modern-home .mh,
+.modern-home~.mh {
+  box-shadow:0 8px 28px #061a3614;
+}
+.modern-home .hero {
+  min-height:410px;
+  background:
+    radial-gradient(ellipse at 82% 48%,rgba(75,143,200,.32) 0,rgba(20,69,123,.12) 24%,transparent 48%),
+    linear-gradient(105deg,#06172f 0%,#09284f 56%,#123e70 100%);
+}
+.modern-home .hero:after {
+  inset:0 0 0 41%;
+  background:
+    linear-gradient(90deg,#06172f 0%,rgba(6,23,47,.82) 11%,rgba(6,23,47,.08) 58%,rgba(6,23,47,.14) 100%),
+    url(/assets/hero-m.webp) right 48%/auto 116% no-repeat;
+  opacity:.96;
+}
+.modern-home .hero-inner {
+  padding-top:20px;
+  padding-bottom:20px;
+}
+.modern-home .tag {
+  padding:6px 13px;
+  background:rgba(6,23,47,.28);
+  backdrop-filter:blur(8px);
+  letter-spacing:.04em;
+}
+.modern-home h1 {
+  max-width:620px;
+  text-wrap:balance;
+  text-shadow:0 10px 34px rgba(2,10,24,.28);
+}
+.modern-home .hero-copy {
+  max-width:510px;
+  color:#edf3f8;
+  text-wrap:pretty;
+}
+.modern-home .hero-actions {
+  align-items:center;
+  gap:10px;
+}
+.modern-home .hero .b {
+  min-height:48px;
+  padding:11px 21px;
+  box-shadow:0 12px 28px rgba(2,10,24,.16);
+}
+.modern-home .hero-promise {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:16px;
+  font-size:12px;
+  font-weight:650;
+  letter-spacing:.01em;
+}
+.modern-home .home-content {
+  padding-top:18px;
+}
+.modern-home .eligibility-panel {
+  position:relative;
+  z-index:2;
+  grid-template-columns:minmax(245px,.72fr) minmax(0,1.65fr);
+  min-height:118px;
+  margin-top:-6px;
+  margin-bottom:18px;
+  padding:18px 20px;
+  border:1px solid #dac794;
+  border-radius:18px;
+  background:
+    linear-gradient(105deg,rgba(255,249,232,.98),rgba(255,252,244,.98)),
+    #fff;
+  box-shadow:0 18px 44px rgba(8,28,55,.12),0 2px 8px rgba(127,97,33,.07);
+}
+.modern-home .eligibility-pin {
+  width:48px;
+  height:48px;
+  border:1px solid #e5d7b1;
+  box-shadow:inset 0 0 0 5px #fff;
+  color:#17365d;
+}
+.modern-home .eligibility-intro h2 {
+  margin-bottom:4px;
+  font-size:24px;
+}
+.modern-home .eligibility-intro p {
+  max-width:300px;
+  color:#5e6672;
+}
+.modern-home .eligibility-form {
+  grid-template-columns:minmax(170px,1.45fr) minmax(96px,.62fr) minmax(120px,.82fr) auto;
+  align-items:end;
+  gap:8px;
+}
+.modern-home .eligibility-form input:not([type=checkbox]) {
+  border-color:#ddd8ca;
+  background:#fff;
+  box-shadow:0 3px 10px rgba(15,45,78,.04);
+}
+.modern-home .eligibility-form .eligibility-submit {
+  min-height:42px;
+  border-radius:999px;
+  box-shadow:0 8px 18px rgba(177,132,44,.16);
+}
+.modern-home .eligibility-form .eligibility-consent,
+.modern-home .eligibility-form .eligibility-privacy {
+  align-self:start;
+  color:#626a76;
+}
+.modern-home .feature-grid {
+  gap:14px;
+  margin-bottom:16px;
+}
+.modern-home .feature-card {
+  min-height:158px;
+  border:1px solid #e0e3e7;
+  border-radius:16px;
+  background:linear-gradient(120deg,#edf3f8 0,#fff 68%,#fbf5e8 100%);
+  box-shadow:0 8px 20px rgba(13,39,69,.07);
+}
+.modern-home .feature-card:hover {
+  border-color:#d6c18d;
+  box-shadow:0 16px 32px rgba(13,39,69,.13);
+}
+.modern-home .feature-art {
+  flex-basis:42%;
+  min-height:158px;
+}
+.modern-home .feature-art:after {
+  background:linear-gradient(90deg,transparent 55%,rgba(255,255,255,.42));
+}
+.modern-home .feature-copy {
+  padding:14px 16px;
+}
+.modern-home .feature-copy b {
+  font-size:24px;
+}
+.modern-home .feature-copy small {
+  max-width:210px;
+  color:#566174;
+  line-height:1.45;
+}
+.modern-home .feature-copy em {
+  padding:8px 13px;
+  box-shadow:0 5px 12px rgba(166,126,44,.12);
+}
+.modern-home .modern-services {
+  gap:12px;
+}
+.modern-home .modern-services .service-card {
+  min-height:112px;
+  border-color:#e0e3e7;
+  border-radius:15px;
+  box-shadow:0 7px 18px rgba(13,39,69,.06);
+}
+.modern-home .modern-services .service-art {
+  flex-basis:39%;
+  min-height:112px;
+}
+.modern-home .modern-services .service-copy {
+  padding:10px 12px;
+}
+.modern-home .modern-services .service-copy b {
+  font-size:17px;
+}
+.modern-home .modern-trust {
+  margin:16px -20px -38px;
+  padding-top:19px;
+  padding-bottom:19px;
+  background:
+    linear-gradient(90deg,rgba(5,20,42,.96),rgba(13,43,79,.98)),
+    #061a36;
+  box-shadow:0 -8px 24px rgba(5,22,45,.08);
+}
+.modern-home .modern-trust>div {
+  align-items:center;
+  padding-top:8px;
+  padding-bottom:8px;
+}
+.modern-home .modern-trust>div>span {
+  border:1px solid rgba(240,207,127,.38);
+  background:rgba(23,54,93,.88);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.03);
+}
+
+@media(max-width:980px){
+  .modern-home .eligibility-panel{grid-template-columns:1fr}
+  .modern-home .feature-grid{grid-template-columns:1fr}
+  .modern-home .feature-card{min-height:128px}
+  .modern-home .feature-art{flex-basis:34%;min-height:128px}
+  .modern-home .feature-copy{display:grid;grid-template-columns:1fr auto;align-items:center}
+  .modern-home .feature-copy b,.modern-home .feature-copy small{grid-column:1}
+  .modern-home .feature-copy em{grid-column:2;grid-row:1/3}
+}
+@media(max-width:600px){
+  .modern-home .hero{min-height:330px}
+  .modern-home .hero:after{inset:12% 0 0 0}
+  .modern-home .hero-inner{padding-top:12px;padding-bottom:14px}
+  .modern-home .hero-actions{display:grid;grid-template-columns:1fr 1fr}
+  .modern-home .hero-promise{line-height:1.35}
+  .modern-home .home-content{padding-top:10px}
+  .modern-home .eligibility-panel{margin-top:-2px;margin-bottom:12px;padding:13px;border-radius:16px}
+  .modern-home .eligibility-form{grid-template-columns:1fr 1fr;align-items:start}
+  .modern-home .eligibility-form .street-field{grid-column:1/-1}
+  .modern-home .eligibility-form .eligibility-consent,
+  .modern-home .eligibility-form .eligibility-privacy,
+  .modern-home .eligibility-form .eligibility-submit,
+  .modern-home .eligibility-form .eligibility-status{grid-column:1/-1}
+  .modern-home .eligibility-form .eligibility-submit{width:100%;justify-self:stretch}
+  .modern-home .eligibility-pin{width:38px;height:38px}
+  .modern-home .eligibility-intro h2{font-size:19px}
+  .modern-home .feature-grid{gap:8px;margin-bottom:10px}
+  .modern-home .feature-card{min-height:88px;border-radius:13px}
+  .modern-home .feature-art{flex-basis:31%;min-height:88px}
+  .modern-home .feature-copy{display:grid;grid-template-columns:1fr;align-content:center;padding:8px 10px}
+  .modern-home .feature-copy b{font-size:17px}
+  .modern-home .feature-copy small{font-size:9px;line-height:1.35}
+  .modern-home .feature-copy em{grid-column:1;grid-row:auto;width:max-content;padding:6px 8px;font-size:8px}
+  .modern-home .modern-services{gap:8px}
+  .modern-home .modern-services .service-card{min-height:88px;border-radius:12px}
+  .modern-home .modern-services .service-art{flex-basis:34%;min-height:88px}
+  .modern-home .modern-services .service-copy b{font-size:13px}
+  .modern-home .modern-trust{margin:12px -10px -28px;padding:13px 16px}
+}
