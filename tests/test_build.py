@@ -44,6 +44,8 @@ class StaticBuildTests(unittest.TestCase):
             self.assertIn('action="/api/leads"', contact)
             self.assertIn('name="phone" type="tel"', contact)
             self.assertIn('name="consent_processing"', contact)
+            self.assertIn('name="eligibility_receipt"', contact)
+            self.assertIn('id="formulaire"', contact)
             self.assertIn('name="contact_email_reply"', contact)
             self.assertIn('name="contact_phone_call"', contact)
             self.assertIn('name="marketing_opt_in"', contact)
@@ -57,6 +59,17 @@ class StaticBuildTests(unittest.TestCase):
             thank_you = (output / "merci" / "index.html").read_text(encoding="utf-8")
             self.assertIn('content="noindex,nofollow"', thank_you)
             self.assertNotIn("https://example.test/merci/", (output / "sitemap.xml").read_text(encoding="utf-8"))
+
+    def test_homepage_has_responsive_fixed_coverage_test(self):
+        home = (ROOT / "fmb-a-deposer" / "home-modern.html").read_text(encoding="utf-8")
+        css = (ROOT / "fmb-a-deposer" / "home-m.css").read_text(encoding="utf-8")
+        script = (ROOT / "fmb-a-deposer" / "eligibility.js").read_text(encoding="utf-8")
+        self.assertIn('id="eligibility-form"', home)
+        self.assertIn('name="consent" type="checkbox" required', home)
+        self.assertIn('id="eligibility-technologies"', home)
+        self.assertIn("grid-template-columns:1fr", css)
+        self.assertIn("/api/fixed-eligibility", script)
+        self.assertIn("sessionStorage.setItem", script)
 
     def test_retention_is_twelve_months_as_approved(self):
         worker = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")

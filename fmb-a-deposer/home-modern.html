@@ -1,0 +1,69 @@
+<main id="contenu" class="m modern-home">
+  <section class="hero">
+    <div class="w hero-inner">
+      <p class="tag">CONSEIL TÉLÉCOM INDÉPENDANT</p>
+      <h1>Le bon réseau.<br>La bonne offre.<br><span>Sans regret.</span></h1>
+      <p class="hero-copy">Comparez les solutions mobiles et Internet à votre adresse, avec des repères clairs et un conseil indépendant.</p>
+      <a class="b" href="#eligibilite">Tester mon adresse <span aria-hidden="true">→</span></a>
+      <a class="b o" href="/guides-et-conseils/">Lire nos guides <span aria-hidden="true">→</span></a>
+      <p class="hero-promise">Données expliquées · Aucun résultat inventé · Votre choix reste libre</p>
+    </div>
+  </section>
+
+  <div class="w home-content">
+    <section class="eligibility-panel" id="eligibilite" aria-labelledby="eligibility-title">
+      <div class="eligibility-intro">
+        <span class="eligibility-step">ÉLIGIBILITÉ FIBRE</span>
+        <h2 id="eligibility-title">La couverture de votre commune, sans quitter le site.</h2>
+        <p>Repères issus des données ARCEP « Ma connexion internet », agrégées par commune et affichées avec leur millésime.</p>
+      </div>
+      <form class="eligibility-form" id="eligibility-form">
+        <label>Adresse <input name="street" type="text" maxlength="180" autocomplete="street-address" placeholder="N° et nom de voie" required></label>
+        <label>Code postal <input name="postal_code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" required></label>
+        <label>Commune <input name="city" type="text" maxlength="100" autocomplete="address-level2" required></label>
+        <label class="eligibility-consent"><input name="consent" type="checkbox" required> J'accepte la transmission ponctuelle de mon adresse à la Géoplateforme pour identifier la commune. Seul son code commune sera envoyé au service de couverture.</label>
+        <p class="eligibility-privacy">Ces chiffres décrivent une couverture théorique à l’échelle communale, pas l’éligibilité commerciale de ce logement. Le raccordement final dépend notamment de l’adresse précise et de l’opérateur.</p>
+        <button class="b eligibility-submit" type="submit">Vérifier la couverture <span aria-hidden="true">→</span></button>
+        <p class="eligibility-status" role="status" aria-live="polite"></p>
+      </form>
+      <div class="eligibility-results" id="eligibility-results" aria-live="polite" hidden>
+        <h3 id="eligibility-result-title"></h3>
+        <p id="eligibility-result-meta"></p>
+        <a id="eligibility-source" href="https://comparateurinternet.fr/api-couverture" target="_blank" rel="noopener noreferrer">Méthodologie et API de la donnée</a>
+        <ul id="eligibility-technologies"></ul>
+        <p class="eligibility-limit">Résultat statistique agrégé à la commune : il ne garantit pas le raccordement de votre logement. Confirmez l’éligibilité exacte auprès de l’opérateur.</p>
+        <a class="b" id="eligibility-contact" href="/demander-une-comparaison/#formulaire" hidden>Joindre ce résultat à ma demande <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="services modern-services" aria-label="Nos services">
+      <a class="service-card" href="/forfaits-mobiles/">
+        <span class="service-art"><img src="/assets/t1.webp" alt="" loading="lazy"></span>
+        <span class="service-copy"><b>Forfaits mobiles</b><small>Comparez réseau, data et prix réel.</small><em>Découvrir →</em></span>
+      </a>
+      <a class="service-card" href="/box-fibre/">
+        <span class="service-art"><img src="/assets/t2.webp" alt="" loading="lazy"></span>
+        <span class="service-copy"><b>Box fibre</b><small>Comprenez débit, frais et conditions.</small><em>Découvrir →</em></span>
+      </a>
+      <a class="service-card" href="/box-4g/">
+        <span class="service-art"><img src="/assets/t3.webp" alt="" loading="lazy"></span>
+        <span class="service-copy"><b>Box 4G</b><small>Une alternative selon votre couverture.</small><em>Découvrir →</em></span>
+      </a>
+      <a class="service-card" href="/box-5g/">
+        <span class="service-art"><img src="/assets/t4.webp" alt="" loading="lazy"></span>
+        <span class="service-copy"><b>Box 5G</b><small>Le très haut débit via le réseau mobile.</small><em>Découvrir →</em></span>
+      </a>
+    </section>
+
+    <section class="modern-trust" aria-label="Notre engagement">
+      <div><span aria-hidden="true">⌖</span><b>Votre adresse d’abord</b><small>Un choix lié à votre situation réelle.</small></div>
+      <div><span aria-hidden="true">◇</span><b>Un conseil indépendant</b><small>Des repères, sans pression commerciale.</small></div>
+      <div><span aria-hidden="true">✓</span><b>Le coût total, clairement</b><small>Promotions, frais et engagement expliqués.</small></div>
+    </section>
+
+    <section class="modern-contact">
+      <div><p class="eligibility-step">BESOIN D’UN CONSEIL ?</p><h2>On vous aide à faire le bon choix.</h2><p>Après le test, vous pourrez joindre son résultat à votre demande de contact.</p></div>
+      <a class="b" href="/demander-une-comparaison/#formulaire">Demander une comparaison <span aria-hidden="true">→</span></a>
+    </section>
+  </div>
+</main>

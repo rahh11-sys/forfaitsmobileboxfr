@@ -98,16 +98,22 @@ def apply_home(dist: Path) -> None:
                   f'<small>Forfait Mobile Box</small></span></a><nav>{nav}</nav><a class="k" href="/contact/">✉ Contact</a>'
                   f'<details><summary aria-label="Menu">☰</summary>{nav}<a href="/contact/">Contact</a></details></div></header>')
         page = re.sub(r"<header\b.*?</header>", lambda _: header, page, count=1, flags=re.S)
+        page = re.sub(
+            r'<script\s+src=["\']/assets/site\.js["\'][^>]*></script>',
+            "",
+            page,
+            count=1,
+        )
         if file == dist / "index.html":
-            home = (here / "home.html").read_text("utf-8")
+            home = (here / "home-modern.html").read_text("utf-8")
             page = MAIN.sub(lambda _: home, page, count=1)
         if file.parent.name == "mentions-legales-et-confidentialite":
             page, n = re.subn(r"<h[23][^>]*>\s*(?:<strong>)?\s*7\. Cookies.*?(?=<h[23][^>]*>\s*(?:<strong>)?\s*8\.)", lambda _: COOKIES, page, count=1, flags=re.S)
             if not n:
                 raise ValueError("Privacy section 7 not found")
-        page = page.replace("</body>", '<script src="/assets/consent.js" defer></script></body>', 1)
+        page = page.replace("</body>", '<script src="/assets/consent.js" defer></script><script src="/assets/eligibility.js" defer></script></body>', 1)
         file.write_text(page.replace("</head>", '<link rel="stylesheet" href="/assets/home-m.css"></head>', 1), "utf-8")
-    for source in [here / "home-m.css", here / "consent.js", *here.glob("*.webp")]:
+    for source in [here / "home-m.css", here / "consent.js", here / "eligibility.js", *here.glob("*.webp")]:
         (dist / "assets" / source.name).write_bytes(source.read_bytes())
 
 

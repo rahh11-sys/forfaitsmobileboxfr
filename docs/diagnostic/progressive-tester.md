@@ -19,19 +19,19 @@ Les questions suivantes s'affichent étape par étape. Les réponses restent dan
 ## Limites explicitement affichées
 
 - Aucune recherche de couverture mobile à l'adresse n'est encore branchée.
-- Le géocodage IGN/BAN est maintenant relié à l'interface, uniquement après consentement explicite ; il ne vérifie pas l'éligibilité fibre.
+- Le test fixe utilise le géocodage IGN/Géoplateforme/BAN uniquement après consentement explicite, puis interroge l'API publique par code INSEE de commune.
+- Les résultats ARCEP « Ma connexion internet » sont agrégés par Comparateur Internet à l'échelle communale. Ils indiquent une couverture théorique et ne confirment pas l'éligibilité commerciale d'un logement ou d'un opérateur.
+- La réponse publique est mise en cache côté Cloudflare pendant 24 heures pour limiter les appels à la source. Une preuve signée du résultat expire après 30 minutes et n'est conservée qu'avec une demande de contact enregistrée.
 - Aucune offre commerciale, disponibilité, débit ou classement d'opérateur n'est simulé.
-- Le testeur affiche donc « vérification non effectuée » et rappelle de confirmer l'éligibilité auprès de l'opérateur.
+- Le testeur rappelle de confirmer l'éligibilité exacte auprès de l'opérateur.
 
 ## Prochaines étapes techniques obligatoires
 
-1. Inventorier et versionner les jeux officiels ARCEP/data.gouv et les API d'éligibilité fibre réutilisables, avec licences et dates.
-2. Définir un adaptateur serveur par source et une normalisation des réponses, avec délais, quotas, cache public non personnel et gestion des erreurs.
-3. Le géocodage IGN/BAN est branché côté serveur après consentement explicite, avec appel unique et contrôle d'origine ; surveiller les quotas et vérifier les conditions du fournisseur avant toute évolution.
-4. Ajouter les routes API de diagnostic, validation de schéma, limitation de débit et tests de non-rétention.
-5. Séparer les faits (couverture théorique, mesures terrain, éligibilité commerciale) des suggestions de préférence. Afficher source, date, granularité, méthode et niveau de confiance.
-6. Ne recueillir les coordonnées qu'à la fin, dans un formulaire de demande distinct, après information et consentements explicites. Les permissions par e-mail, téléphone, autre canal, prospection et éventuelle transmission partenaire restent indépendantes.
-7. Tester sur des adresses fictives et des cas sans données avant tout déploiement.
+1. Vérifier périodiquement le millésime, la licence et le schéma de l'API publique ; la résolution DNS n'a pas permis de valider les réponses en direct pendant l'intégration.
+2. Surveiller les erreurs 429 et le cache Cloudflare ; la source annonce une limite de cinq requêtes par dix secondes et par IP.
+3. Conserver la séparation entre couverture théorique, mesures terrain et éligibilité commerciale, avec source, date, granularité et limites explicites.
+4. Tester les cas d'adresse ambiguë, de code INSEE absent, de source indisponible et de résultat expiré avant toute mise en production.
+5. Le code reste dans la branche de travail : la publication du site et le déploiement du Worker nécessitent une validation explicite.
 
 ## WordPress.com
 

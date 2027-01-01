@@ -1,10 +1,12 @@
 import { diagnosticPage } from "./diagnostic.js";
 import { geocodeAddress } from "./connectivity.js";
 import { analyzeNetwork } from "./network-engine.js";
+import { checkFixedEligibility, verifyEligibilityReceipt } from "./fixed-eligibility.js";
 const MAX_BODY_BYTES = 12_000;
 const MAX_FIELD_LENGTHS = {
   name: 120, email: 254, phone: 30, request_type: 80, street: 180,
   address_extra: 180, postal_code: 5, city: 100, pto: 80, operator: 160, message: 3000,
+  eligibility_receipt: 4096,
 };
 
 function json(data, status = 200, extraHeaders = {}) {
@@ -121,9 +123,12 @@ function csvCell(value) {
   return '"' + text.replace(/"/g, '""') + '"';
 }
 function makeCsv(rows) {
-  const columns = ["id", "created_at", "name", "email", "phone", "request_type", "street", "address_extra", "postal_code", "city", "pto", "operator", "message", "email_reply", "phone_call", "other_contact", "marketing_opt_in", "partner_transfer"];
+  const columns = ["id", "created_at", "name", "email", "phone", "request_type", "street", "address_extra", "postal_code", "city", "pto", "operator", "message", "eligibility_result", "email_reply", "phone_call", "other_contact", "marketing_opt_in", "partner_transfer"];
   const lines = [columns.map(csvCell).join(";")];
-  for (const row of rows) lines.push(columns.map((key) => csvCell(key === "id" ? row.id : key === "created_at" ? new Date(row.created_at * 1000).toISOString() : row.data[key] ?? row.permissions?.[key] ?? "")).join(";"));
+  for (const row of rows) lines.push(columns.map((key) => {
+    const value = key === "id" ? row.id : key === "created_at" ? new Date(row.created_at * 1000).toISOString() : row.data[key] ?? row.permissions?.[key] ?? "";
+    return csvCell(typeof value === "object" && value !== null ? JSON.stringify(value) : value);
+  }).join(";"));
   return "\uFEFF" + lines.join("\r\n") + "\r\n";
 }
 async function exportRows(request, env, table) {
@@ -177,6 +182,17 @@ async function handleLead(request, env) {
   if (lead.phone && !/^[+0-9().\s-]{6,30}$/.test(lead.phone)) return htmlMessage("Numéro invalide", "Vérifiez le numéro ou laissez le champ vide.");
   if (lead.request_type === "Contact" && !lead.message) return htmlMessage("Informations manquantes", "Écrivez votre message.");
   if (!checked(form, "consent_processing")) return htmlMessage("Consentement requis", "Vous devez accepter le traitement nécessaire à votre demande.");
+  let eligibilityResult = null;
+  if (lead.eligibility_receipt) {
+    try { eligibilityResult = await verifyEligibilityReceipt(lead.eligibility_receipt, lead.postal_code, env); }
+    catch (error) {
+      if (error.message === "missing_index_key" || error.message === "invalid_index_key") {
+        return htmlMessage("Service indisponible", "La validation du résultat n'est pas configurée.", 503);
+      }
+      return htmlMessage("Résultat à actualiser", "Le résultat du test n'est plus valide. Relancez le test avant d'envoyer votre demande.");
+    }
+  }
+  delete lead.eligibility_receipt;
   if (!env.DB) return htmlMessage("Service indisponible", "Le stockage n'est pas configuré.", 503);
 
   const permissions = {
@@ -193,7 +209,7 @@ async function handleLead(request, env) {
       return ref.origin === origin ? ref.pathname.slice(0, 240) : "/";
     } catch { return "/"; }
   })();
-  const data = { ...lead, source_path: sourcePath, permissions, consent_version: "2026-12-v1", consented_at: new Date().toISOString() };
+  const data = { ...lead, eligibility_result: eligibilityResult, source_path: sourcePath, permissions, consent_version: "2026-12-v1", consented_at: new Date().toISOString() };
   try {
     const windowStart = Math.floor(createdAt / 3600) * 3600;
     const emailKey = await rateLimitKey(lead.email, env);
@@ -208,7 +224,7 @@ async function handleLead(request, env) {
     `).bind(emailKey, windowStart).first();
     if (!rate || rate.submission_count > 5) return htmlMessage("Limite temporaire atteinte", "Cinq demandes maximum par adresse e-mail et par heure. Réessayez plus tard.", 429);
     // Same request sent again the same day (double click, retry) yields the same id.
-    const id = await rateLimitKey(JSON.stringify([lead, permissions, Math.floor(createdAt / 86400)]), env);
+    const id = await rateLimitKey(JSON.stringify([lead, eligibilityResult, permissions, Math.floor(createdAt / 86400)]), env);
     const insert = async (verb) => {
       const sealed = await encryptRecord(data, env);
       return env.DB.prepare(`${verb} (id, encrypted_data, iv, key_version, created_at, email_reply, phone_call, other_contact, marketing_opt_in, partner_transfer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`)
@@ -235,6 +251,7 @@ async function route(request, env) {
   if ((url.pathname === "/diagnostic" || url.pathname === "/diagnostic/") && request.method === "GET") return diagnosticPage();
   if (url.pathname === "/api/diagnostic/geocode") return geocodeAddress(request);
   if (url.pathname === "/api/diagnostic/network") return analyzeNetwork(request, env);
+  if (url.pathname === "/api/fixed-eligibility") return checkFixedEligibility(request, env);
   if (url.pathname === "/api/health" && request.method === "GET") {
     if (!env.DB) return json({ ok: false, database: "not_configured" }, 503);
     try { await env.DB.prepare("SELECT 1 AS ok").first(); return json({ ok: true, database: "connected" }); }
