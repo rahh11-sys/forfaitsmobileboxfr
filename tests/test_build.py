@@ -247,5 +247,12 @@ class StaticBuildTests(unittest.TestCase):
                 build_site.build_site(data, Path(temp) / "dist", "", "")
 
 
+    def test_csv_export_neutralizes_spreadsheet_formulas(self):
+        worker = (ROOT / "src" / "worker.js").read_text(encoding="utf-8")
+        self.assertIn("Prevent spreadsheet formula execution", worker)
+        self.assertIn(r"/^[\\u0000-\\u0020]*[=+@-]/", worker)
+        self.assertIn("? \"'\" + text : text", worker)
+
+
 if __name__ == "__main__":
     unittest.main()
